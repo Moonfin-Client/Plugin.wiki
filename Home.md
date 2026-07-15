@@ -1,1 +1,19 @@
-Welcome to the Plugin wiki!
+# Moonbase Wiki
+
+Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, adds extra rating sources, connects your library to Seerr, and gives admins server-wide defaults and tools.
+
+For install and basic setup, start with the [README](https://github.com/Moonfin-Client/Plugin#readme). This wiki holds the deeper reference material.
+
+## Pages
+
+- **[API Reference](API-Reference)** every plugin endpoint, with methods, auth, and the Seerr config response.
+- **[Settings Sync](Settings-Sync)** how sync works, the settings envelope, and the full list of synced settings.
+- **[Retro Games](Retro-Games)** game libraries, cores, ROMs, BIOS, saves, and in-browser play.
+- **[Themes](Themes)** the theme editor and custom theme uploads.
+- **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding and Seerr single sign-on behind a proxy.
+- **[Building from Source](Building-from-Source)** building the Jellyfin and Emby plugins from this repo.
+
+## Getting help
+
+- [GitHub Issues](https://github.com/Moonfin-Client/Plugin/issues) for bugs and feature requests
+- [GitHub Discussions](https://github.com/Moonfin-Client/Plugin/discussions) for questions and ideas
