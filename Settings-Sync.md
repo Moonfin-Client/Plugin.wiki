@@ -95,6 +95,18 @@ Every value below can be set on `global` and optionally overridden per device pr
 
 The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlockNsfw`, `jellyseerrRows`) are legacy aliases backed by the same values as their `seerr*` equivalents.
 
+### Seerr rows fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `trendingMovies` | bool | Show the trending movies row |
+| `trendingTv` | bool | Show the trending TV row |
+| `popularMovies` | bool | Show the popular movies row |
+| `popularTv` | bool | Show the popular TV row |
+| `upcomingMovies` | bool | Show the upcoming movies row |
+| `upcomingTv` | bool | Show the upcoming TV row |
+| `rowOrder` | list | The order of the Seerr rows |
+
 ### Navbar and appearance
 
 | Setting | Type | Description |
@@ -179,6 +191,20 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `collectionsRowSortBy` | string | Sort order for collections rows |
 | `genresRowSortBy` | string | Sort order for genres rows |
 | `genresRowItemFilter` | string | Item filter for genres rows |
+
+### Home sections fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `kind` | string | Section kind, built-in or a dynamic plugin section |
+| `type` | string | The row key for built-in sections |
+| `enabled` | bool | Whether the section shows |
+| `order` | int | Position of the section on the home screen |
+| `serverId` | string | Owning server for multi-server setups |
+| `pluginSource` | string | Source plugin for dynamic sections |
+| `pluginSection` | string | The plugin's section identifier |
+| `pluginAdditionalData` | string | Extra data the plugin section needs |
+| `pluginDisplayText` | string | Display label for the plugin section |
 
 ### Since You Watched and Rewatch rows
 

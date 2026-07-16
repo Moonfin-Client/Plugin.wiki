@@ -85,6 +85,7 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/Games/{libraryId}/Systems` | Yes | Top-level system folders in a game library |
 | GET | `/Moonfin/Games/{libraryId}/Games` | Yes | Games in a library, optionally filtered by `system` |
 | GET | `/Moonfin/Games/{libraryId}/Games/{gameId}` | Yes | One game's full detail (ROM, core, BIOS) |
+| GET | `/Moonfin/Games/{libraryId}/Thumb/{gameId}` | Yes | Stream a game's box art or screenshot (`type` query), downloaded and cached on first request |
 | GET | `/Moonfin/Games/{libraryId}/Rom/{token}` | Yes | Stream a ROM file, auto-extracting archives, with range support |
 | GET | `/Moonfin/Games/{libraryId}/Bios/{token}` | Yes | Stream a BIOS file a core needs |
 | GET | `/Moonfin/Games/Cores/Status` | Yes | Whether the self-hosted emulator cores are installed or downloading |
