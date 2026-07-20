@@ -25,6 +25,35 @@ Games/
 
 Each top-level folder under the library is treated as a system. A game can be a folder containing a ROM, or a loose ROM file sitting directly in the system folder. The game title comes from the game folder name, or the file name for loose ROMs.
 
+## Naming your system folders
+
+The system folder name is what tells the plugin which console a game is for, and getting it right is what lets the game databases find the correct box art and details. Name each folder using any of the accepted names below.
+
+Names are matched loosely: **capital letters, spaces, and dashes are ignored**. So `Super Nintendo`, `super-nintendo`, and `SuperNintendo` all work the same.
+
+| Console | Name the folder any of these |
+|---------|------------------------------|
+| NES / Famicom | `NES`, `Famicom` |
+| Super Nintendo | `SNES`, `Super Nintendo`, `Super Famicom` |
+| Game Boy / Game Boy Color | `GB`, `Game Boy`, `GBC`, `Game Boy Color` |
+| Game Boy Advance | `GBA`, `Game Boy Advance` |
+| Sega Genesis / Mega Drive | `Genesis`, `Mega Drive`, `Sega Genesis` |
+| Sega Master System | `Master System`, `SMS` |
+| Sega Game Gear | `Game Gear`, `GG` |
+| Nintendo 64 | `N64`, `Nintendo 64` |
+| Nintendo DS | `NDS`, `Nintendo DS` |
+| Virtual Boy | `Virtual Boy` |
+| Atari 2600 | `Atari 2600` |
+| Atari 7800 | `Atari 7800` |
+| Atari Lynx | `Lynx` |
+| WonderSwan | `WonderSwan` |
+| Neo Geo Pocket | `Neo Geo Pocket` |
+| PC Engine / TurboGrafx-16 | `PC Engine`, `TurboGrafx 16` |
+| PlayStation | `PSX`, `PS1`, `PSOne`, `PlayStation` |
+| PSP | `PSP`, `PlayStation Portable` |
+
+If a folder name is not recognized, the plugin falls back to guessing the console from the ROM file extension, and if that also fails it assumes NES. Naming the folder from the list above avoids the guessing.
+
 ## Supported systems
 
 Systems are matched by the system folder name first, then by the ROM file extension.
