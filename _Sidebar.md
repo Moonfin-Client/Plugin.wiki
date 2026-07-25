@@ -6,4 +6,5 @@
 - [Retro Games](Retro-Games)
 - [Themes](Themes)
 - [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)
+- [Seerr Notifications](Seerr-Notifications)
 - [Building from Source](Building-from-Source)

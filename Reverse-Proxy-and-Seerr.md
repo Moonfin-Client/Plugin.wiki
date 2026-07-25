@@ -22,4 +22,6 @@ Moonbase can notify users about Seerr request and issue activity. To do that, it
 
 From the admin panel you can view the webhook URL, its secret, and the current provisioning status, and re-register the webhook if you ever need to. Users choose what they want to be notified about in their own notification preferences.
 
+[Seerr Notifications](Seerr-Notifications) covers the whole thing in detail, including which events fire, who receives them, push setup, and how notifications appear on each client.
+
 See [API Reference](API-Reference#seerr) for the Seerr and notification endpoints.

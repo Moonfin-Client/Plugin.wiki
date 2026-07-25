@@ -67,6 +67,17 @@ After merging, the result is saved as the new snapshot for next time. Every sett
 - **Push Defaults to Existing Users** updates the stored global values and emits a live update so connected clients re-resolve immediately.
 - Admin broadcasts are delivered over the same live stream.
 
+## File repair and quarantine
+
+Plugin releases 1.9.1 through 2.0.0 could leave a user's settings file truncated if the server crashed or restarted mid-write, which broke sync for that user until their profile was reset. Current releases write these files atomically, and a repair pass now runs at startup as the **Moonfin Settings File Repair** scheduled task (also runnable manually from Dashboard -> Scheduled Tasks):
+
+- Healthy files are never touched.
+- Truncated settings files are repaired when a usable prefix survives; the global profile usually comes back intact.
+- Anything unrecoverable is moved, never deleted, to `plugins/configurations/Moonfin/quarantine/` (`settings/`, `notifications/`, `seerr-sessions/` subfolders) with a UTC timestamp suffix, so support can inspect it later.
+- The task logs a per-store summary line (scanned / healthy / salvaged / recovered / quarantined).
+
+The quarantine folder is safe to clear once affected users confirm their settings look right. On Emby the boot-time repair runs automatically after plugin startup; the dashboard task there exists for manual re-runs.
+
 ## Limitations
 
 - The three-way merge handles most cases, but when two clients change the same setting, local wins.

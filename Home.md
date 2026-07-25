@@ -11,6 +11,7 @@ For install and basic setup, start with the [README](https://github.com/Moonfin-
 - **[Retro Games](Retro-Games)** game libraries, cores, ROMs, BIOS, saves, and in-browser play.
 - **[Themes](Themes)** the theme editor and custom theme uploads.
 - **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding and Seerr single sign-on behind a proxy.
+- **[Seerr Notifications](Seerr-Notifications)** request and issue notifications, webhook setup, push, and how they appear on each client.
 - **[Building from Source](Building-from-Source)** building the Jellyfin and Emby plugins from this repo.
 
 ## Getting help
