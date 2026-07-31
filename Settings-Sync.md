@@ -64,19 +64,20 @@ After merging, the result is saved as the new snapshot for next time. Every sett
 
 - Opening Moonfin on a new device with no local settings pulls everything from the server.
 - Changing a setting on one client pushes it to the server, and the next client to load merges it in (with local winning if both changed the same value).
+- The `settingsUpdated` broadcast only fires when a save actually changed something, so a no-op save doesn't make other clients re-sync.
 - **Push Defaults to Existing Users** updates the stored global values and emits a live update so connected clients re-resolve immediately.
-- Admin broadcasts are delivered over the same live stream.
+- Admin broadcasts are delivered over the same live stream, and they also go out as push to devices with a registered token.
 
 ## File repair and quarantine
 
 Plugin releases 1.9.1 through 2.0.0 could leave a user's settings file truncated if the server crashed or restarted mid-write, which broke sync for that user until their profile was reset. Current releases write these files atomically, and a repair pass now runs at startup as the **Moonfin Settings File Repair** scheduled task (also runnable manually from Dashboard -> Scheduled Tasks):
 
 - Healthy files are never touched.
-- Truncated settings files are repaired when a usable prefix survives; the global profile usually comes back intact.
+- Truncated settings files are repaired when a usable prefix survives, and the global profile usually comes back intact.
 - Anything unrecoverable is moved, never deleted, to `plugins/configurations/Moonfin/quarantine/` (`settings/`, `notifications/`, `seerr-sessions/` subfolders) with a UTC timestamp suffix, so support can inspect it later.
 - The task logs a per-store summary line (scanned / healthy / salvaged / recovered / quarantined).
 
-The quarantine folder is safe to clear once affected users confirm their settings look right. On Emby the boot-time repair runs automatically after plugin startup; the dashboard task there exists for manual re-runs.
+The quarantine folder is safe to clear once affected users confirm their settings look right. On Emby the boot-time repair runs automatically after plugin startup, and the dashboard task there exists for manual re-runs.
 
 ## Limitations
 
@@ -159,6 +160,17 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
 | `shuffleContentType` | string | What shuffle pulls from (movies, tv, both) |
 
+### Detail and playback button layouts
+
+Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the button layout you build for one form factor doesn't disturb the others.
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `detailButtonOrderTv`, `detailButtonOrderMobile`, `detailButtonOrderDesktop` | list | Order of the action buttons on the detail screen |
+| `osdButtonOrderTv`, `osdButtonOrderMobile`, `osdButtonOrderDesktop` | list | Order of the buttons on the playback OSD |
+| `hiddenDetailButtonsTv`, `hiddenDetailButtonsMobile`, `hiddenDetailButtonsDesktop` | list | Detail screen buttons to hide |
+| `hiddenOsdButtonsTv`, `hiddenOsdButtonsMobile`, `hiddenOsdButtonsDesktop` | list | Playback OSD buttons to hide |
+
 ### Media bar
 
 | Setting | Type | Description |
@@ -192,6 +204,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `homeImageUseSeriesImage` | bool | Use the series image instead of the episode image |
 | `fullScreenRows` | bool | Full-screen home rows |
 | `mergeContinueWatchingNextUp` | bool | Merge Continue Watching with Next Up |
+| `nextUpMaxDays` | int | How many days a show stays in Next Up after you last watched it |
 | `displayFavoritesRows` | bool | Show favorites rows |
 | `displayCollectionsRows` | bool | Show collections rows |
 | `displayGenresRows` | bool | Show genres rows |
@@ -216,6 +229,8 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `pluginSection` | string | The plugin's section identifier |
 | `pluginAdditionalData` | string | Extra data the plugin section needs |
 | `pluginDisplayText` | string | Display label for the plugin section |
+
+Custom home rows propagate across device profiles. A row created on one profile shows up on the others in a disabled state, edits to it propagate, and deleting it removes it everywhere.
 
 ### Since You Watched and Rewatch rows
 

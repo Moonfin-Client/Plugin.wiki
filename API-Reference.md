@@ -37,7 +37,7 @@ See [Settings Sync](Settings-Sync) for the envelope shape and the full list of s
 |--------|------|------|-------------|
 | POST | `/Moonfin/Admin/PushDefaults` | Admin | Apply admin defaults to all users (`overwrite=true` resets everyone, otherwise merges) |
 | POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Apply admin defaults to a single user |
-| POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all connected users over the SSE stream |
+| POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
 
 ## Media bar, genres, and themes
@@ -58,7 +58,9 @@ See [Themes](Themes) for the editor and upload flow.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/MdbList/Ratings` | Yes | MDBList ratings for a title (`type` = movie or show, `tmdbId`), filtered to the user's chosen sources |
+| GET | `/Moonfin/MdbList/Ratings` | Yes | MDBList ratings for a title (`type` = movie or show, `tmdbId`), filtered to the user's chosen sources. An optional `profile` query (`desktop`, `mobile`, or `tv`) resolves the sources against that device profile, anything else falls back to `global` |
+| GET | `/Moonfin/MdbList/KeyInfo` | Admin | Validate an MDBList API key and return the account's plan and remaining quota (backs the Test Key button, optional `key` query tests an unsaved key, otherwise the server-wide key is used) |
+| POST | `/Moonfin/MdbList/ClearCache` | Admin | Drop every cached MDBList rating so lookups refetch from the API |
 | GET | `/Moonfin/MdbList/Lists` | Yes | The cached catalog of MDBList official lists |
 | GET | `/Moonfin/MdbList/Lists/{slug}/Items` | Yes | Cached items for one official list (optional `mediatype`) |
 | GET | `/Moonfin/Tmdb/EpisodeRating` | Yes | TMDB rating for one episode (`tmdbId`, `season`, `episode`) |
@@ -137,11 +139,11 @@ The `/Moonfin/Jellyseerr/...` prefix mirrors all of the above. See [Reverse Prox
 | `variant` | string | Always `seerr` on current versions |
 | `userEnabled` | bool | Whether the user has Seerr enabled in their own settings |
 
-## Notifications (Seerr requests and issues)
+## Notifications (Seerr and new media)
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET, POST | `/Moonfin/Notifications/Prefs` | Yes | Get or save the caller's notification preferences |
+| GET, POST | `/Moonfin/Notifications/Prefs` | Yes | Get or save the caller's notification preferences, including the new media opt-in (`notifyOnNewMedia`) |
 | POST, DELETE | `/Moonfin/Notifications/Register` | Yes | Register or remove a push token for the caller's device |
 | GET | `/Moonfin/Notifications/WebhookInfo` | Admin | The Seerr webhook URL, secret, supported types, and provisioning status |
 | POST | `/Moonfin/Notifications/Reprovision` | Admin | Re-register Moonfin's webhook in Seerr immediately |

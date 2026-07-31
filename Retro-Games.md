@@ -103,11 +103,11 @@ iOS bundles its cores like macOS and Apple TV, so it has no core download screen
 
 ### Apple TV
 
-Apple TV plays only the eight systems marked Yes in its column. It has no WebView (well it DOES but Apple does not allow any third party apps to use, sory), so it plays games through a native bridge with the emulator cores built into the app, and App Store rules don't allow downloading cores at runtime. The set that ships with the app is the set you get. Picking a game from any other system shows a "not supported" message instead of playing.
+Apple TV plays only the eight systems marked Yes in its column. It has no usable WebView (well, it does have one, but Apple doesn't allow third party apps to use it), so it plays games through a native bridge with the emulator cores built into the app, and App Store rules don't allow downloading cores at runtime. The set that ships with the app is the set you get. Picking a game from any other system shows a "not supported" message instead of playing.
 
 ### Smart-TV (webOS and Tizen)
 
-webOS and Tizen CAN play games, but only on **webOS 5 or newer** and **Tizen 5 or newer**. Emulator cores are WebAssembly, and the browsers on older TVs (webOS 4 and below, Tizen 4 and below) have no WebAssembly at all, so games cant run there.
+webOS and Tizen CAN play games, but only on **webOS 5 or newer** and **Tizen 5 or newer**. Emulator cores are WebAssembly, and the browsers on older TVs (webOS 4 and below, Tizen 4 and below) have no WebAssembly at all, so games can't run there.
 
 Smart TVs also run the emulator without threading, so PSP will not play there even on a supported TV version. Every other system in the table works.
 
@@ -203,7 +203,7 @@ A few things worth knowing about the file names:
 
 - The **user id** is the account's id with the dashes removed, so each account gets its own folder and nobody can read anyone else's saves.
 - The **game id** is the ROM's full path encoded as base64url. That means **moving or renaming a ROM orphans its saves**, because the new path encodes to a different id. Settle on a folder layout before people start playing.
-- Native cores and the EmulatorJS web player write **separate save files**. Native states carry an `lr-` prefix on the game id, so flipping the Native Emulation toggle hides the other side's saves rather than loading something the emulator cant read. The two formats are not interchangeable.
+- Native cores and the EmulatorJS web player write **separate save files**. Native states carry an `lr-` prefix on the game id, so flipping the Native Emulation toggle hides the other side's saves rather than loading something the emulator can't read. The two formats are not interchangeable.
 - Emulator settings are stored per emulator rather than per game: `moonfin-global.settings` for the web player, and `moonfin-native-<core>.settings` for each native core.
 
 To back up saves, copy the `saves` folder. To move a user's progress to another account, copy their folder and rename it to the other account's id.
