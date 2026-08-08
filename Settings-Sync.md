@@ -66,6 +66,7 @@ After merging, the result is saved as the new snapshot for next time. Every sett
 - Changing a setting on one client pushes it to the server, and the next client to load merges it in (with local winning if both changed the same value).
 - The `settingsUpdated` broadcast only fires when a save actually changed something, so a no-op save doesn't make other clients re-sync.
 - **Push Defaults to Existing Users** updates the stored global values and emits a live update so connected clients re-resolve immediately.
+- The dashboard's **Playback tab** sets the defaults for autoplay, audio and subtitle language, subtitle mode, skip lengths, intro action, still watching behavior, Next Up timeout, and rewind durations. Its options mirror what the clients actually offer, so a default set here is one a client can honor.
 - Admin broadcasts are delivered over the same live stream, and they also go out as push to devices with a registered token.
 
 ## File repair and quarantine
@@ -252,6 +253,11 @@ Custom home rows propagate across device profiles. A row created on one profile 
 
 | Setting | Type | Description |
 |---------|------|-------------|
+| `oledMode` | string | True black backgrounds for OLED screens |
+| `mergeRecentRowsByType` | bool | Merge the Recently Added and Recently Released rows by type |
+| `collectionsRowShowEpisodes` | bool | Show individual episodes in the collections row |
+| `playlistsRowShowEpisodes` | bool | Show individual episodes in the playlists row |
+| `mediaBarTrailerCaptions` | bool | Show captions on media bar trailer previews |
 | `enableMultiServerLibraries` | bool | Aggregate libraries across servers |
 | `enableFolderView` | bool | Enable folder view |
 | `confirmExit` | bool | Ask before exiting |
@@ -262,5 +268,16 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `themeMusicLoop` | bool | Loop theme music |
 | `hiddenContinueWatchingItems` | string | Items hidden from Continue Watching |
 | `hiddenNextUpSeries` | string | Series hidden from Next Up |
+
+### Player time labels
+
+Six slots around the playback progress bar, plus one for the music player. Each takes
+the name of what it shows, or nothing to leave the slot empty.
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `playbackTimeAboveLeft`, `playbackTimeAboveCenter`, `playbackTimeAboveRight` | string | Slots above the progress bar |
+| `playbackTimeBelowLeft`, `playbackTimeBelowCenter`, `playbackTimeBelowRight` | string | Slots below the progress bar |
+| `musicPlaybackTimeDisplay` | string | The equivalent slot in the music player |
 
 > **Note:** not every client uses every setting yet. The server stores the full set. Each client reads and writes the ones it supports and preserves the rest untouched.
