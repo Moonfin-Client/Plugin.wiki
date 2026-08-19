@@ -13,7 +13,7 @@ Moonbase stores each user's preferences on the server and shares them across eve
 
 ## The settings envelope
 
-Settings are stored per user in a profiled envelope. Version 2 splits values into a shared `global` profile plus optional per-device overrides.
+Settings are stored per user in a profiled envelope. Version 2 splits values into a shared `global` profile plus optional per-device overrides. Each user gets one JSON file on the server, and [Data Locations](Data-Locations) covers exactly where it lives.
 
 ```json
 {

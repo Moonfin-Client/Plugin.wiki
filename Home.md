@@ -8,6 +8,7 @@ For install and basic setup, start with the [README](https://github.com/Moonfin-
 
 - **[API Reference](API-Reference)** every plugin endpoint, with methods, auth, and the Seerr config response.
 - **[Settings Sync](Settings-Sync)** how sync works, the settings envelope, and the full list of synced settings.
+- **[Data Locations](Data-Locations)** where the plugin stores user settings, themes, saves, and caches on the server.
 - **[Retro Games](Retro-Games)** game libraries, cores, ROMs, BIOS, saves, and in-browser play.
 - **[Themes](Themes)** the theme editor and custom theme uploads.
 - **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding and Seerr single sign-on behind a proxy.
