@@ -148,6 +148,9 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `detailsScreenBlur` | string | Detail screen backdrop blur |
 | `detailsBackdropBlur` | int | Detail backdrop blur amount |
 | `detailsBackdropOpacity` | int | Detail backdrop opacity |
+| `hideDetailsMediaDescription` | bool | Hide episode descriptions on the detail screen, for spoiler-free browsing |
+| `detailUseSeriesThumbnails` | bool | Use the series thumbnail instead of the episode still |
+| `detailTrailersExternal` | bool | Open remote trailers in the external app instead of the built-in player |
 
 ### Toolbar buttons
 
@@ -216,6 +219,18 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the button la
 | `collectionsRowSortBy` | string | Sort order for collections rows |
 | `genresRowSortBy` | string | Sort order for genres rows |
 | `genresRowItemFilter` | string | Item filter for genres rows |
+| `playlistsRowSortOrder` | string | Sort order for playlists rows |
+| `audioRowsSortOrder` | string | Sort order for audio rows |
+| `favoritesRowSortOrder` | string | Ascending or descending for favorites rows |
+| `collectionsRowSortOrder` | string | Ascending or descending for collections rows |
+| `genresRowSortOrder` | string | Ascending or descending for genres rows |
+| `displayStudiosRows` | bool | Show the studios row |
+| `studiosRowSortBy` | string | Sort key for the studios row |
+| `studiosRowSortOrder` | string | Ascending or descending for the studios row |
+| `studiosRowSelectedIds` | string | The studios chosen for the row |
+| `recentlyReleasedSeriesType` | string | Whether the Recently Released row lists series, seasons, or episodes |
+| `hideHomeMediaDescription` | bool | Hide episode descriptions on home rows, for spoiler-free browsing |
+| `mediaTypeBadgeBehavior` | string | When the media type badge shows on home row cards |
 
 ### Home sections fields
 
@@ -268,6 +283,20 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `themeMusicLoop` | bool | Loop theme music |
 | `hiddenContinueWatchingItems` | string | Items hidden from Continue Watching |
 | `hiddenNextUpSeries` | string | Series hidden from Next Up |
+| `personalRatingStyle` | string | Whether your own rating reads as a like, five stars, or a score out of ten |
+| `cinemaModeEpisodesEnabled` | bool | Run Cinema Mode pre-rolls before TV episodes as well as movies |
+| `mediaSegmentActions` | string | The skip action chosen for each media segment type |
+| `mediaSegmentAutoHide` | string | Whether and when the skip button hides itself |
+| `playerSwipeGestures` | bool | Volume and brightness swipe gestures in the mobile player |
+| `desktopScrollSensitivity` | int | Scroll wheel and trackpad sensitivity on desktop |
+| `crashReportsEnabled` | bool | Whether captured crash reports are uploaded to the server. Capture itself is always local |
+| `subtitlesHdrSeparate` | bool | Use a separate subtitle style during HDR playback |
+| `subtitlesHdrTextColor` | string | HDR subtitle text color |
+| `subtitlesHdrTextStrokeColor` | string | HDR subtitle outline color |
+| `subtitlesHdrBackgroundColor` | string | HDR subtitle background color |
+| `subtitlesHdrTextSize` | double | HDR subtitle text size |
+| `subtitlesHdrOffsetPosition` | double | HDR subtitle vertical offset |
+| `subtitlesHdrTextWeight` | int | HDR subtitle font weight |
 
 ### Player time labels
 

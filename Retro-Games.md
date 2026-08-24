@@ -51,6 +51,7 @@ Names are matched loosely: **capital letters, spaces, and dashes are ignored**. 
 | PC Engine / TurboGrafx-16 | `PC Engine`, `TurboGrafx 16` |
 | PlayStation | `PSX`, `PS1`, `PSOne`, `PlayStation` |
 | PSP | `PSP`, `PlayStation Portable` |
+| Arcade | `Arcade`, `MAME` |
 
 If a folder name is not recognized, the plugin falls back to guessing the console from the ROM file extension, and if that also fails it assumes NES. Naming the folder from the list above avoids the guessing.
 
@@ -78,8 +79,9 @@ Systems are matched by the system folder name first, then by the ROM file extens
 | WonderSwan | No | Yes | Yes |
 | Neo Geo Pocket | No | Yes | Yes |
 | PC Engine / TurboGrafx-16 | No | Yes | Yes |
+| Arcade | No | Yes | Yes |
 
-The **Moonfin-Core** column covers the web, Android, desktop, and Android TV clients, which all play the same set. iOS plays the same systems except PSP, using bundled native cores for the common ones and the web player for the rest (see [Platform support](#platform-support)). **webOS / Tizen** needs a supported TV version, covered below.
+The **Moonfin-Core** column covers the web, Android, desktop, and Android TV clients, which all play the same set. iOS plays the same systems except PSP, using bundled native cores for the common ones and the web player for the rest (see [Platform support](#platform-support)). Arcade is the exception: it plays natively on Android and desktop and through the web player on iOS, but Apple TV has no path to it at all, because the FBNeo license asks that frontends not redistribute the core and Apple TV has no WebView to fall back to. **webOS / Tizen** needs a supported TV version, covered below.
 
 ## Platform support
 
@@ -113,7 +115,7 @@ Smart TVs also run the emulator without threading, so PSP will not play there ev
 
 ### Not supported anywhere
 
-Multi-file disc sets (`.cue` with `.bin`, or `.m3u` multi-disc) don't work, and neither do heavier systems like Saturn, Sega CD, 32X, and arcade/MAME. Disc systems work with single-file images only (for example `.chd` or `.pbp` for PlayStation, `.cso` or `.iso` for PSP). PlayStation needs a BIOS placed in its system folder.
+Multi-file disc sets (`.cue` with `.bin`, or `.m3u` multi-disc) don't work, and neither do heavier systems like Saturn, Sega CD, and 32X. Disc systems work with single-file images only (for example `.chd` or `.pbp` for PlayStation, `.cso` or `.iso` for PSP). PlayStation needs a BIOS placed in its system folder.
 
 ## Controls
 
@@ -163,6 +165,28 @@ ROMs stream to the player with range support, so large files can seek and resume
 ## BIOS files
 
 A BIOS is any non-ROM file at the top of a system folder, with an extension like `.bin`, `.bios`, `.rom`, `.img`, `.sys`, or `.bs`. When a game needs a BIOS, the plugin lists it on the game and streams it to the player alongside the ROM.
+
+## Arcade
+
+Arcade ROMs are ZIP sets rather than single files, and which core can run a given set is decided by the set's exact contents, not its name. The plugin reads each archive once, computes the hashes DAT matching needs, and checks them against FBNeo and MAME data files pinned locally on your server.
+
+The whole path is offline on purpose. A client never picks a core from an external metadata service, and a data file you replace is picked up on the next lookup without restarting the plugin.
+
+Upload a data file per core from the admin panel. The plugin reports separately when the file is not valid XML, when it parses but holds no usable game sets, and when the core name is not one it knows. Uploads are capped at 512 MB, since a real `mame -listxml` DAT runs past 200 MB. A single archive entry is capped at 512 MB while hashing too, so a zip bomb can't tie up a worker.
+
+Put arcade sets in a folder named `Arcade` or `MAME`.
+
+## Artwork
+
+Box art and screenshots are cataloged on the server and handed to clients as a manifest, so a client asks for exactly the artwork it needs at the revision it already has rather than guessing at URLs. Thumbnails are derived and cached at the size and format actually requested.
+
+Reconciliation runs when the plugin starts and again after every completion of the server's own library refresh task. Raw ROM files are not indexed as media items, so hooking the library scan is what picks up ROMs that only exist on disk.
+
+Two admin controls sit on top of it. **Artwork priority** promotes already cataloged work into the order a client actually needs, and a per-artifact **refresh** reopens and reschedules one piece of artwork that came out wrong. The number of artwork responses streaming at once is bounded, and each user has their own concurrency limit, so one client can't starve the rest.
+
+## Per-game overrides
+
+A game can be pinned to a specific core, or to the native or EmulatorJS backend, when the automatic choice gets it wrong. Both are stored per user.
 
 ## Emulator cores
 
@@ -216,7 +240,7 @@ On mobile and desktop the native player keeps its ROM cache and battery saves in
 
 ## Game details
 
-Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from the libretro thumbnail library, downloaded and cached on the server the first time a game is shown. This all happens entirely on the server, and the client never handles the ROM file itself. Also there is no way to update the metadata, the best way to make sure it matches is to ensure the file name is something that the databases recognize.
+Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from the libretro thumbnail library, downloaded and cached on the server the first time a game is shown. This all happens entirely on the server, and the client never handles the ROM file itself. The file name is still what the databases match on, so naming a ROM something they recognize is the best way to get the right result. Artwork that comes out wrong can be refreshed per game from the admin panel.
 
 ## Troubleshooting
 

@@ -68,6 +68,7 @@ See [Themes](Themes) for the editor and upload flow.
 | GET | `/Moonfin/Tmdb/ProductionCompanies` | Yes | TMDB studios for a title (`tmdbId`, `type`), each flagged for logo availability |
 | GET | `/Moonfin/Tmdb/StudioImage/{companyId}` | Yes | A cached studio logo PNG (re-downloaded from TMDB if evicted) |
 | GET | `/Moonfin/Assets/{fileName}` | No | Bundled rating provider icons |
+| GET | `/Moonfin/UserRatings/Mine` | Yes | Every personal rating the calling user has set, in one response, so a client can sort a library by My Rating and filter it by liked or disliked. Neither server has a user rating sort of its own |
 
 ## Custom rows and collections
 
@@ -76,6 +77,17 @@ See [Themes](Themes) for the editor and upload flow.
 | GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours |
 | GET | `/Moonfin/Collections/{collectionId}/Order` | Yes | The current user's saved item order for a collection |
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
+
+## Audiobook bookmarks and notes
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Bookmarks` | Yes | Every bookmark the calling user has, across items |
+| GET | `/Moonfin/Bookmarks/{itemId}` | Yes | One item's bookmarks and notes for the calling user |
+| POST | `/Moonfin/Bookmarks/{itemId}` | Yes | Save the item's bookmarks for the calling user |
+| POST | `/Moonfin/Bookmarks/{itemId}/Notes` | Yes | Save the item's notes for the calling user |
+
+Clients work from local storage first and reconcile with these, so nothing waits on the network to open a book.
 
 ## Retro games
 
@@ -89,6 +101,7 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/Games/{libraryId}/Games/{gameId}` | Yes | One game's full detail (ROM, core, BIOS) |
 | GET | `/Moonfin/Games/{libraryId}/Thumb/{gameId}` | Yes | Stream a game's box art or screenshot (`type` query), downloaded and cached on first request |
 | GET | `/Moonfin/Games/{libraryId}/Rom/{token}` | Yes | Stream a ROM file, auto-extracting archives, with range support |
+| GET | `/Moonfin/Games/{libraryId}/Rom/{token}/{fileName}` | Yes | The same stream with an explicit file name, which some cores need to identify the ROM |
 | GET | `/Moonfin/Games/{libraryId}/Bios/{token}` | Yes | Stream a BIOS file a core needs |
 | GET | `/Moonfin/Games/Cores/Status` | Yes | Whether the self-hosted emulator cores are installed or downloading |
 | POST | `/Moonfin/Games/Cores/Install` | Admin | Download and install the cores bundle in the background |
@@ -98,6 +111,25 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/EmulatorJS/player.html` | No | The in-browser player shell |
 | GET | `/Moonfin/EmulatorJS/data/{**path}` | No | Self-hosted EmulatorJS runtime files, with a CDN fallback when not installed |
 | GET | `/Moonfin/Games/Debug` | Admin | Diagnostics for game library detection |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Pin one game to a specific core |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Pin one game to the native or EmulatorJS backend |
+
+### Artwork
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Games/ArtworkCapabilities` | Yes | Advertises the manifest-driven artwork protocol, so older clients keep the old path |
+| GET | `/Moonfin/Games/{libraryId}/ArtworkManifest` | Yes | The cataloged artwork state for one system, without scheduling any provider work. Returns 304 when nothing changed |
+| POST | `/Moonfin/Games/{libraryId}/ArtworkPriority` | Yes | Promotes already cataloged artwork into the order the client actually needs it |
+| GET | `/Moonfin/Games/{libraryId}/Artwork/{gameId}/{role}/{revision}` | Yes | One versioned artwork file, served locally |
+| POST | `/Moonfin/Games/{libraryId}/Artwork/{gameId}/Refresh` | Admin | Repair path that reopens and reschedules one artifact |
+
+### Arcade compatibility
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Games/ArcadeCompatibility/Status` | Admin | Whether the FBNeo and MAME data files are installed, and what they cover |
+| PUT | `/Moonfin/Games/ArcadeCompatibility/{core}/Dat` | Admin | Replace one core's data file with an uploaded XML, up to 512 MB |
 
 ## Active downloads
 
@@ -105,6 +137,7 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 |--------|------|------|-------------|
 | GET | `/Moonfin/Transcodes/Active` | Admin | Active transcode and download jobs with progress and session info (`includePlayback` adds HLS playback jobs) |
 | DELETE | `/Moonfin/Transcodes/Active/{jobId}` | Admin | Cancel an active job |
+| GET | `/Moonfin/Transcodes/Mine` | Yes | The caller's own transcode jobs, scoped by the device id on its token, so a client can show progress and an ETA for a download it started |
 
 ## Seerr
 
