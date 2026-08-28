@@ -180,7 +180,9 @@ Put arcade sets in a folder named `Arcade` or `MAME`.
 
 Box art and screenshots are cataloged on the server and handed to clients as a manifest, so a client asks for exactly the artwork it needs at the revision it already has rather than guessing at URLs. Thumbnails are derived and cached at the size and format actually requested.
 
-Reconciliation runs when the plugin starts and again after every completion of the server's own library refresh task. Raw ROM files are not indexed as media items, so hooking the library scan is what picks up ROMs that only exist on disk.
+Reconciliation runs when the plugin starts, after every completion of the server's own library refresh task, and now also from the file system itself. The plugin watches your configured game library folders for ROM changes, so a ROM you copy in (or a per-library scan) picks up its artwork without restarting the plugin or the server. Filesystem events are debounced, so copying a whole romset settles into one reconciliation pass rather than one per file, and changing which game libraries are selected re-watches and re-scans the new roots on the spot.
+
+Artwork that came out as a false miss is retried. A cold metadata index at an earlier point could record a game as missing before its data had even arrived, and the matching since found better names. Those older misses are reopened once so the corrected matching can look again, and they only stay missing after every name the database asserts has genuinely been tried.
 
 Two admin controls sit on top of it. **Artwork priority** promotes already cataloged work into the order a client actually needs, and a per-artifact **refresh** reopens and reschedules one piece of artwork that came out wrong. The number of artwork responses streaming at once is bounded, and each user has their own concurrency limit, so one client can't starve the rest.
 
