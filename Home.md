@@ -1,6 +1,6 @@
 # Moonbase Wiki
 
-Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, adds extra rating sources, connects your library to Seerr, and gives admins server-wide defaults and tools.
+Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, adds extra rating sources, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
 
 For install and basic setup, start with the [README](https://github.com/Moonfin-Client/Plugin#readme). This wiki holds the deeper reference material.
 

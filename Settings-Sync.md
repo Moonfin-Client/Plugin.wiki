@@ -66,8 +66,9 @@ After merging, the result is saved as the new snapshot for next time. Every sett
 - Changing a setting on one client pushes it to the server, and the next client to load merges it in (with local winning if both changed the same value).
 - The `settingsUpdated` broadcast only fires when a save actually changed something, so a no-op save doesn't make other clients re-sync.
 - **Push Defaults to Existing Users** updates the stored global values and emits a live update so connected clients re-resolve immediately.
-- The dashboard's **Playback tab** sets the defaults for autoplay, audio and subtitle language, subtitle mode, skip lengths, intro action, still watching behavior, Next Up timeout, and rewind durations. Its options mirror what the clients actually offer, so a default set here is one a client can honor.
-- Admin broadcasts are delivered over the same live stream, and they also go out as push to devices with a registered token.
+- The dashboard's **Defaults tab** sets the admin default for every client setting, split into subtabs (General Style, Details Screen, Navigation, Home Screen, Home Sections, Libraries, Playback, Extras, and Integrations). Each control mirrors what the clients actually offer, so a default set here is one a client can honor. A setting left on Not set (user decides) passes the user's own choice through.
+- The sync toggle in the dashboard is labelled **Moonbase Sync**, and enabling it is required for the Seerr and ratings integrations.
+- Admin broadcasts are delivered over the same live stream, and they also go out as push to devices with a registered token. Server messages use the same stream as a `messagesChanged` event, and see [API Reference](API-Reference) for the endpoints.
 
 ## File repair and quarantine
 
@@ -137,6 +138,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `seasonalSurprise` | string | Seasonal particle effect |
 | `backdropEnabled` | bool | Show backdrops |
 | `browsingBlur` | string | Blur behind browsing screens |
+| `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that do not support messages |
 
 ### Details screen
 

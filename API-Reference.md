@@ -16,7 +16,7 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, and admin defaults |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and a `messagesSupported` flag so older clients can hide the messages button |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
@@ -39,6 +39,20 @@ See [Settings Sync](Settings-Sync) for the envelope shape and the full list of s
 | POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Apply admin defaults to a single user |
 | POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
+
+## Server messages
+
+Admin messages are a stored, targeted successor to the one-shot broadcast: a message is saved on the server, filtered to the audience it was meant for, and delivered to connected clients over the SSE stream (as a `messagesChanged` event) and as a push to registered devices. Visibility is decided on the server, so a message meant for one user is never sent to another.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Messages` | Yes | The messages the calling user should see right now, already filtered to their audience and any start or end date. Returns `503` when settings sync is disabled |
+| GET | `/Moonfin/Admin/Messages` | Admin | Every stored message, including scheduled and expired ones, for the admin panel |
+| POST | `/Moonfin/Admin/Messages` | Admin | Create a message, or replace one in place when the ID already exists. Emits a `messagesChanged` event and, for a new interrupting message, a push |
+| POST | `/Moonfin/Admin/Messages/Order` | Admin | Reorder the stored messages to match the given list of IDs. The app shows them in this order, so this is what the up and down arrows drive |
+| DELETE | `/Moonfin/Admin/Messages/{messageId}` | Admin | Delete one message by ID |
+
+A message carries a title, a Markdown body, a colour, a delivery mode (an unread badge on the menu button, or the window opening on its own), an audience (everyone, a set of users, or admins only), optional start and end dates, and an optional link button. Interrupting messages push to devices that do not have the app open; inbox messages wait for the user to open it. The old `/Moonfin/Broadcast` still works for a quick one-off announcement that is not stored.
 
 ## Media bar, genres, and themes
 
