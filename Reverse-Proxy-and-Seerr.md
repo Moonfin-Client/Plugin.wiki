@@ -1,5 +1,7 @@
 # Reverse Proxy and Seerr
 
+Looking for the basic setup steps instead? See [Seerr Setup](Seerr-Setup). This page covers running behind a reverse proxy and how the integration works underneath.
+
 ## Running behind a reverse proxy
 
 If your server sits behind a reverse proxy (Nginx, Caddy, Traefik, and so on), make sure the proxy forwards every `/Moonfin/` path through to your Jellyfin or Emby server, and passes auth headers along. Moonbase serves the web app, settings sync, and all of its APIs under `/Moonfin/`, so if those paths are not forwarded the web app and integrations will fail.
