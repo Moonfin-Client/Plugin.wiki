@@ -102,7 +102,7 @@ Parameters:
 
 The build compiles the plugin, copies the DLL and `SharpCompress.dll` (SharpCompress ships with the plugin because Emby does not provide it, and it is needed for `.7z` ROM extraction), bundles the web assets if present, and zips them.
 
-**Output:** `Emby/Emby.Plugins.Moonfin-<version>.zip`, containing `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll`, and the `web` folder. The Emby build does not touch `manifest.json`, since the Emby plugin installs as a drop-in zip rather than through a catalog.
+**Output:** `Emby/Moonfin.Emby-<version>.zip`, containing `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll`, and the `web` folder. The Emby build does not touch `manifest.json`, since the Emby plugin installs as a drop-in zip rather than through a catalog.
 
 ## Installing your build
 

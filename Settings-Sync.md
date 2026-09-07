@@ -1,19 +1,32 @@
 # Settings Sync
 
-Moonbase stores each user's preferences on the server and shares them across every Moonfin client, so your setup follows you between devices.
+Moonbase stores each user's preferences on the server and shares them across every Moonfin client, so your setup follows you between devices. Change a setting on your phone, and your TV picks it up.
 
-**Direction:** bidirectional, local wins on conflict.
+There is nothing to configure as a user. As long as the admin has **Moonbase Sync** enabled on the server, sync just works.
 
 ## How it works at a glance
 
 - Each client keeps a local copy of your settings and pushes changes to the server.
-- On startup a client fetches the server copy and merges it with its local copy.
-- A snapshot of the last synced state is kept locally so the merge can tell what each side changed.
-- Clients connected to the live events stream (`/Moonfin/Settings/Stream`) pick up changes, theme updates, and admin messages without a restart.
+- On startup a client fetches the server copy and merges it with its local copy. If both sides changed the same setting, the local one wins.
+- Opening Moonfin on a new device with no local settings pulls everything from the server. This is how your setup carries over to a new client.
+- Clients that are open and connected pick up changes, theme updates, and admin messages live, without a restart.
 
-## The settings envelope
+## Device profiles
 
-Settings are stored per user in a profiled envelope. Version 2 splits values into a shared `global` profile plus optional per-device overrides. Each user gets one JSON file on the server, and [Data Locations](Data-Locations) covers exactly where it lives.
+Your settings live in a shared **global** profile that every device inherits. On top of that, you can override individual settings per device type: **desktop**, **mobile**, or **tv**. A device profile only stores the values you actually changed for that device, so everything you leave alone keeps flowing from global.
+
+When a client asks for a setting, the server answers with the first value that's set, in this order:
+
+1. The device profile (desktop, mobile, or tv)
+2. The global profile
+3. The admin default settings
+
+If none of those set a value, the client falls back to its own built-in default.
+
+<details>
+<summary><b>Advanced:</b> the settings envelope</summary>
+
+Settings are stored per user as one JSON file on the server, in a profiled envelope. [Data Locations](Data-Locations) covers exactly where it lives.
 
 ```json
 {
@@ -37,42 +50,37 @@ Settings are stored per user in a profiled envelope. Version 2 splits values int
 | `global` | profile | Base values that all devices inherit |
 | `desktop`, `mobile`, `tv` | profile | Sparse overrides that apply only on that device type |
 
-Valid profile names are `global`, `desktop`, `mobile`, and `tv`. Device profiles only store the values you actually changed for that device, so anything you leave alone keeps flowing from `global`.
+Valid profile names are `global`, `desktop`, `mobile`, and `tv`.
 
-## Resolution order
+</details>
 
-When a client asks for the resolved value of a setting, the server returns the first value that is set, in this order:
-
-1. The device profile (`desktop`, `mobile`, or `tv`), unless you asked for `global`
-2. The `global` profile
-3. The admin default settings
-
-If none of those set a value, the field stays empty and the client falls back to its own built-in default.
-
-## Startup and merge behavior
+<details>
+<summary><b>Advanced:</b> startup and merge behavior</summary>
 
 On startup a client pings `/Moonfin/Ping` to confirm the plugin is installed and sync is on, then fetches `/Moonfin/Settings`. What happens next depends on what already exists:
 
 - **Local and server both exist, with a snapshot:** a three-way merge. For each setting, if only one side changed, that change is kept. If both sides changed the same setting, the local value wins.
 - **Local and server both exist, no snapshot:** first sync on this client. Local wins, then the merged result is pushed back to the server.
-- **Server only (fresh install or new browser):** the server settings are restored locally. This is how your settings carry over to a new client.
+- **Server only (fresh install or new browser):** the server settings are restored locally.
 - **Local only:** the local settings are pushed to the server.
 
 After merging, the result is saved as the new snapshot for next time. Every settings change also saves locally right away and, when the server is reachable, pushes to the server.
 
-## Cross-client and admin behavior
+The `settingsUpdated` broadcast only fires when a save actually changed something, so a no-op save doesn't make other clients re-sync. Live updates only reach clients currently connected to the events stream (`/Moonfin/Settings/Stream`). Others catch up on their next startup.
 
-- Opening Moonfin on a new device with no local settings pulls everything from the server.
-- Changing a setting on one client pushes it to the server, and the next client to load merges it in (with local winning if both changed the same value).
-- The `settingsUpdated` broadcast only fires when a save actually changed something, so a no-op save doesn't make other clients re-sync.
-- **Push Defaults to Existing Users** updates the stored global values and emits a live update so connected clients re-resolve immediately.
-- The dashboard's **Defaults tab** sets the admin default for every client setting, split into subtabs (General Style, Details Screen, Navigation, Home Screen, Home Sections, Libraries, Playback, Extras, and Integrations). Each control mirrors what the clients actually offer, so a default set here is one a client can honor. A setting left on Not set (user decides) passes the user's own choice through.
-- The sync toggle in the dashboard is labelled **Moonbase Sync**, and enabling it is required for the Seerr and ratings integrations.
-- Admin broadcasts are delivered over the same live stream, and they also go out as push to devices with a registered token. Server messages use the same stream as a `messagesChanged` event, and see [API Reference](API-Reference) for the endpoints.
+</details>
 
-## File repair and quarantine
+## Admin side
 
-Plugin releases 1.9.1 through 2.0.0 could leave a user's settings file truncated if the server crashed or restarted mid-write, which broke sync for that user until their profile was reset. Current releases write these files atomically, and a repair pass now runs at startup as the **Moonfin Settings File Repair** scheduled task (also runnable manually from Dashboard -> Scheduled Tasks):
+- The dashboard's **Defaults tab** sets the admin default for every client setting, split into subtabs (General Style, Details Screen, Navigation, Home Screen, Home Sections, Libraries, Playback, Extras, and Integrations). A setting left on Not set (user decides) passes the user's own choice through.
+- **Push Defaults to Existing Users** updates the stored global values and emits a live update, so connected clients re-resolve immediately.
+- The sync toggle in the dashboard is labelled **Moonbase Sync**. Enabling it is required for the Seerr and ratings integrations.
+- Admin broadcasts and server messages are delivered over the same live stream, and also go out as push to devices with a registered token. See [API Reference](API-Reference) for the endpoints.
+
+<details>
+<summary><b>Advanced:</b> file repair and quarantine</summary>
+
+Plugin releases 1.9.1 through 2.0.0 could leave a user's settings file truncated if the server crashed or restarted mid-write, which broke sync for that user until their profile was reset. Current releases write these files atomically, and a repair pass runs at startup as the **Moonfin Settings File Repair** scheduled task (also runnable manually from Dashboard > Scheduled Tasks):
 
 - Healthy files are never touched.
 - Truncated settings files are repaired when a usable prefix survives, and the global profile usually comes back intact.
@@ -81,15 +89,11 @@ Plugin releases 1.9.1 through 2.0.0 could leave a user's settings file truncated
 
 The quarantine folder is safe to clear once affected users confirm their settings look right. On Emby the boot-time repair runs automatically after plugin startup, and the dashboard task there exists for manual re-runs.
 
-## Limitations
-
-- The three-way merge handles most cases, but when two clients change the same setting, local wins.
-- Live updates only reach clients currently connected to the events stream. Others catch up on their next startup.
-- Sensitive values like `mdblistApiKey` are stored on the server per user.
+</details>
 
 ## Synced settings
 
-Every value below can be set on `global` and optionally overridden per device profile. Names are the JSON property names.
+Everything below can be set on `global` and optionally overridden per device profile. Names are the JSON property names. Not every client uses every setting yet: the server stores the full set, and each client reads and writes the ones it supports while preserving the rest untouched.
 
 ### Integrations
 
@@ -138,7 +142,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `seasonalSurprise` | string | Seasonal particle effect |
 | `backdropEnabled` | bool | Show backdrops |
 | `browsingBlur` | string | Blur behind browsing screens |
-| `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that do not support messages |
+| `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
 
 ### Details screen
 
@@ -302,8 +306,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 
 ### Player time labels
 
-Six slots around the playback progress bar, plus one for the music player. Each takes
-the name of what it shows, or nothing to leave the slot empty.
+Six slots around the playback progress bar, plus one for the music player. Each takes the name of what it shows, or nothing to leave the slot empty.
 
 | Setting | Type | Description |
 |---------|------|-------------|
@@ -311,4 +314,4 @@ the name of what it shows, or nothing to leave the slot empty.
 | `playbackTimeBelowLeft`, `playbackTimeBelowCenter`, `playbackTimeBelowRight` | string | Slots below the progress bar |
 | `musicPlaybackTimeDisplay` | string | The equivalent slot in the music player |
 
-> **Note:** not every client uses every setting yet. The server stores the full set. Each client reads and writes the ones it supports and preserves the rest untouched.
+> **Note:** sensitive values like `mdblistApiKey` are stored on the server per user.

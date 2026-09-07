@@ -1,6 +1,8 @@
 # API Reference
 
-Every endpoint Moonbase exposes on the server. Paths are absolute and served by both the Jellyfin and Emby plugins unless noted.
+Every endpoint Moonbase exposes on the server. This page is for developers and for admins debugging an integration. Normal use of Moonfin never needs it.
+
+Paths are absolute and served by both the Jellyfin and Emby plugins unless noted.
 
 **Auth column:**
 - **Yes** requires any valid Jellyfin or Emby session.
@@ -25,7 +27,7 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 | GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages |
 | GET, POST | `/Moonfin/Settings/{userId}` | Admin | Get or save another user's settings |
 | GET | `/Moonfin/Settings/Resolved/{profile}` | Yes | The resolved flat values for a profile (`global`, `desktop`, `mobile`, `tv`) |
-| POST, DELETE | `/Moonfin/Settings/Profile/{profile}` | Yes | Save or delete one device profile's overrides (`global` cant be deleted) |
+| POST, DELETE | `/Moonfin/Settings/Profile/{profile}` | Yes | Save or delete one device profile's overrides (`global` can't be deleted) |
 | GET, POST | `/Moonfin/Settings/detailsScreenBlur` and `/detailsScreenBlur/{profile}` | Yes | Get or save the details-screen backdrop blur |
 | GET, POST | `/Moonfin/Settings/detailsScreenOpacity` and `/detailsScreenOpacity/{profile}` | Yes | Get or save the details-screen backdrop opacity |
 
@@ -52,7 +54,7 @@ Admin messages are a stored, targeted successor to the one-shot broadcast: a mes
 | POST | `/Moonfin/Admin/Messages/Order` | Admin | Reorder the stored messages to match the given list of IDs. The app shows them in this order, so this is what the up and down arrows drive |
 | DELETE | `/Moonfin/Admin/Messages/{messageId}` | Admin | Delete one message by ID |
 
-A message carries a title, a Markdown body, a colour, a delivery mode (an unread badge on the menu button, or the window opening on its own), an audience (everyone, a set of users, or admins only), optional start and end dates, and an optional link button. Interrupting messages push to devices that do not have the app open; inbox messages wait for the user to open it. The old `/Moonfin/Broadcast` still works for a quick one-off announcement that is not stored.
+A message carries a title, a Markdown body, a colour, a delivery mode (an unread badge on the menu button, or the window opening on its own), an audience (everyone, a set of users, or admins only), optional start and end dates, and an optional link button. Interrupting messages push to devices that don't have the app open, while inbox messages wait for the user to open it. The old `/Moonfin/Broadcast` still works for a quick one-off announcement that isn't stored.
 
 ## Media bar, genres, and themes
 
