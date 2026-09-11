@@ -9,7 +9,7 @@ The short version: you tell Moonbase where Seerr lives, once, on the server. Aft
 You need three things:
 
 1. **Moonbase installed** on your Jellyfin or Emby server. The [README](https://github.com/Moonfin-Client/Plugin#installation) covers that.
-2. **A running Seerr instance.** If you don't have one yet, see [seerr.dev](https://seerr.dev). Older Jellyseerr installs work too.
+2. **A running Seerr instance.** If you don't have one yet, see [seerr.dev](https://seerr.dev).
 3. **Admin access** to your server dashboard, for step 1 only.
 
 ## Step 1: point Moonbase at Seerr
