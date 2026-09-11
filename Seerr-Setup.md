@@ -34,7 +34,7 @@ Each person does this once, on any of their devices:
 
 Done. The sign-in is stored on the server and follows you to your other devices, so your TV, phone, and desktop are all connected now.
 
-On Roku the menu is **Settings > Moonfin Plugin > Seerr**, and on Samsung and LG TVs it's **Settings > Plugin**. Their wiki pages have the details: [Roku](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup), [Smart TV](https://github.com/Moonfin-Client/Smart-TV/wiki/Seerr-Setup).
+On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs, first tick **Enable Plugin** under Settings > Integrations > Moonbase Plugin, then sign in under Settings > Integrations > Seerr. Their wiki pages have the details: [Roku](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup), [Smart TV](https://github.com/Moonfin-Client/Smart-TV/wiki/Seerr-Setup).
 
 ## What you get
 

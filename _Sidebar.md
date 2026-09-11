@@ -1,12 +1,21 @@
 ### Moonbase
 
 - [Home](Home)
-- [API Reference](API-Reference)
-- [Settings Sync](Settings-Sync)
-- [Data Locations](Data-Locations)
+
+**For server admins**
+- [Installation](Installation)
+- [Admin Guide](Admin-Guide)
+- [Seerr Setup](Seerr-Setup)
+- [Common Problems](Common-Problems)
 - [Retro Games](Retro-Games)
 - [Themes](Themes)
-- [Seerr Setup](Seerr-Setup)
+
+**Reference**
+- [Settings Sync](Settings-Sync)
+- [Data Locations](Data-Locations)
 - [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)
 - [Seerr Notifications](Seerr-Notifications)
+- [API Reference](API-Reference)
+
+**For developers**
 - [Building from Source](Building-from-Source)

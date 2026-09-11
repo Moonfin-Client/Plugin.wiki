@@ -1,21 +1,17 @@
 # Building from Source
 
-This repo is a monorepo with two independent plugins:
+This page takes you from a clean computer to the same zip files the Releases page ships. Windows, macOS and Linux all work. You don't need a running Jellyfin or Emby to build, the plugins compile against their host packages (Jellyfin 10.10.0, Emby 4.9.1.90).
 
-- `Jellyfin/` the Jellyfin plugin (.NET 8)
-- `Emby/` the Emby plugin (.NET Standard 2.1)
+For ready-made packages instead, see [Installation](Installation).
 
-Both share the `manifest.json`, `README.md`, and `LICENSE` at the repo root (even though Emby doesn't use the manifest.json).
+## What's in the repo
 
-## Prerequisites
+Two independent plugins live in one repository:
 
-- **Jellyfin plugin:** the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). The build scripts also use `zip`, `jq`, and an MD5 tool (`md5sum`, `md5`, or `certutil`).
-- **Emby plugin:** a .NET SDK that can target `netstandard2.1`.
-- **Frontend:** [Flutter](https://flutter.dev) with web support, only if you want to rebuild the web app. The Flutter app lives in the separate [Moonfin-Core](https://github.com/Moonfin-Client/Moonfin-Core/) repo, not here.
+- `Jellyfin/` the Jellyfin plugin, .NET 8
+- `Emby/` the Emby plugin, .NET Standard 2.1
 
-The plugins reference their host packages (Jellyfin 10.10.0, Emby 4.9.1.90) at compile time only, so you do not need a running server to build.
-
-## Project structure
+They share `manifest.json` (the Jellyfin plugin catalogue file), `README.md` and `LICENSE` at the root.
 
 ```
 Plugin/
@@ -33,77 +29,124 @@ Plugin/
 │   │   ├── Web/               loader.js and inject.html
 │   │   ├── EmulatorJS/        in-browser player shell
 │   │   └── assets/
-│   ├── frontend/              built Flutter web bundle, synced in
+│   ├── frontend/              the Moonfin web app goes here (only the theme editor is committed)
+│   ├── tests/                 unit tests
 │   └── tools/verify-plugin/   build-time DLL verifier
 └── Emby/                      netstandard2.1 Emby plugin
     ├── build.sh, build.ps1
     ├── Emby.Plugins.Moonfin/
     │   ├── Emby.Plugins.Moonfin.csproj
     │   ├── Api/               services, requests, and game logic
-    │   ├── Services/
-    │   ├── Models/
-    │   ├── Pages/             config page and moonfin.js
-    │   ├── Web/, EmulatorJS/, assets/
-    ├── web/                   Flutter web assets for Emby
+    │   ├── Services/, Models/, Pages/, Web/, EmulatorJS/, assets/
+    ├── tests/
+    ├── web/                   the Moonfin web app goes here (not committed)
     └── release/               build output staging
 ```
 
-## Step 1: build the web frontend (optional)
+## Step 1: Install the .NET 8 SDK
 
-Both plugins serve the Moonfin web app: Jellyfin from `Jellyfin/frontend/` and Emby from `Emby/web/`. If you only change backend code, the existing bundles are fine and you can skip this. To rebuild them, run the sync script from the `Moonfin-Core` repo:
+The **SDK**, not just the runtime. Check afterwards with `dotnet --version`, which should print `8.x`.
 
-```bash
-cd /path/to/Moonfin-Core
-./build-web-plugin.sh
-```
-
-With no arguments it builds once and syncs into both plugin frontends, assuming the `Plugin` repo is checked out next to `Moonfin-Core`. Both plugins serve the app at `/Moonfin/Web/`, so a single build works for both.
-
-If your repos live elsewhere, pass the targets explicitly:
+- **Windows:** `winget install Microsoft.DotNet.SDK.8` in a terminal, or the installer from [dotnet.microsoft.com](https://dotnet.microsoft.com/download/dotnet/8.0). Open a new terminal afterwards.
+- **macOS:** `brew install dotnet@8`, or the installer from the same page. Apple silicon and Intel both work.
+- **Linux:** your distribution's `dotnet-sdk-8.0` package (Fedora and Ubuntu have it, Debian through Microsoft's repository), or the official script:
 
 ```bash
-./build-web-plugin.sh /path/to/Plugin/Jellyfin/frontend /path/to/Plugin/Emby/web
+curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+bash /tmp/dotnet-install.sh --channel 8.0
+export PATH="$HOME/.dotnet:$PATH"    # add this line to ~/.bashrc or ~/.zshrc too
 ```
 
-You can also set `MOONFIN_PLUGIN_FRONTEND_DIR` and `MOONFIN_EMBY_WEB_DIR` to override either target.
+The script installs into `~/.dotnet`, which is not on your PATH until you add it. A bare `dotnet` that says "command not found" right after installing is that.
 
-The script runs `flutter build web --wasm --release` and copies the output into each target. It leaves `config.json` out (the plugins serve that at runtime) and syncs the theme editor assets separately.
+The Emby plugin targets .NET Standard 2.1, and the .NET 8 SDK builds that too. Nothing extra to install.
 
-## Step 2: build the Jellyfin plugin
+**Also needed for `build.sh`:** `zip`, `jq` and an MD5 tool (`md5sum` on Linux, `md5` on macOS). On Ubuntu `sudo apt install zip jq`, on macOS `brew install jq`. On Windows use `build.ps1`, which needs none of them.
+
+## Step 2: Get the code
 
 ```bash
-cd Plugin/Jellyfin
-./build.sh                         # or: pwsh ./build.ps1
+git clone https://github.com/Moonfin-Client/Plugin.git
+cd Plugin
 ```
 
-Both scripts accept optional parameters:
+## Step 3: Decide what to do about the web app
+
+Both plugins serve the Moonfin web app at `/Moonfin/Web/`, Jellyfin from `Jellyfin/frontend/` and Emby from `Emby/web/`. **The web app is not in this repository.** Only the theme editor under `frontend/theme/` is. You have three options:
+
+1. **Skip it.** If you only care about the server side, build without it. The plugin works, and `/Moonfin/Web/` answers 404 until a web bundle is added. The build script prints a warning and carries on.
+2. **Download it.** Every Moonfin-Core release attaches a ready-built web bundle named `moonfin-web-v<version>.tar.gz`. Get it from the [Moonfin-Core Releases page](https://github.com/Moonfin-Client/Moonfin-Core/releases/latest) and extract it so that `index.html` ends up directly inside `Jellyfin/frontend/` (and `Emby/web/` for Emby). Keep the existing `theme/` folder.
+3. **Build it.** Needs Flutter. From a checkout of [Moonfin-Core](https://github.com/Moonfin-Client/Moonfin-Core) next to this repo, run `./build-web-plugin.sh`. It builds once and copies the result into both plugin folders. Pass the two target folders as arguments if your checkouts live elsewhere, or set `MOONFIN_PLUGIN_FRONTEND_DIR` and `MOONFIN_EMBY_WEB_DIR`. The Moonfin-Core [Building from Source](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Building-from-Source) page covers installing Flutter.
+
+## Step 4: Build the Jellyfin plugin
 
 ```bash
-./build.sh [VERSION] [TARGET_ABI]
-pwsh ./build.ps1 -Version "1.9.1.0" -TargetAbi "10.10.0"
+cd Jellyfin
+./build.sh                  # macOS and Linux
+pwsh ./build.ps1            # Windows
 ```
 
-The build compiles the plugin, runs the verify tool as a gate, bundles `frontend/` next to the DLL, packages everything into a zip, and updates the manifest checksum.
-
-**Output:** `Jellyfin/Moonfin.Server-<version>.zip`, containing `Moonfin.Server.dll`, `SharpCompress.dll`, `meta.json`, and `frontend/`.
-
-## Step 3: build the Emby plugin
+Both accept an optional version and target ABI:
 
 ```bash
-cd Plugin/Emby
-./build.sh                         # or: pwsh ./build.ps1
+./build.sh 2.2.0.0 10.10.0
+pwsh ./build.ps1 -Version "2.2.0.0" -TargetAbi "10.10.0"
 ```
 
-Parameters:
+The script compiles the plugin, runs the verify tool as a gate, bundles `frontend/` next to the DLL, zips everything and updates the checksum in `manifest.json`.
+
+**Output:** `Jellyfin/Moonfin.Server-<version>.zip`, containing `Moonfin.Server.dll`, `SharpCompress.dll`, `meta.json` and `frontend/`.
+
+## Step 5: Build the Emby plugin
 
 ```bash
-./build.sh [VERSION] [TARGET_ABI]
+cd Emby
+./build.sh                  # macOS and Linux
+pwsh ./build.ps1            # Windows
 ```
 
-The build compiles the plugin, copies the DLL and `SharpCompress.dll` (SharpCompress ships with the plugin because Emby does not provide it, and it is needed for `.7z` ROM extraction), bundles the web assets if present, and zips them.
+The script compiles the plugin, copies the DLL and `SharpCompress.dll` (Emby doesn't ship it, and `.7z` ROM extraction needs it), bundles the `web` folder if present, and zips them.
 
-**Output:** `Emby/Moonfin.Emby-<version>.zip`, containing `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll`, and the `web` folder. The Emby build does not touch `manifest.json`, since the Emby plugin installs as a drop-in zip rather than through a catalog.
+**Output:** `Emby/Moonfin.Emby-<version>.zip`, containing `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and `web/`. The Emby build doesn't touch `manifest.json`, since Emby installs from a zip rather than a catalogue.
 
-## Installing your build
+## Step 6: Install your build
 
-See the [Installation section of the README](https://github.com/Moonfin-Client/Plugin#installation) for where to drop each plugin.
+Follow the hand-install steps on [Installation](Installation): extract the Jellyfin zip into `plugins/Moonfin/`, or copy the three Emby items into Emby's `plugins/` folder, then restart the server.
+
+For a Jellyfin catalogue install of your own builds, host your edited `manifest.json` somewhere reachable and point the `sourceUrl` entries at your zips.
+
+## Tests
+
+```bash
+dotnet test Jellyfin/tests/Moonfin.Server.Tests/Moonfin.Server.Tests.csproj
+dotnet test Emby/tests/Emby.Plugins.Moonfin.Tests/Emby.Plugins.Moonfin.Tests.csproj
+dotnet run --project Jellyfin/tools/salvage-tests -c Release
+```
+
+CI runs all three plus the verify tool on every pull request, and fails when the version in `build.sh` drifts from the csproj or the target ABI drifts from the referenced Jellyfin.Controller package.
+
+<details>
+<summary><b>Advanced:</b> version bumps</summary>
+
+A release bumps the version in four places that CI checks against each other: `MoonfinVersion` in `Jellyfin/backend/Moonfin.Server.csproj`, the default in `Jellyfin/build.sh`, `AssemblyVersion` in the Emby csproj, and a new entry at the top of `manifest.json` (the build script adds it for you with the checksum). The `targetAbi` must equal the Jellyfin.Controller package version.
+
+</details>
+
+<details>
+<summary><b>Advanced:</b> push notifications in a local build</summary>
+
+The Jellyfin build reads an optional relay key from a git-ignored `.env` at the repo root. Without it the build still succeeds and the plugin ships with push through the relay disabled. Admins can still point the plugin at their own Firebase service account from the Integrations tab.
+
+</details>
+
+## Troubleshooting
+
+**`dotnet: command not found` right after installing on Linux or macOS.** The script-based install lands in `~/.dotnet`. Add it to PATH as shown in Step 1 and open a new terminal.
+
+**`Warning: frontend/index.html not found.`** Expected when you skipped Step 3. Add a web bundle and build again if you want the web app in the zip.
+
+**`jq: command not found` or `md5sum: command not found`.** Install them (Step 1), or build on Windows with `build.ps1`.
+
+**The verify tool fails.** It checks the built DLL for things that break a Jellyfin install, such as missing types. Read its message. It normally means a dependency version doesn't match the referenced Jellyfin packages.
+
+**Jellyfin shows the plugin as Malfunctioned after installing a local build.** The `targetAbi` you built for doesn't match the running Jellyfin. Build with the ABI of your server, for example `./build.sh 2.2.0.0 10.10.0`.

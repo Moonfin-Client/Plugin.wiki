@@ -2,21 +2,32 @@
 
 Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, adds extra rating sources, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
 
-For install and basic setup, start with the [README](https://github.com/Moonfin-Client/Plugin#readme). This wiki holds the deeper reference material.
+New here? Start with **Installation**, then the **Admin Guide**. The [README](https://github.com/Moonfin-Client/Plugin#readme) has the quick overview.
 
-## Pages
+## For server admins
 
-- **[API Reference](API-Reference)** every plugin endpoint, with methods, auth, and the Seerr config response.
-- **[Settings Sync](Settings-Sync)** how sync works, the settings envelope, and the full list of synced settings.
-- **[Data Locations](Data-Locations)** where the plugin stores user settings, themes, saves, and caches on the server.
-- **[Retro Games](Retro-Games)** game libraries, cores, ROMs, BIOS, saves, and in-browser play.
-- **[Themes](Themes)** the theme editor and custom theme uploads.
-- **[Seerr Setup](Seerr-Setup)** the plain step-by-step guide to connecting Seerr.
-- **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding and Seerr single sign-on behind a proxy.
+- **[Installation](Installation)** the Jellyfin catalogue route, the Emby zip, the first things to switch on, updating and uninstalling.
+- **[Admin Guide](Admin-Guide)** the plugin page tab by tab in plain words, the scheduled tasks, and what differs on Emby.
+- **[Seerr Setup](Seerr-Setup)** the five-minute guide to connecting Seerr.
+- **[Common Problems](Common-Problems)** plain fixes for catalogue, web app, sync, Seerr, ratings, rows and games trouble.
+- **[Retro Games](Retro-Games)** game libraries, folder names, cores, ROMs, BIOS, saves and in-browser play.
+- **[Themes](Themes)** picking a theme, the theme editor and custom theme uploads.
+
+## Reference
+
+- **[Settings Sync](Settings-Sync)** how sync works, device profiles, the settings envelope, and file repair.
+- **[Data Locations](Data-Locations)** where the plugin stores user settings, themes, saves, and caches on the server, and how to back up or reset.
+- **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding with examples, and Seerr single sign-on behind a proxy.
 - **[Seerr Notifications](Seerr-Notifications)** request and issue notifications, webhook setup, push, and how they appear on each client.
-- **[Building from Source](Building-from-Source)** building the Jellyfin and Emby plugins from this repo.
+- **[API Reference](API-Reference)** every plugin endpoint, with methods, auth, and the Seerr config response.
+
+## For developers
+
+- **[Building from Source](Building-from-Source)** from a clean computer to the release zips, the web bundle options, tests and version bumps.
 
 ## Getting help
 
+- [Common Problems](Common-Problems) first, it covers most questions
 - [GitHub Issues](https://github.com/Moonfin-Client/Plugin/issues) for bugs and feature requests
 - [GitHub Discussions](https://github.com/Moonfin-Client/Plugin/discussions) for questions and ideas
+- [Discord](https://discord.gg/moonfin) for community chat

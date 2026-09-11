@@ -2,10 +2,19 @@
 
 Moonbase can turn a folder of ROMs into a browsable game library that plays right in the browser and in the Moonfin apps. Games play with **zero setup** by default, because the emulator files load from a public CDN.
 
+## Words you'll see
+
+- **ROM**: the game file itself, one per game. You put these on the server.
+- **System folder**: one folder per console inside your game library. Its name tells Moonbase which console the games inside are for.
+- **Core**: the emulator for one system. The web player fetches them from a public CDN unless you install them on the server.
+- **BIOS**: a firmware file some systems need on top of the core, PlayStation being the common one. It sits loose in that system's folder.
+- **Save state**: a snapshot of a game at an exact moment, stored on the server per user so it follows people between devices.
+- **EmulatorJS and native**: the two ways a game can play. EmulatorJS runs in a web view and works everywhere. Native cores run inside the Android, desktop, iPhone and Apple TV apps and are faster.
+
 ## Quick start
 
-1. **Turn the feature on** in the Moonbase admin panel. Retro games are off until you do, and every game endpoint returns nothing until then.
-2. **Pick your game libraries** in the same panel.
+1. **Turn the feature on**: open the Moonbase plugin page on your server dashboard, go to the **Games** tab and tick **Enable retro games**. Retro games are off until you do, and every game endpoint returns nothing until then.
+2. **Pick your game libraries** under **Game libraries** on the same tab, then Save.
 3. **Organize your ROMs** into one folder per system, named from the [naming table](#naming-your-system-folders) below.
 
 That's it. Game info and box art are filled in automatically from public databases, and games appear in the Moonfin clients.

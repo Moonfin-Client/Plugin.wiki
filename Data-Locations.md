@@ -31,8 +31,8 @@ One file per user, named with that user's id.
 | `notifications/{userId}.json` | Notification preferences and the user's notification history |
 | `seerr-sessions/{userId}.json` | The user's Seerr session, so they stay signed in across clients |
 | `Bookmarks/{userId}.json` | Audiobook bookmarks and notes. Jellyfin only |
-| `collections/{userId}/{collection}.json` | Manual ordering for a collection. Jellyfin only |
-| `saves/{userId}/{game}.{kind}` | Retro game saves and save states. Jellyfin only |
+| `collections/{userId}/{collection}.json` | Manual ordering for a collection |
+| `saves/{userId}/{game}.{kind}` | Retro game saves and save states |
 
 > **Note:** the user id is written two ways. Settings, notifications, Seerr sessions, and bookmarks use the dashed form (`0f8b...-...-....json`). Collections and saves use the compact form with no dashes. Both refer to the same user.
 
@@ -41,7 +41,7 @@ One file per user, named with that user's id.
 | Path | What it holds |
 |------|---------------|
 | `themes/` | Uploaded custom themes and their index, shared by every user. See [Themes](Themes) |
-| `emulatorjs/data/` | The installed EmulatorJS runtime. Jellyfin only, see [Retro Games](Retro-Games) |
+| `emulatorjs/data/` | The installed EmulatorJS runtime, when an admin chose to self-host the cores. See [Retro Games](Retro-Games) |
 | `gamemeta/{platform}.rdb` | Game metadata databases. Jellyfin only |
 | `quarantine/` | Files the repair task could not recover, kept under `settings/`, `notifications/`, and `seerr-sessions/` |
 
@@ -76,4 +76,4 @@ That file holds the server-wide values such as API keys, the Seerr URL, and the 
 
 Always stop the server before deleting files by hand, so nothing is mid-write when you do it.
 
-> **Note:** files are written atomically, and a repair pass runs at startup to catch anything left truncated by an earlier crash. Anything it cannot recover is moved into `quarantine/` rather than deleted. See [Settings Sync](Settings-Sync#file-repair-and-quarantine) for how that works.
+> **Note:** files are written atomically, and a repair pass runs at startup to catch anything left truncated by an earlier crash. Anything it cannot recover is moved into `quarantine/` rather than deleted. See [Settings Sync](Settings-Sync#admin-side) for how that works.

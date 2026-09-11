@@ -8,6 +8,33 @@ If your server sits behind a reverse proxy (Nginx, Caddy, Traefik, and so on), m
 
 This matters most for Seerr. Seerr API traffic is proxied through your server at `/Moonfin/Seerr/Api/` (and the legacy `/Moonfin/Jellyseerr/Api/`). If the proxy does not pass those paths through, Seerr requests will not reach Seerr.
 
+### Quick check
+
+Open `https://<your public address>/Moonfin/Web/` in a browser from outside your network. If the web app loads there, the paths are forwarded and you can stop reading this section.
+
+### Examples
+
+Most people proxy the whole server to one hostname. In that case everything under `/Moonfin/` is already forwarded and nothing needs adding. The problem only appears when a proxy config lists the paths it allows, or rewrites them.
+
+**Nginx** (add next to your existing Jellyfin `location /` block, and copy the same `proxy_set_header` lines you use there):
+
+```nginx
+location /Moonfin/ {
+    proxy_pass http://127.0.0.1:8096;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+}
+```
+
+**Caddy** forwards every path by default, so a plain `reverse_proxy 127.0.0.1:8096` inside your site block is already enough.
+
+**Traefik, Nginx Proxy Manager, SWAG:** a router or proxy host for the whole hostname forwards `/Moonfin/` too. Only add a rule if you used path-based rules such as `PathPrefix(`/web`)`, in which case add `/Moonfin` alongside.
+
+Use port 8920 (or whatever you set) instead of 8096 for Emby.
+
 ## How Seerr integration works
 
 Moonbase talks to Seerr from the server, not the browser. This is what makes single sign-on work: you log in once with your Jellyfin or Emby account, the server exchanges that for a Seerr session, and it stores the session server-side. Every later Seerr request rides that stored session through the proxy, so the client never handles Seerr credentials directly.
