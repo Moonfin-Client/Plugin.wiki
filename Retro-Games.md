@@ -257,3 +257,9 @@ Self-hosting is worth it if you want games to work without reaching out to the C
 If a library isn't detected, the admin-only `GET /Moonfin/Games/Debug` endpoint dumps what the plugin sees: whether games are enabled, which library ids are configured, every library folder and whether it exists on disk, and the libraries it resolved as game libraries.
 
 See the [API Reference](API-Reference#retro-games) for the full endpoint list.
+
+## Disclaimer
+
+Moonfin does not provide or distribute games or BIOS files. Both come from a library you assemble on your own server, and you are responsible for holding the rights to anything you put there. Moonfin only plays files you already have, the same way it plays your films and music.
+
+System names such as NES, SNES, Nintendo 64, Game Boy, Nintendo DS, Genesis, PlayStation, Atari, Neo Geo and WonderSwan are trademarks of their respective owners. They appear here only to describe which formats the emulator cores can read, and imply no affiliation with, sponsorship by, or endorsement from those companies. The cores themselves are third-party open-source projects, credited on the licenses screen in the app.
