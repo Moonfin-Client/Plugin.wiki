@@ -18,7 +18,7 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and a `messagesSupported` flag so older clients can hide the messages button |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and the `messagesSupported` and `clientLogSupported` flags so older clients can hide the features they lack |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
@@ -154,6 +154,16 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/Transcodes/Active` | Admin | Active transcode and download jobs with progress and session info (`includePlayback` adds HLS playback jobs) |
 | DELETE | `/Moonfin/Transcodes/Active/{jobId}` | Admin | Cancel an active job |
 | GET | `/Moonfin/Transcodes/Mine` | Yes | The caller's own transcode jobs, scoped by the device id on its token, so a client can show progress and an ETA for a download it started |
+
+## Client logs
+
+**Emby only.** Jellyfin has `POST /ClientLog/Document` of its own and Moonfin uses that there. Emby has no equivalent anywhere in its API, so the plugin provides one, which is what makes the app's **Send report to server** button work on Emby.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/Moonfin/ClientLog/Document` | Yes | Upload a diagnostic or crash report as `text/plain`. The report is written into the server's log folder as `upload_<client>_<version>_<utc>.txt`, matching the `.txt` Emby writes its own logs as, so it appears under Logs beside them. The response names the file: `{ "FileName": "..." }` |
+
+Not admin-only on purpose: crash reports come from whichever user hit the bug. The guards are elsewhere. The body is capped at 1 MB (`413` past it), each user gets 10 uploads an hour (`429` past that), the file name is built entirely on the server from the authenticated session rather than anything the client sends, and the whole endpoint returns `503` when **Enable client log upload** is off in the plugin settings. Clients redact server addresses, IP addresses and access tokens before sending.
 
 ## Seerr
 

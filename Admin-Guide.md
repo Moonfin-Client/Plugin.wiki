@@ -26,6 +26,7 @@ Then Save, and tell your users to tick Settings > Integrations > Moonbase Plugin
   - **Default Server URL** pre-fills the Add Server box in the web app. Leave empty and it uses the address the page was opened from, which is right for nearly everyone.
   - **Forced Server URL** makes the web app connect to that address on load without asking. Use it when you want the web app to behave like a kiosk for one server. Use the base address, such as `http://192.168.1.10:8096`, without `/web`.
   - **Enable WebRTC Private Subnet Scan** lets the web app look for servers on the local network. Turn it off if your browsers block WebRTC.
+- **Enable client log upload.** Lets your users send a diagnostic or crash report from the app with **Send report to server**. Reports land under Logs beside your server's own, named `upload_<client>_<version>_<time>.txt`. This matters most on Emby, which has no way to receive one without this plugin. The apps strip server addresses, IP addresses and access tokens out before sending, each user is limited to 10 reports an hour at 1 MB each, and turning this off makes the button in the apps go grey.
 
 ## Integrations
 
@@ -130,6 +131,7 @@ Almost everything works the same on both servers. The differences:
 | Audiobook bookmarks and notes synced through the server | Yes | No |
 | Moonfin Recommends for similar items | Jellyfin 12 and newer | No |
 | Settings File Repair | Scheduled task | Runs at startup automatically, plus a manual task |
+| Client log upload from the apps ("Send report to server") | Yes, Jellyfin has its own endpoint, so the plugin isn't needed | Yes, but only through this plugin, since Emby has no endpoint for it. Needs **Enable client log upload** |
 | Everything else: sync, Seerr, notifications, ratings, list rows, retro games with saves and self-hosted cores, themes, messages, collection ordering, active downloads | Yes | Yes |
 
 ## Where the data lives
