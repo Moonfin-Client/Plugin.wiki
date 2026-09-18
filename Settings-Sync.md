@@ -165,6 +165,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `showShuffleButton` | bool | Show the shuffle button |
 | `showGenresButton` | bool | Show the genres button |
 | `showFavoritesButton` | bool | Show the favorites button |
+| `showLiveTvButton` | bool | Show the Live TV button in the navigation. Clients with no Live TV hide it regardless |
 | `showCastButton` | bool | Show the cast button |
 | `showSyncPlayButton` | bool | Show the SyncPlay button |
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
@@ -172,7 +173,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 
 ### Detail and playback button layouts
 
-Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the button layout you build for one form factor doesn't disturb the others.
+Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout you build for one form factor doesn't disturb the others.
 
 | Setting | Type | Description |
 |---------|------|-------------|
@@ -180,6 +181,8 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the button la
 | `osdButtonOrderTv`, `osdButtonOrderMobile`, `osdButtonOrderDesktop` | list | Order of the buttons on the playback OSD |
 | `hiddenDetailButtonsTv`, `hiddenDetailButtonsMobile`, `hiddenDetailButtonsDesktop` | list | Detail screen buttons to hide |
 | `hiddenOsdButtonsTv`, `hiddenOsdButtonsMobile`, `hiddenOsdButtonsDesktop` | list | Playback OSD buttons to hide |
+| `detailMetadataOrderTv`, `detailMetadataOrderMobile`, `detailMetadataOrderDesktop` | list | Order of the items in the detail screen metadata row |
+| `hiddenDetailMetadataTv`, `hiddenDetailMetadataMobile`, `hiddenDetailMetadataDesktop` | list | Detail screen metadata items to hide |
 
 ### Media bar
 
@@ -281,6 +284,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `mediaBarTrailerCaptions` | bool | Show captions on media bar trailer previews |
 | `enableMultiServerLibraries` | bool | Aggregate libraries across servers |
 | `enableFolderView` | bool | Enable folder view |
+| `showBookDiscoverTab` | bool | The discovery tab in book and audiobook libraries, which browses titles from Open Library and LibriVox |
 | `confirmExit` | bool | Ask before exiting |
 | `blockedRatings` | list | Content ratings to hide |
 | `themeMusicEnabled` | bool | Enable theme music |
@@ -296,6 +300,10 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `playerSwipeGestures` | bool | Volume and brightness swipe gestures in the mobile player |
 | `desktopScrollSensitivity` | int | Scroll wheel and trackpad sensitivity on desktop |
 | `crashReportsEnabled` | bool | Whether captured crash reports are uploaded to the server. Capture itself is always local |
+| `defaultAudioLanguage` | string | Preferred audio language as an ISO 639-2 code, or `auto` to follow the server |
+| `fallbackAudioLanguage` | string | Audio language to try when no track matches the preferred one. Empty means none |
+| `defaultSubtitleLanguage` | string | Preferred subtitle language as an ISO 639-2 code. Empty means none |
+| `fallbackSubtitleLanguage` | string | Subtitle language to try when no track matches the preferred one. Empty means none |
 | `subtitlesHdrSeparate` | bool | Use a separate subtitle style during HDR playback |
 | `subtitlesHdrTextColor` | string | HDR subtitle text color |
 | `subtitlesHdrTextStrokeColor` | string | HDR subtitle outline color |
