@@ -143,6 +143,20 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `backdropEnabled` | bool | Show backdrops |
 | `browsingBlur` | string | Blur behind browsing screens |
 | `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
+| `clockBehavior` | string | Clock Display (always, inMenus, never) |
+| `desktopUiScale` | string | UI Scaling (small, medium, large, extraLarge) |
+| `diagnosticLoggingEnabled` | bool | Record server requests, playback and subtitle activity so problems can be traced |
+| `glassQuality` | string | Quality of the glass blur effect |
+| `interfaceStyle` | string | Automatic adapts to your device. Choose Apple or Material to lock the look (automatic, apple, material) |
+| `languageOverride` | string | Interface language, or system to follow the device |
+| `loadingAnimationImage` | string | Loading Animation Image (none, moonfinLogo, spinner, runner, moonPhases, moonfinPhases) |
+| `loadingAnimationPosition` | string | Loading Animation Position (topLeft, topCenter, topRight, middleLeft, middle, middleRight) |
+| `loadingAnimationSize` | string | Loading Animation Size (thumbnail, small, medium, large) |
+| `loadingAnimationSpeed` | string | Loading Animation Speed (slow, moderate, fast, ultra) |
+| `preferSystemImeKeyboard` | bool | Use your device input method by default for text entry |
+| `showLoadingAnimationText` | bool | Show Loading Animation Text |
+| `updateNotificationsEnabled` | bool | Show app update notifications when a new release is available |
+| `use24HourClock` | bool | Use 24-hour time formatting wherever the clock is shown |
 
 ### Details screen
 
@@ -157,6 +171,13 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `hideDetailsMediaDescription` | bool | Hide episode descriptions on the detail screen, for spoiler-free browsing |
 | `detailUseSeriesThumbnails` | bool | Use the series thumbnail instead of the episode still |
 | `detailTrailersExternal` | bool | Open remote trailers in the external app instead of the built-in player |
+| `recommendationSystemSource` | string | Source used for recommended and similar media on detail pages (local, online) |
+| `detailShowTechnicalDetails` | bool | Show codec, resolution, and stream information in banner summary |
+| `seerrShowMissingCollectionItems` | bool | Include missing items on Collection pages |
+| `personPageGroupItems` | bool | Group a person's credits by type on their page |
+| `personPageSortOption` | string | Person Page Sort (alphabetical, releaseDateDesc, releaseDateAsc) |
+| `recommendationsApplyParentalRatingCap` | bool | Filter recommendations to not exceed the current item's age rating |
+| `showSeerrAvailabilityBadges` | bool | Show Seerr availability badges on cards |
 
 ### Toolbar buttons
 
@@ -170,6 +191,8 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `showSyncPlayButton` | bool | Show the SyncPlay button |
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
 | `shuffleContentType` | string | What shuffle pulls from (movies, tv, both) |
+| `showDownloadsButton` | bool | Show the downloads button in the navigation |
+| `showSeerrButton` | bool | Show the Seerr button in the navigation bar |
 
 ### Detail and playback button layouts
 
@@ -240,6 +263,13 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `recentlyReleasedSeriesType` | string | Whether the Recently Released row lists series, seasons, or episodes |
 | `hideHomeMediaDescription` | bool | Hide episode descriptions on home rows, for spoiler-free browsing |
 | `mediaTypeBadgeBehavior` | string | When the media type badge shows on home row cards |
+| `modernHomeRowsPadding` | int | Vertical space between rows |
+| `classicHomeRowsPadding` | int | Vertical space between rows |
+| `modernCardsOnMyMediaRow` | bool | Display customizable posters that expand on focus. Disable to always show landscape thumbnail |
+| `homeRowInfoOverlay` | bool | Show title and metadata when browsing home rows |
+| `nextUpBehavior` | string | Extended shows a full card with episode artwork and description. Minimal shows a compact countdown overlay. Disabled hides the prompt entirely |
+| `nextUpTimeout` | int | How long the Next Up prompt stays on screen |
+| `stillWatchingBehavior` | string | Still Watching prompt, and after how many consecutive episodes it appears (disabled, short_, medium, long_, veryLong) |
 
 ### Home sections fields
 
@@ -272,6 +302,11 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `rewatchIncludeMovies` | bool | Include movies |
 | `rewatchIncludeShows` | bool | Include shows |
 | `rewatchIncludeCollections` | bool | Include collections |
+| `sinceYouWatched1Enabled` | bool | Since You Watched Row 1 |
+| `sinceYouWatched2Enabled` | bool | Since You Watched Row 2 |
+| `sinceYouWatched3Enabled` | bool | Since You Watched Row 3 |
+| `sinceYouWatched4Enabled` | bool | Since You Watched Row 4 |
+| `sinceYouWatched5Enabled` | bool | Since You Watched Row 5 |
 
 ### Library and playback
 
@@ -311,6 +346,150 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `subtitlesHdrTextSize` | double | HDR subtitle text size |
 | `subtitlesHdrOffsetPosition` | double | HDR subtitle vertical offset |
 | `subtitlesHdrTextWeight` | int | HDR subtitle font weight |
+| `allGenresImageType` | string | Genres Page Image Type (poster, thumb, banner) |
+| `audioRowsSortBy` | string | Audio Rows Sorting (name, dateAdded, premiereDate, runtime, random) |
+| `audioSortOption` | string | Music Sorting (name, release_year, date_added) |
+| `autoplayNextEpisode` | bool | Automatically play the next episode when available |
+| `defaultFavoritesFilter` | string | Which media type the Favorites page opens on. Empty shows everything |
+| `displayAudioAlbumArtists` | bool | Show the Album Artists row in music libraries |
+| `displayAudioAlbums` | bool | Show the Albums row in music libraries |
+| `displayAudioArtists` | bool | Show the Artists row in music libraries |
+| `displayAudioFavorites` | bool | Show the Favorites row in music libraries |
+| `displayAudioLastPlayed` | bool | Show the Recently Played row in music libraries |
+| `displayAudioLatest` | bool | Show the Latest row in music libraries |
+| `displayAudioPlaylists` | bool | Show the Playlists row in music libraries |
+| `epgMobileView` | string | Live TV guide layout on mobile (list, grid) |
+| `favoritesViewStyle` | string | Favorites View (home, library) |
+| `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
+| `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries |
+| `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
+| `liveTvChannelSortBy` | string | Channel Sorting (number, name, favoritesFirst) |
+| `liveTvDirectPlayEnabled` | bool | Enable direct play for Live TV |
+| `maxBitrate` | string | Cap the streaming bitrate. Content above this threshold will be transcoded to fit |
+| `maxVideoResolution` | string | Cap the video resolution. Content above this threshold will be transcoded to fit |
+| `mediaQueuingEnabled` | bool | Queue the next item automatically during playback |
+| `mediaSegmentCountdown` | string | Skip Button Countdown (progressBar, timer, both, none) |
+| `osdLockEnabled` | bool | Show a lock button that blocks touch input until long-pressed |
+| `playerZoomMode` | string | How video that does not match the screen shape is displayed |
+| `playlistPosterSize` | string | Playlist Card Size (small, medium, large, extraLarge) |
+| `playlistsRowSortBy` | string | How the playlists row is sorted |
+| `replaceSkipOutroWithNextUp` | bool | Only applies when the outro asks before skipping and Next Up is on |
+| `resumeLastQueueOnPlay` | bool | Resume the previous play queue when playback starts |
+| `resumeSubtractDuration` | string | Automatically rewinds slightly when resuming an in-progress video (0, 5, 10, 15, 30) |
+| `showDescriptionOnPause` | bool | Dim video and show overview text while paused |
+| `showMediaDetailsOnLibraryPage` | bool | Show details of the selected item at the top of Library pages |
+| `skipBackLength` | int | How far the rewind button jumps |
+| `skipForwardLength` | int | How far the fast forward button jumps |
+| `unpauseRewindDuration` | int | Rewinds slightly when unpausing playback |
+| `videoStartDelay` | int | Delay applied before video playback starts |
+
+### Subtitles and audio tracks
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `assDirectPlay` | bool | Direct play ASS/SSA subtitles |
+| `audioNightMode` | bool | Compress dynamic range |
+| `cinemaModeEnabled` | bool | Play trailers/prerolls before a main feature |
+| `pgsDirectPlay` | bool | Direct play PGS subtitles |
+| `preferAudioDescription` | bool | Prefer audio description tracks over normal tracks |
+| `preferDefaultAudioTrack` | bool | Pick the track the file marks as default before matching languages |
+| `preferSdhSubtitles` | bool | Prioritize SDH/CC subtitle tracks when auto-selecting |
+| `subtitleMode` | string | When subtitles should load automatically (flagged, always, foreign, forced, none) |
+| `subtitleTextStrokeColor` | string | Subtitle outline color |
+| `subtitlesBackgroundColor` | string | Subtitle background color |
+| `subtitlesOffsetPosition` | double | Subtitle vertical offset |
+| `subtitlesTextColor` | string | Subtitle text color |
+| `subtitlesTextSize` | double | Subtitle text size |
+| `subtitlesTextWeight` | int | Subtitle font weight |
+| `subtitlesUseEmbeddedFontSizes` | bool | Apply font-size hints embedded in the subtitle track. Disable to use the subtitle size from your style preferences |
+| `subtitlesUseEmbeddedStyles` | bool | Apply colours, fonts, and positioning embedded in the subtitle track. Disable to use your caption style preferences instead |
+
+### Downloads
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `autoDownloadBackgroundRefresh` | bool | Let the OS wake the app in the background to run subscription checks (iOS Background App Refresh) |
+| `autoDownloadDeleteAfterHours` | int | Hours after an auto-downloaded episode was watched before it is deleted: 0 right away, -1 never |
+| `autoDownloadEnabled` | bool | Master switch for auto-download subscriptions. Off pauses every subscription without forgetting it |
+| `autoDownloadKeepUnwatched` | int | How many unwatched episodes a subscription keeps downloaded or in flight at once. 0 means no cap |
+| `defaultDownloadQuality` | string | Quality downloads are fetched at |
+| `downloadStorageLimitMb` | int | Cap on total download storage in megabytes. 0 means no cap |
+| `downloadWifiOnly` | bool | Only download while on Wi-Fi |
+| `reportDownloadsAsActivity` | bool | Report playback of downloaded items back to the server |
+
+### Screensaver
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `screensaverBackdrop` | string | Screensaver Backdrop (library, black, moonfin, calm, neonPulse, aurora) |
+| `screensaverClockMode` | string | Clock style the screensaver shows |
+| `screensaverCollectionIds` | list | Collection ids the screensaver draws art from |
+| `screensaverComponent` | string | Screensaver Additional Component (none, moonfinLogo, clock, runner) |
+| `screensaverContentType` | string | What the Library Art backdrop shows (both, movies, tvshows) |
+| `screensaverDimming` | int | Dimming Level |
+| `screensaverEnabled` | bool | Enable the built-in screensaver |
+| `screensaverExcludedGenres` | list | Genres the screensaver leaves out |
+| `screensaverLibraryIds` | list | Library ids the screensaver draws art from |
+| `screensaverMaxAgeRating` | string | Highest age rating the screensaver will show art from |
+| `screensaverMode` | string | Screensaver Mode (TV clients only) |
+| `screensaverMovement` | string | Screensaver Component Movement (staticCorner, slow, moderate, fast, ultra) |
+| `screensaverPosition` | string | Applies when the component movement is Static (topLeft, topCenter, topRight, middleLeft, middle, middleRight) |
+| `screensaverRequireRating` | bool | Only show rated content |
+| `screensaverSize` | string | Screensaver Component Size (thumbnail, small, medium, large) |
+| `screensaverTimeout` | string | Idle time before the screensaver starts |
+
+### SyncPlay
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `syncPlayAdvancedCorrectionEnabled` | bool | Enable fine-grained sync logic |
+| `syncPlayEnableSyncCorrection` | bool | Automatically adjust playback to stay in sync |
+| `syncPlayEnabled` | bool | Enable group watching features |
+| `syncPlayExtraTimeOffset` | double | A fixed offset added to the group position, for displays that lag |
+| `syncPlayMaxDelaySpeedToSync` | double | Largest drift still corrected by changing speed instead of seeking, in milliseconds |
+| `syncPlayMinDelaySkipToSync` | double | Smallest drift that triggers a seek correction, in milliseconds |
+| `syncPlayMinDelaySpeedToSync` | double | Smallest drift that triggers a speed correction, in milliseconds |
+| `syncPlaySpeedToSyncDuration` | double | How long a speed correction runs, in milliseconds |
+| `syncPlayUseSkipToSync` | bool | Use seeking to sync |
+| `syncPlayUseSpeedToSync` | bool | Use playback speed adjustment to sync |
+
+### Calendars
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `enableRadarrCalendar` | bool | Radarr Calendar |
+| `enableSonarrCalendar` | bool | Sonarr Calendar |
+| `mergeRadarrSonarrCalendars` | bool | Merge Radarr and Sonarr Calendars |
+| `radarrCalendarShowCinema` | bool | Radarr: Show Cinema Releases |
+| `radarrCalendarShowDate` | bool | Radarr: Show Release Date |
+| `radarrCalendarShowDigital` | bool | Radarr: Show Digital Releases |
+| `radarrCalendarShowPhysical` | bool | Radarr: Show Physical Releases |
+| `sonarrCalendarShowDate` | bool | Sonarr: Show Air Date |
+| `sonarrCalendarShowEpisodeInfo` | bool | Show episode numbers and titles on Sonarr calendar entries |
+
+### Discovery rows
+
+| Setting | Type | Description |
+|---------|------|-------------|
+| `imdbLowestRatedMoviesEnabled` | bool | IMDb Lowest Rated Movies |
+| `imdbMostPopularMoviesEnabled` | bool | IMDb Most Popular Movies |
+| `imdbMostPopularTvShowsEnabled` | bool | IMDb Most Popular TV Shows |
+| `imdbTop250MoviesEnabled` | bool | IMDb Top 250 Movies |
+| `imdbTop250TvShowsEnabled` | bool | IMDb Top 250 TV Shows |
+| `imdbTopEnglishMoviesEnabled` | bool | IMDb Top English Movies |
+| `tmdbAiringTodayTvEnabled` | bool | TMDB Airing Today |
+| `tmdbNowPlayingMoviesEnabled` | bool | TMDB Now Playing Movies |
+| `tmdbOnTheAirTvEnabled` | bool | TMDB On The Air |
+| `tmdbPopularMoviesEnabled` | bool | TMDB Popular Movies |
+| `tmdbPopularTvEnabled` | bool | TMDB Popular TV |
+| `tmdbTopRatedMoviesEnabled` | bool | TMDB Top Rated Movies |
+| `tmdbTopRatedTvEnabled` | bool | TMDB Top Rated TV |
+| `tmdbTrendingAllWeeklyEnabled` | bool | TMDB Trending This Week |
+| `tmdbTrendingMovieDailyEnabled` | bool | TMDB Trending Movies Today |
+| `tmdbTrendingMovieWeeklyEnabled` | bool | TMDB Trending Movies This Week |
+| `tmdbTrendingTvDailyEnabled` | bool | TMDB Trending TV Today |
+| `tmdbTrendingTvWeeklyEnabled` | bool | TMDB Trending TV This Week |
+| `tmdbUpcomingMoviesEnabled` | bool | TMDB Upcoming Movies |
 
 ### Player time labels
 
