@@ -144,7 +144,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `browsingBlur` | string | Blur behind browsing screens |
 | `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
 | `clockBehavior` | string | Clock Display (always, inMenus, never) |
-| `desktopUiScale` | string | UI Scaling (small, medium, large, extraLarge, grandfather) |
+| `desktopUiScale` | string | UI Scaling (small, medium, large, extraLarge, grandparents) |
 | `diagnosticLoggingEnabled` | bool | Record server requests, playback and subtitle activity so problems can be traced |
 | `glassQuality` | string | Quality of the glass blur effect |
 | `interfaceStyle` | string | Automatic adapts to your device. Choose Apple or Material to lock the look (automatic, apple, material) |
