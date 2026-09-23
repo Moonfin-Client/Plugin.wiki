@@ -129,7 +129,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 
 | Setting | Type | Description |
 |---------|------|-------------|
-| `navbarPosition` | string | Navbar placement (top or side) |
+| `navbarPosition` | string | Navbar placement (top, left, bottom) |
 | `navbarColor` | string | Navbar color |
 | `navbarOpacity` | int | Navbar opacity |
 | `navbarAlwaysExpanded` | bool | Keep the navbar expanded |
@@ -149,8 +149,8 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `glassQuality` | string | Quality of the glass blur effect |
 | `interfaceStyle` | string | Automatic adapts to your device. Choose Apple or Material to lock the look (automatic, apple, material) |
 | `languageOverride` | string | Interface language, or system to follow the device |
-| `loadingAnimationImage` | string | Loading Animation Image (none, moonfinLogo, spinner, runner, moonPhases, moonfinPhases) |
-| `loadingAnimationPosition` | string | Loading Animation Position (topLeft, topCenter, topRight, middleLeft, middle, middleRight) |
+| `loadingAnimationImage` | string | Loading Animation Image (none, moonfinLogo, spinner, runner, moonPhases, moonfinPhases, neonfinPhases) |
+| `loadingAnimationPosition` | string | Loading Animation Position (topLeft, topCenter, topRight, middleLeft, middle, middleRight, bottomLeft, bottomCenter, bottomRight, bouncing) |
 | `loadingAnimationSize` | string | Loading Animation Size (thumbnail, small, medium, large) |
 | `loadingAnimationSpeed` | string | Loading Animation Speed (slow, moderate, fast, ultra) |
 | `preferSystemImeKeyboard` | bool | Use your device input method by default for text entry |
@@ -177,7 +177,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `personPageGroupItems` | bool | Group a person's credits by type on their page |
 | `personPageSortOption` | string | Person Page Sort (alphabetical, releaseDateDesc, releaseDateAsc) |
 | `recommendationsApplyParentalRatingCap` | bool | Filter recommendations to not exceed the current item's age rating |
-| `showSeerrAvailabilityBadges` | bool | Show Seerr availability badges on cards |
+| `showSeerrAvailabilityBadges` | bool | Show Seerr availability badges on a show's seasons on the detail screen |
 
 ### Toolbar buttons
 
@@ -190,7 +190,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `showCastButton` | bool | Show the cast button |
 | `showSyncPlayButton` | bool | Show the SyncPlay button |
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
-| `shuffleContentType` | string | What shuffle pulls from (movies, tv, both) |
+| `shuffleContentType` | string | What shuffle pulls from (movies, shows, both) |
 | `showDownloadsButton` | bool | Show the downloads button in the navigation |
 | `showSeerrButton` | bool | Show the Seerr button in the navigation bar |
 
@@ -204,7 +204,7 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `osdButtonOrderTv`, `osdButtonOrderMobile`, `osdButtonOrderDesktop` | list | Order of the buttons on the playback OSD |
 | `hiddenDetailButtonsTv`, `hiddenDetailButtonsMobile`, `hiddenDetailButtonsDesktop` | list | Detail screen buttons to hide |
 | `hiddenOsdButtonsTv`, `hiddenOsdButtonsMobile`, `hiddenOsdButtonsDesktop` | list | Playback OSD buttons to hide |
-| `detailMetadataOrderTv`, `detailMetadataOrderMobile`, `detailMetadataOrderDesktop` | list | Order of the items in the detail screen metadata row |
+| `detailMetadataOrderTv`, `detailMetadataOrderMobile`, `detailMetadataOrderDesktop` | list | Order of the items in the detail screen metadata row (year, parentalRating, runtimeAndSeasons, status, upcomingEpisodeDate, genres, seerrAvailability) |
 | `hiddenDetailMetadataTv`, `hiddenDetailMetadataMobile`, `hiddenDetailMetadataDesktop` | list | Detail screen metadata items to hide |
 
 ### Media bar
@@ -214,6 +214,7 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `desktopMediaBarProvider` | string | Which provider backs the desktop media bar |
 | `mediaBarMode` | string | Media bar mode |
 | `mediaBarSourceType` | string | Source type (library or collection) |
+| `mediaBarContentType` | string | Which item types the media bar shows (both, movies, tvshows) |
 | `mediaBarLibraryIds` | list | Library ids feeding the media bar |
 | `mediaBarCollectionIds` | list | Collection ids feeding the media bar |
 | `mediaBarExcludedGenres` | list | Genres to exclude |
@@ -370,6 +371,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `mediaQueuingEnabled` | bool | Queue the next item automatically during playback |
 | `mediaSegmentCountdown` | string | Skip Button Countdown (progressBar, timer, both, none) |
 | `osdLockEnabled` | bool | Show a lock button that blocks touch input until long-pressed |
+| `showChapterMarkers` | bool | Chapter Marks, which mark where each chapter starts on the seek bar |
 | `playerZoomMode` | string | How video that does not match the screen shape is displayed |
 | `playlistPosterSize` | string | Playlist Card Size (small, medium, large, extraLarge) |
 | `playlistsRowSortBy` | string | How the playlists row is sorted |
@@ -433,7 +435,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `screensaverMaxAgeRating` | string | Highest age rating the screensaver will show art from |
 | `screensaverMode` | string | Screensaver Mode (TV clients only) |
 | `screensaverMovement` | string | Screensaver Component Movement (staticCorner, slow, moderate, fast, ultra) |
-| `screensaverPosition` | string | Applies when the component movement is Static (topLeft, topCenter, topRight, middleLeft, middle, middleRight) |
+| `screensaverPosition` | string | Applies when the component movement is Static (topLeft, topCenter, topRight, middleLeft, middle, middleRight, bottomLeft, bottomCenter, bottomRight) |
 | `screensaverRequireRating` | bool | Only show rated content |
 | `screensaverSize` | string | Screensaver Component Size (thumbnail, small, medium, large) |
 | `screensaverTimeout` | string | Idle time before the screensaver starts |

@@ -1,22 +1,22 @@
 # Moonbase Wiki
 
-Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, adds extra rating sources, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
+Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, scores recommendations, adds extra rating sources, marks anime filler and recaps on Jellyfin, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
 
 New here? Start with **Installation**, then the **Admin Guide**. The [README](https://github.com/Moonfin-Client/Plugin#readme) has the quick overview.
 
 ## For server admins
 
-- **[Installation](Installation)** the Jellyfin catalogue route, the Emby zip, the first things to switch on, updating and uninstalling.
+- **[Installation](Installation)** the Jellyfin catalog route, the Emby zip, the first things to switch on, updating and uninstalling.
 - **[Admin Guide](Admin-Guide)** the plugin page tab by tab in plain words, the scheduled tasks, and what differs on Emby.
 - **[Seerr Setup](Seerr-Setup)** the five-minute guide to connecting Seerr.
-- **[Common Problems](Common-Problems)** plain fixes for catalogue, web app, sync, Seerr, ratings, rows and games trouble.
+- **[Common Problems](Common-Problems)** plain fixes for catalog, web app, header button, sync, reset settings, Seerr, ratings, rows, anime markers and games trouble.
 - **[Retro Games](Retro-Games)** game libraries, folder names, cores, ROMs, BIOS, saves and in-browser play.
 - **[Themes](Themes)** picking a theme, the theme editor and custom theme uploads.
 
 ## Reference
 
 - **[Settings Sync](Settings-Sync)** how sync works, device profiles, the settings envelope, and file repair.
-- **[Data Locations](Data-Locations)** where the plugin stores user settings, themes, saves, and caches on the server, and how to back up or reset.
+- **[Data Locations](Data-Locations)** where the plugin stores user settings, themes, saves, caches and the settings backup on the server, and how to back up or reset.
 - **[Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)** path forwarding with examples, and Seerr single sign-on behind a proxy.
 - **[Seerr Notifications](Seerr-Notifications)** request and issue notifications, webhook setup, push, and how they appear on each client.
 - **[API Reference](API-Reference)** every plugin endpoint, with methods, auth, and the Seerr config response.

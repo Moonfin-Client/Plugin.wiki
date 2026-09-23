@@ -25,7 +25,7 @@ Making a theme, start to finish:
 1. Open the editor address above in a desktop browser and sign in with your server account when asked.
 2. Start from a built-in theme, or press the random generator until you like the base.
 3. Give it an id, a name and a description. The id is what the apps store, so pick it once and keep it.
-4. Adjust colours. The preview updates as you go.
+4. Adjust colors. The preview updates as you go.
 5. Press **Validate** and fix anything it points out.
 6. Press **Export** to download the JSON file, then hand it to your server admin (or upload it yourself if that's you).
 
@@ -35,7 +35,7 @@ Making a theme, start to finish:
 2. Under **Uploaded Themes**, upload your exported theme JSON.
 3. The server validates it against the theme schema and stores it with metadata (display name, checksum, uploader, and upload time).
 
-Uploaded themes are validated server-side, so a malformed theme is rejected rather than shipped to clients.
+Uploaded themes are validated server-side, so a malformed theme is rejected rather than shipped to clients. Optional fields are checked too. A theme can leave one out, but if it's there with the wrong kind of value, for example text in `isGlass` instead of true or false, or something other than a color in `colors.card`, the upload is refused with an error naming that field.
 
 ## Using a custom theme
 

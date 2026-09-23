@@ -18,13 +18,13 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and the `messagesSupported` and `clientLogSupported` flags so older clients can hide the features they lack |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload** |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
 | DELETE | `/Moonfin/Settings` | Yes | Delete all of the current user's settings |
 | HEAD | `/Moonfin/Settings` | Yes | Check whether the current user has stored settings (200 or 404) |
-| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages |
+| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages. On Emby it answers `{ "supported": false, "transport": "websocket" }` and the same events ride the session websocket instead |
 | GET, POST | `/Moonfin/Settings/{userId}` | Admin | Get or save another user's settings |
 | GET | `/Moonfin/Settings/Resolved/{profile}` | Yes | The resolved flat values for a profile (`global`, `desktop`, `mobile`, `tv`) |
 | POST, DELETE | `/Moonfin/Settings/Profile/{profile}` | Yes | Save or delete one device profile's overrides (`global` can't be deleted) |
@@ -41,6 +41,8 @@ See [Settings Sync](Settings-Sync) for the envelope shape and the full list of s
 | POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Apply admin defaults to a single user |
 | POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
+| GET | `/Moonfin/Admin/ConfigBackup` | Admin | Jellyfin only. Whether the plugin settings look like they were reset while a backup with real settings survives: `{ "looksReset": bool, "backupPath": "..." }`. The config page uses it to offer a restore |
+| POST | `/Moonfin/Admin/RestoreConfig` | Admin | Jellyfin only. Copy the backup over the live plugin settings. Returns `404` when there's no backup. Restart the server afterwards, since Jellyfin only reads the file at startup |
 
 ## Server messages
 
@@ -70,6 +72,53 @@ A message carries a title, a Markdown body, a colour, a delivery mode (an unread
 
 See [Themes](Themes) for the editor and upload flow.
 
+## Recommendations
+
+**Jellyfin only.**
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Items/{id}/Similar` | Yes | Similar items for a movie or series, scored by Moonfin on the server. Optional `limit` (default 20, capped at 200), `excludeItemIds`, and `userId` (defaults to the caller). Results are filtered to the libraries the user can see and come back as `{ "Items": [...], "TotalRecordCount": n }`, in the same card shape as the media bar with the user's `UserData`. Returns `404` for an unknown item, and an empty list when **Use Moonfin Recommends for similar items** is off |
+
+This endpoint works on every supported Jellyfin version. On Jellyfin 12 Moonbase also plugs into Jellyfin's own similar items system, so the stock `/Items/{id}/Similar` returns Moonfin's scoring to every client, with Jellyfin's own providers only filling empty slots. Add `bypass=moonfin` (or `engine=jellyfin`) to that stock request to get Jellyfin's own results for one call.
+
+## Anime markers
+
+**Jellyfin only.** Filler, canon and recap markers come from the cache the **Moonfin Anime Markers Sync** task fills. Subbed and Dubbed are read from the audio tracks in the files.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/AnimeMarkers/Series` | Yes | Markers for every episode of one series (`seriesId`). Reads the cache only and never goes to the internet, so clients can call it on every episode list. Answers `enabled: false` when both marker features are off, and `pending: true` for a matched series that hasn't been fetched yet. Returns `400` for a missing or malformed id and `404` for an unknown series |
+| GET | `/Moonfin/AnimeMarkers/Items` | Yes | Subbed or Dubbed for up to 200 comma-separated item ids (`ids`). Series and folders are skipped, since their episodes and seasons come from the Series endpoint. Answers `enabled: false` when audio markers are off |
+| GET | `/Moonfin/AnimeMarkers/Diagnostics` | Admin | Match counts for the admin page: how many series matched a show, how many are waiting on a fetch, and which matched nothing |
+| GET | `/Moonfin/AnimeMarkers/Preview` | Admin | One series' episode list with its markers (`seriesId`), for the Preview a series tool |
+| POST | `/Moonfin/AnimeMarkers/Refresh` | Admin | Fetch one series right away instead of waiting for the nightly task (`seriesId`) |
+| GET | `/Moonfin/AnimeMarkers/Log` | Admin | The tail of the marker debug log (`lines`, default 200, up to 2000) |
+| POST | `/Moonfin/AnimeMarkers/ClearLog` | Admin | Empty the marker debug log |
+| POST | `/Moonfin/AnimeMarkers/ClearCache` | Admin | Drop every cached show so the next sync fetches from scratch |
+
+A Series response looks like this:
+
+```json
+{
+  "enabled": true,
+  "matched": true,
+  "slug": "naruto-shippuden",
+  "title": "Naruto Shippuden",
+  "pending": false,
+  "recapKnown": true,
+  "episodes": {
+    "<episodeId>": { "kind": "Filler", "recap": false, "audio": "Subbed" }
+  },
+  "seasons": {
+    "<seasonId>": { "audio": "Dubbed" }
+  },
+  "placement": "below"
+}
+```
+
+`kind` is `Filler`, `Mixed`, `MangaCanon`, `AnimeCanon`, or `null` when there's no marker or that pill is turned off. `audio` is `Subbed`, `Dubbed`, or `SubbedAndDubbed` when dual audio is shown separately. `placement` is the admin's pill placement (`below`, `beside`, or `thumbnail`). The Items endpoint answers `{ "enabled": true, "items": { "<itemId>": { "audio": "Subbed" } }, "placement": "below" }`.
+
 ## Ratings (MDBList and TMDB)
 
 | Method | Path | Auth | Description |
@@ -81,10 +130,12 @@ See [Themes](Themes) for the editor and upload flow.
 | GET | `/Moonfin/MdbList/Lists/{slug}/Items` | Yes | Cached items for one official list (optional `mediatype`) |
 | GET | `/Moonfin/Tmdb/EpisodeRating` | Yes | TMDB rating for one episode (`tmdbId`, `season`, `episode`) |
 | GET | `/Moonfin/Tmdb/SeasonRatings` | Yes | TMDB ratings for every episode in a season (`tmdbId`, `season`) |
+| GET | `/Moonfin/Tmdb/NextEpisode` | Yes | The next episode to air for a series (`tmdbId`), so clients can show an air date without Sonarr. Answers `{ "success", "airDate", "seasonNumber", "episodeNumber", "name" }`, or `success: false` with an `error` when there's no TMDB key or nothing is scheduled. Uses the user's TMDB key or the server-wide one, and caches each series for 6 hours for all users |
 | GET | `/Moonfin/Tmdb/ProductionCompanies` | Yes | TMDB studios for a title (`tmdbId`, `type`), each flagged for logo availability |
 | GET | `/Moonfin/Tmdb/StudioImage/{companyId}` | Yes | A cached studio logo PNG (re-downloaded from TMDB if evicted) |
 | GET | `/Moonfin/Assets/{fileName}` | No | Bundled rating provider icons |
 | GET | `/Moonfin/UserRatings/Mine` | Yes | Every personal rating the calling user has set, in one response, so a client can sort a library by My Rating and filter it by liked or disliked. Neither server has a user rating sort of its own |
+| POST, DELETE | `/Moonfin/UserRatings/{itemId}` | Yes | Emby only. Set the calling user's rating for an item (`rating` out of ten, or `likes` for a thumb) or clear it. Emby's own rating route answers 200 but stores nothing, so Moonfin writes through here |
 
 ## Custom rows and collections
 
@@ -95,6 +146,8 @@ See [Themes](Themes) for the editor and upload flow.
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
 
 ## Audiobook bookmarks and notes
+
+**Jellyfin only.**
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -116,9 +169,9 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/Games/{libraryId}/Games` | Yes | Games in a library, optionally filtered by `system` |
 | GET | `/Moonfin/Games/{libraryId}/Games/{gameId}` | Yes | One game's full detail (ROM, core, BIOS) |
 | GET | `/Moonfin/Games/{libraryId}/Thumb/{gameId}` | Yes | Stream a game's box art or screenshot (`type` query), downloaded and cached on first request |
-| GET | `/Moonfin/Games/{libraryId}/Rom/{token}` | Yes | Stream a ROM file, auto-extracting archives, with range support |
-| GET | `/Moonfin/Games/{libraryId}/Rom/{token}/{fileName}` | Yes | The same stream with an explicit file name, which some cores need to identify the ROM |
-| GET | `/Moonfin/Games/{libraryId}/Bios/{token}` | Yes | Stream a BIOS file a core needs |
+| GET, HEAD | `/Moonfin/Games/{libraryId}/Rom/{token}` | Yes | Stream a ROM file, auto-extracting archives, with range support |
+| GET, HEAD | `/Moonfin/Games/{libraryId}/Rom/{token}/{fileName}` | Yes | Jellyfin only. The same stream with an explicit file name, which some cores need to identify the ROM |
+| GET, HEAD | `/Moonfin/Games/{libraryId}/Bios/{token}` | Yes | Stream a BIOS file a core needs |
 | GET | `/Moonfin/Games/Cores/Status` | Yes | Whether the self-hosted emulator cores are installed or downloading |
 | POST | `/Moonfin/Games/Cores/Install` | Admin | Download and install the cores bundle in the background |
 | POST | `/Moonfin/Games/Cores/Upload` | Admin | Install cores from an uploaded zip |
@@ -127,10 +180,12 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/EmulatorJS/player.html` | No | The in-browser player shell |
 | GET | `/Moonfin/EmulatorJS/data/{**path}` | No | Self-hosted EmulatorJS runtime files, with a CDN fallback when not installed |
 | GET | `/Moonfin/Games/Debug` | Admin | Diagnostics for game library detection |
-| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Pin one game to a specific core |
-| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Pin one game to the native or EmulatorJS backend |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Jellyfin only. Pin one game to a specific core |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Jellyfin only. Pin one game to the native or EmulatorJS backend |
 
 ### Artwork
+
+**Jellyfin only.**
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -141,6 +196,8 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | POST | `/Moonfin/Games/{libraryId}/Artwork/{gameId}/Refresh` | Admin | Repair path that reopens and reschedules one artifact |
 
 ### Arcade compatibility
+
+**Jellyfin only.**
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -153,7 +210,7 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 |--------|------|------|-------------|
 | GET | `/Moonfin/Transcodes/Active` | Admin | Active transcode and download jobs with progress and session info (`includePlayback` adds HLS playback jobs) |
 | DELETE | `/Moonfin/Transcodes/Active/{jobId}` | Admin | Cancel an active job |
-| GET | `/Moonfin/Transcodes/Mine` | Yes | The caller's own transcode jobs, scoped by the device id on its token, so a client can show progress and an ETA for a download it started |
+| GET | `/Moonfin/Transcodes/Mine` | Yes | Jellyfin only. The caller's own transcode jobs, scoped by the device id on its token, so a client can show progress and an ETA for a download it started |
 
 ## Client logs
 
@@ -174,6 +231,8 @@ Not admin-only on purpose: crash reports come from whichever user hit the bug. T
 | GET | `/Moonfin/Seerr/Status` | Yes | Whether Seerr is enabled and the current user's session status |
 | GET | `/Moonfin/Seerr/Validate` | Yes | Confirm the stored session is still valid |
 | DELETE | `/Moonfin/Seerr/Logout` | Yes | Log out and clear the stored session |
+| GET | `/Moonfin/Seerr/Radarr/Calendar` | Yes | The upcoming Radarr calendar (optional `start` and `end`). The server reads the Radarr connection from Seerr with a stored Seerr admin session and calls Radarr itself, so the API key stays on the server and remote clients still see it. Returns `503` when Seerr is off or no Seerr admin has signed in through Moonfin, and `404` when Seerr has no Radarr server |
+| GET | `/Moonfin/Seerr/Sonarr/Calendar` | Yes | The same for Sonarr. Clients try it first for a series' next air date and fall back to TMDB |
 | GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session |
 
 The `/Moonfin/Jellyseerr/...` prefix mirrors all of the above. See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.

@@ -43,6 +43,7 @@ One file per user, named with that user's id.
 | `themes/` | Uploaded custom themes and their index, shared by every user. See [Themes](Themes) |
 | `emulatorjs/data/` | The installed EmulatorJS runtime, when an admin chose to self-host the cores. See [Retro Games](Retro-Games) |
 | `gamemeta/{platform}.rdb` | Game metadata databases. Jellyfin only |
+| `config-backup/Moonfin.Server.xml` | A spare copy of the admin configuration, used by the restore banner. Jellyfin only. See below |
 | `quarantine/` | Files the repair task could not recover, kept under `settings/`, `notifications/`, and `seerr-sessions/` |
 
 ### Caches
@@ -55,6 +56,9 @@ These are rebuilt on demand and are safe to delete if you want to force a refres
 | `mdblist_lists_cache.json` | Cached MDBList official lists |
 | `imdb_lists_cache.json` | Cached IMDb chart lists |
 | `custom_rows_cache.json` | Cached custom row results |
+| `anime_markers_cache.json` | Cached filler, canon and recap classifications for anime. Jellyfin only |
+| `anime_filler_catalog.json` | AnimeFillerList's list of shows, used for matching. Jellyfin only |
+| `anime_id_mapping.json` | A table that links anime ids to MyAnimeList, used for recap lookups. Jellyfin only |
 | `studio_logos/` | Downloaded studio logo images |
 | `game_thumbs/` | Downloaded game box art |
 
@@ -67,6 +71,8 @@ The settings you set on the plugin config page are not in the `Moonfin` folder. 
 
 That file holds the server-wide values such as API keys, the Seerr URL, and the admin default settings. It is the file to keep if you want to preserve your server configuration without carrying over per-user data.
 
+On Jellyfin, Moonbase also keeps a copy of it at `Moonfin/config-backup/Moonfin.Server.xml`. The copy is refreshed at every startup, but only while your settings aren't all defaults, so a reset never overwrites the last good copy. If the live file ever comes back as defaults, the plugin page offers to restore it. See [Common Problems](Common-Problems#server-settings-came-back-as-defaults).
+
 ## Backing up and resetting
 
 - **Back up everything:** copy the whole `Moonfin` folder plus the XML file next to it.
@@ -75,5 +81,7 @@ That file holds the server-wide values such as API keys, the Seerr URL, and the 
 - **Clear caches only:** delete the cache files and folders listed above. Nothing user facing is lost.
 
 Always stop the server before deleting files by hand, so nothing is mid-write when you do it.
+
+> **Note:** the anime marker debug log isn't in this folder. When it's turned on, it's written to the server's own log folder as `moonfin-anime-markers.log`, so it shows up under Dashboard > Logs.
 
 > **Note:** files are written atomically, and a repair pass runs at startup to catch anything left truncated by an earlier crash. Anything it cannot recover is moved into `quarantine/` rather than deleted. See [Settings Sync](Settings-Sync#admin-side) for how that works.

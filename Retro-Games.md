@@ -122,6 +122,15 @@ How a game plays depends on the client platform:
 
 </details>
 
+### PSP in Moonfin Web
+
+PSP games need cross-origin isolation to start in a browser. The player page gets it on its own, but Moonfin Web loads the player in an iframe, and an iframe can only be isolated when the page above it is. If PSP games stop with an error in Moonfin Web, open the **Games** tab on the Moonbase plugin page, tick **Isolate the web app for PSP games**, Save, then reload Moonfin Web.
+
+- It's off by default, and it's Jellyfin only. Emby has no equivalent setting.
+- It's applied per request, so there's no server restart, but an open Moonfin Web tab keeps the old behavior until you reload it.
+- It only changes how the server sends Moonfin Web itself (the page at `/Moonfin/Web/`).
+- Once it's on, anything cross-origin you've added to the web client has to allow isolation too, or the browser blocks it.
+
 ## Controls
 
 These controls apply to the native player on iOS, Android, and desktop. The EmulatorJS web player has its own on-screen controls and key bindings.
@@ -210,9 +219,13 @@ This all happens entirely on the server, and the client never handles the ROM fi
 <details>
 <summary><b>Advanced:</b> how the artwork pipeline works</summary>
 
+This pipeline is Jellyfin only. On Emby, box art is downloaded and cached the first time a client asks for it.
+
 Box art and screenshots are cataloged on the server and handed to clients as a manifest, so a client asks for exactly the artwork it needs at the revision it already has rather than guessing at URLs. Thumbnails are derived and cached at the size and format actually requested.
 
-Reconciliation runs when the plugin starts, after every completion of the server's own library refresh task, and from the file system itself. The plugin watches your configured game library folders for ROM changes, so a ROM you copy in picks up its artwork without restarting the plugin or the server. Filesystem events are debounced, so copying a whole romset settles into one reconciliation pass rather than one per file, and changing which game libraries are selected re-watches and re-scans the new roots on the spot.
+Reconciliation runs when the plugin starts, after every completion of the server's own library refresh task, and from the file system itself. The plugin watches your configured game library folders for ROM changes, so a ROM you copy in picks up its artwork without restarting the plugin or the server. Filesystem events are debounced, so copying a whole romset settles into one reconciliation pass rather than one per file, and changing which game libraries are selected re-watches and re-scans the new roots on the spot. Turning **Enable retro games** on does the same, so artwork scanning starts right away instead of waiting for the next library scan or a restart.
+
+Each pass also checks the artwork cache on disk. Artwork whose cached files were deleted outside the plugin is reopened and fetched again, so a cleared cache folder heals itself instead of leaving blank box art.
 
 Artwork that came out as a false miss is retried. A cold metadata index at an earlier point could record a game as missing before its data had arrived, and the matching since found better names. Those older misses are reopened once so the corrected matching can look again.
 

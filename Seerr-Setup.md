@@ -41,6 +41,9 @@ On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs
 - Trending, popular, and upcoming rows, and Seerr results in global search.
 - Requesting in HD or 4K right from the detail screen, with smart season selection for shows.
 - A requests screen showing what you asked for and where it stands.
+- Missing items on Collection pages, so you can request the parts of a collection you don't have yet.
+- Seerr availability badges on a show's seasons, and a Seerr Availability item in the detail screen's metadata row.
+- Radarr and Sonarr calendar rows on the home screen, and upcoming air dates on show pages, read from the Radarr and Sonarr servers Seerr is connected to.
 - Optional NSFW filtering, and optional [notifications](Seerr-Notifications) when requests are approved or arrive.
 
 ## When something doesn't work
@@ -50,6 +53,8 @@ On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs
 **Sign-in fails.** Two usual causes. Either the Seerr URL is wrong (test it: can you open that exact address in a browser on the same machine your server runs on?), or your account doesn't exist in Seerr yet. For Jellyfin sign-in to work, Seerr has to have imported your Jellyfin user. Ask whoever runs Seerr to add you.
 
 **Browsing works but requests fail.** Your Seerr user doesn't have permission to request. That's granted inside Seerr, under its user settings.
+
+**Calendar rows are empty.** Moonbase reads the Radarr and Sonarr connections from Seerr with a Seerr admin's session, so a Seerr admin has to sign in from a Moonfin app at least once. Your media server also has to reach Radarr and Sonarr at the addresses Seerr uses for them.
 
 **It works on your home network but not away from home.** Your reverse proxy isn't forwarding the plugin's paths. See the advanced section below.
 

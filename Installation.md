@@ -1,6 +1,6 @@
 # Installation
 
-Moonbase is a plugin for your **media server**, not an app on your devices. You install it once on the server, and every Moonfin app that connects to that server gets settings sync, Seerr, extra ratings, retro games and the rest. There are two flavours in one download page: a Jellyfin plugin that installs from a plugin catalogue and updates itself, and an Emby plugin that you drop into a folder.
+Moonbase is a plugin for your **media server**, not an app on your devices. You install it once on the server, and every Moonfin app that connects to that server gets settings sync, Seerr, extra ratings, retro games and the rest. There are two flavors in one download page: a Jellyfin plugin that installs from a plugin catalog and updates itself, and an Emby plugin that you drop into a folder.
 
 If someone else runs your server, send them this page. Nothing here happens on a phone or TV.
 
@@ -8,12 +8,12 @@ If someone else runs your server, send them this page. Nothing here happens on a
 
 | Your server | Minimum version | Install method |
 |---|---|---|
-| **Jellyfin** | 10.10 or newer | Plugin catalogue (recommended), or a zip by hand |
+| **Jellyfin** | 10.10 or newer | Plugin catalog (recommended), or a zip by hand |
 | **Emby** | 4.8 or newer | A zip you extract into the plugins folder |
 
 ## Jellyfin
 
-### The easy way: the plugin catalogue
+### The easy way: the plugin catalog
 
 This route takes five clicks and keeps Moonbase updated like any other Jellyfin plugin.
 
@@ -42,13 +42,13 @@ This route takes five clicks and keeps Moonbase updated like any other Jellyfin 
 3. On Linux make sure the files belong to the user Jellyfin runs as, for example `sudo chown -R jellyfin:jellyfin /var/lib/jellyfin/plugins/Moonfin`.
 4. Restart Jellyfin.
 
-A hand-installed copy doesn't update itself. Add the repository as well and the catalogue takes over from the next version.
+A hand-installed copy doesn't update itself. Add the repository as well and the catalog takes over from the next version.
 
 </details>
 
 ## Emby
 
-The Emby plugin is a zip you extract, not a catalogue plugin.
+The Emby plugin is a zip you extract, not a catalog plugin.
 
 1. Download the newest `Moonfin.Emby-<version>.zip` from the [Releases page](https://github.com/Moonfin-Client/Plugin/releases/latest).
 2. Extract it. You get `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and a folder called `web`.
@@ -75,10 +75,10 @@ The `web` folder must sit next to the dll. Without it the web app at `/Moonfin/W
 <details>
 <summary><b>Advanced:</b> a Moonfin button in Jellyfin's own web header</summary>
 
-On Jellyfin you can add a one-click Moonfin button to the stock web page header, next to SyncPlay, by installing the [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) plugin:
+On Jellyfin you can add a one-click Moonfin button to the stock web page header, next to your user icon, by installing the [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) plugin:
 
 1. Add its repository the same way as above: `https://www.iamparadox.dev/jellyfin/plugins/manifest.json`
-2. Install **File Transformation** from the catalogue and restart Jellyfin.
+2. Install **File Transformation** from the catalog and restart Jellyfin.
 3. Force refresh your browser (Ctrl+F5, or Cmd+Shift+R on a Mac).
 
 To hide the button while keeping the plugin, add this to Dashboard > General > Branding > Custom CSS:
@@ -93,7 +93,7 @@ Emby has no equivalent injection path, so there is no header button there. The w
 
 ## Updating
 
-- **Jellyfin, catalogue install:** new versions show under Dashboard > Plugins > Catalog with an update marker, and Jellyfin's own **Update Plugins** scheduled task installs them. Restart Jellyfin after an update.
+- **Jellyfin, catalog install:** new versions show under Dashboard > Plugins > Catalog with an update marker, and Jellyfin's own **Update Plugins** scheduled task installs them. Restart Jellyfin after an update.
 - **Jellyfin, hand install:** download the new zip and extract it over the old files, then restart.
 - **Emby:** download the new zip, copy the three items over the old ones, restart Emby.
 
