@@ -24,7 +24,7 @@ Both paths are gated by the same per-user preferences, so turning something off 
 
 | Seerr event | Shows as | Goes to |
 | --- | --- | --- |
-| `MEDIA_PENDING` | New request | Everyone who can manage requests in Seerr, apart from the requester |
+| `MEDIA_PENDING` | New request | Everyone signed in to Seerr through Moonfin who can manage requests (Manage Requests, Admin, or the Seerr owner), apart from the requester and anyone who turned it off |
 | `MEDIA_APPROVED` | Request approved | The requester |
 | `MEDIA_DECLINED` | Request declined | The requester |
 | `MEDIA_AVAILABLE` | Now available | The requester, with the season number when it's a partial series request |
@@ -133,7 +133,7 @@ Each user controls what they hear about. The preferences live on the server rath
 
 In the Moonfin apps, open **Settings > Integrations > Seerr** (or whatever your Seerr instance is named) and look for the **Notifications** section:
 
-- **New request notifications**: alerts when somebody submits a request. Only appears for users who can manage requests in Seerr, and starts off.
+- **New request notifications**: alerts when somebody submits a request. Only appears for users who can manage requests in Seerr. On by default, so a request manager hears about new requests without saving anything first.
 - **Request updates**: approved, declined, and added to your library. On by default.
 - **Issue updates**: new issues, replies, and resolutions. On by default.
 
@@ -147,7 +147,7 @@ The same preferences are available over the API: `GET` and `POST` `/Moonfin/Noti
 
 **Phones and tablets** also get a real operating system notification. New request notifications carry **Approve** and **Deny** buttons, so a decision can be made without opening the app. Tapping a notification while the app is closed launches it on the right screen.
 
-**Desktop, Apple TV, and Android TV** show the in-app banner only, and only while the app is open. There's no push on these platforms, so anything that happens while the app is closed is caught up on next time you open it.
+**Desktop, Apple TV, and Android TV** show the in-app banner only, and only while the app is open. There's no push on these platforms, so anything that happens while the app is closed is caught up on next time you open it. **Moonfin Web** works the same way while its tab is open. Before Moonfin 2.7.0 the web app never received these banners at all.
 
 **The Smart TV app (Tizen and webOS)** shows a small passive toast in the corner. Those platforms have no OS notification surface for third-party apps, so notifications arrive only while the app is open. The TV has no toggles of its own, it follows the preferences stored on the server.
 

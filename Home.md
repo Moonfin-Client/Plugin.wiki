@@ -1,6 +1,6 @@
 # Moonbase Wiki
 
-Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, scores recommendations, adds extra rating sources, marks anime filler and recaps on Jellyfin, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
+Moonbase is the server plugin that powers the Moonfin experience on both **Jellyfin** and **Emby**. It syncs your settings across devices, hosts the Moonfin web app on your server, serves media bar and home screen data, builds a seasonal holiday row, scores recommendations, adds extra rating sources, marks anime filler and recaps on Jellyfin, connects your library to Seerr, and gives admins server-wide defaults, tools, and server messages they can send to their users.
 
 New here? Start with **Installation**, then the **Admin Guide**. The [README](https://github.com/Moonfin-Client/Plugin#readme) has the quick overview.
 
@@ -9,7 +9,7 @@ New here? Start with **Installation**, then the **Admin Guide**. The [README](ht
 - **[Installation](Installation)** the Jellyfin catalog route, the Emby zip, the first things to switch on, updating and uninstalling.
 - **[Admin Guide](Admin-Guide)** the plugin page tab by tab in plain words, the scheduled tasks, and what differs on Emby.
 - **[Seerr Setup](Seerr-Setup)** the five-minute guide to connecting Seerr.
-- **[Common Problems](Common-Problems)** plain fixes for catalog, web app, header button, sync, reset settings, Seerr, ratings, rows, anime markers and games trouble.
+- **[Common Problems](Common-Problems)** plain fixes for catalog, web app, header button, sync, reset settings, Seerr, ratings, rows, the seasonal row, anime markers and games trouble.
 - **[Retro Games](Retro-Games)** game libraries, folder names, cores, ROMs, BIOS, saves and in-browser play.
 - **[Themes](Themes)** picking a theme, the theme editor and custom theme uploads.
 

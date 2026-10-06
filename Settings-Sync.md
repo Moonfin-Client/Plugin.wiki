@@ -133,18 +133,24 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `navbarColor` | string | Navbar color |
 | `navbarOpacity` | int | Navbar opacity |
 | `navbarAlwaysExpanded` | bool | Keep the navbar expanded |
+| `bottomNavbarStyle` | string | Style of the phone and tablet bottom navbar (dock, split, strip) |
+| `bottomNavbarTabs` | list | Up to three tabs between Home and You on the bottom navbar (search, libraries, favorites, genres, liveTv, discover, folders). Empty lets each device pick them from the nav buttons |
 | `focusColor` | string | Accent color for focused items |
 | `visualTheme` | string | Selected built-in theme |
 | `customThemeId` | string | Selected custom theme id |
 | `watchedIndicator` | string | Style of the watched indicator |
 | `cardFocusExpansion` | bool | Expand cards when focused |
 | `posterSize` | string | Poster size |
-| `seasonalSurprise` | string | Seasonal particle effect |
+| `seasonalSurprise` | string | Seasonal particle effect on Home (none, snow, christmas, fireworks, confetti, petals, fireflies, leaves, halloween) |
+| `seasonalDensity` | string | How many seasonal particles are on screen at once (light, normal, heavy) |
+| `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
+| `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
+| `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
 | `backdropEnabled` | bool | Show backdrops |
 | `browsingBlur` | string | Blur behind browsing screens |
 | `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
 | `clockBehavior` | string | Clock Display (always, inMenus, never) |
-| `desktopUiScale` | string | UI Scaling (small, medium, large, extraLarge, grandparents) |
+| `desktopUiScale` | string | UI Scaling (small, medium, large, extraLarge, grandparents, greatGrandparents) |
 | `diagnosticLoggingEnabled` | bool | Record server requests, playback and subtitle activity so problems can be traced |
 | `glassQuality` | string | Quality of the glass blur effect |
 | `interfaceStyle` | string | Automatic adapts to your device. Choose Apple or Material to lock the look (automatic, apple, material) |
@@ -192,6 +198,7 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
 | `shuffleContentType` | string | What shuffle pulls from (movies, shows, both) |
 | `showDownloadsButton` | bool | Show the downloads button in the navigation |
+| `showFriendsButton` | bool | Show the Friends button from the Achievement Badges plugin in the navigation. Off by default, and only shown where that plugin has friends turned on |
 | `showSeerrButton` | bool | Show the Seerr button in the navigation bar |
 
 ### Detail and playback button layouts
@@ -206,6 +213,7 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `hiddenOsdButtonsTv`, `hiddenOsdButtonsMobile`, `hiddenOsdButtonsDesktop` | list | Playback OSD buttons to hide |
 | `detailMetadataOrderTv`, `detailMetadataOrderMobile`, `detailMetadataOrderDesktop` | list | Order of the items in the detail screen metadata row (year, parentalRating, runtimeAndSeasons, status, upcomingEpisodeDate, genres, seerrAvailability) |
 | `hiddenDetailMetadataTv`, `hiddenDetailMetadataMobile`, `hiddenDetailMetadataDesktop` | list | Detail screen metadata items to hide |
+| `hiddenDetailSectionsTv`, `hiddenDetailSectionsMobile`, `hiddenDetailSectionsDesktop` | list | Detail screen sections to hide, such as cast, chapters, extras or the Seerr sections. A hidden section is hidden in every detail screen style |
 
 ### Media bar
 

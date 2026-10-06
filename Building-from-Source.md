@@ -89,8 +89,8 @@ pwsh ./build.ps1            # Windows
 Both accept an optional version and target ABI:
 
 ```bash
-./build.sh 2.3.0.0 10.10.0
-pwsh ./build.ps1 -Version "2.3.0.0" -TargetAbi "10.10.0"
+./build.sh 2.4.0.0 10.10.0
+pwsh ./build.ps1 -Version "2.4.0.0" -TargetAbi "10.10.0"
 ```
 
 The script compiles the plugin, runs the verify tool as a gate, bundles `frontend/` next to the DLL, zips everything and updates the checksum in `manifest.json`.
@@ -149,4 +149,4 @@ The Jellyfin build reads an optional relay key from a git-ignored `.env` at the 
 
 **The verify tool fails.** It checks the built DLL for things that break a Jellyfin install, such as missing types. Read its message. It normally means a dependency version doesn't match the referenced Jellyfin packages.
 
-**Jellyfin shows the plugin as Malfunctioned after installing a local build.** The `targetAbi` you built for doesn't match the running Jellyfin. Build with the ABI of your server, for example `./build.sh 2.3.0.0 10.10.0`.
+**Jellyfin shows the plugin as Malfunctioned after installing a local build.** The `targetAbi` you built for doesn't match the running Jellyfin. Build with the ABI of your server, for example `./build.sh 2.4.0.0 10.10.0`.

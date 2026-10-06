@@ -58,13 +58,22 @@ Then Save, and tell your users to tick Settings > Integrations > Moonbase Plugin
 
 **TMDB Integration**
 
-- **Server-wide TMDB API Key**: a free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Used for episode ratings, TMDB list rows, studio logos, and a series' next air date when there's no Sonarr to ask.
+- **Server-wide TMDB API Key**: a free key from [themoviedb.org](https://www.themoviedb.org/settings/api). Used for episode ratings, TMDB list rows, studio logos, a series' next air date when there's no Sonarr to ask, and the seasonal row. It's also how custom rows learn each title's age rating, which they need to respect a user's parental limit. Without any TMDB key, a user with a parental limit gets empty MDBList, IMDb and Letterboxd rows, since a title with no known rating is left out.
 
-Each of these syncs runs as a scheduled task you can trigger by hand under Dashboard > Scheduled Tasks: **Moonfin MDBList Ratings Sync**, **Moonfin MDBList Official Lists Sync**, **Moonfin IMDb Lists Sync**, **Moonfin Custom Lists Sync** (Jellyfin) and **Moonfin Studio Images Sync**. Ratings appear after the first run, so run it once right after pasting a key rather than waiting for the schedule.
+Each of these syncs runs as a scheduled task you can trigger by hand under Dashboard > Scheduled Tasks: **Moonfin MDBList Ratings Sync**, **Moonfin MDBList Official Lists Sync**, **Moonfin IMDb Lists Sync**, **Moonfin Custom Lists Sync** (Jellyfin), **Moonfin Studio Images Sync** and **Moonfin Seasonal Keywords Sync**. Ratings appear after the first run, so run it once right after pasting a key rather than waiting for the schedule.
+
+**Seasonal row**
+
+There's nothing to switch on here. Users turn the row on in their apps under Settings > Integrations > External Lists > **Seasonal Row**, and you can set a default for it on the User defaults tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
+
+- On Jellyfin, the keyword tags Jellyfin's own TMDB provider writes are enough for owned movies, so the row works without a key.
+- **Moonfin Seasonal Keywords Sync** runs at startup and daily at 4:00 on both servers. With the server-wide TMDB key set it looks up the keywords of every movie, refreshing each one every 180 days. Emby doesn't store keywords at all, so on Emby the row depends on this task and the key. Run it once by hand after pasting the key.
+- Suggestions need a TMDB key, the user's own or the server-wide one.
+- Owned movies follow the server's own parental limits, and suggestions are checked against the user's limit using the TMDB rating for your metadata country. Under a limit, unrated titles are left out.
 
 **Anime Filler & Recap Markers** (Jellyfin only)
 
-- **Classify anime episodes as canon, mixed or filler**: the main switch, off by default. Moonbase matches your anime by title against [AnimeFillerList](https://www.animefillerlist.com/) so the apps can badge filler episodes. No account or API key needed.
+- **Classify anime episodes as canon, mixed or filler**: the main switch, off by default. Moonbase matches your anime by title against [AnimeFillerList](https://www.animefillerlist.com/) so the apps can badge filler episodes. When your library's title doesn't match, for example because it's in Catalan or Spanish, Moonbase looks up the show's English and romaji titles on AniList from the series' provider ids and tries those. No account or API key needed.
 - **Libraries to look in**: leave everything unchecked to consider every library. **Treat everything in the selected libraries as anime** skips the "does this look like anime" check for the Subbed and Dubbed pills. Only turn it on when the libraries you picked hold nothing but anime.
 - **Also mark recap episodes (uses MyAnimeList)**: on by default. AnimeFillerList has no recap category, so this asks MyAnimeList as well. If that lookup fails, the filler data is unaffected.
 - **Also mark episodes and seasons as Subbed or Dubbed** and **Also mark movies as Subbed or Dubbed**: these read the audio tracks in your own files and need no internet. Japanese audio and nothing else is Subbed, any other spoken language makes it Dubbed, and audio with no language tag is left unmarked. A season only gets a pill when every episode agrees. **Label dual-audio files as Subbed/Dubbed** shows a file that has both as Subbed/Dubbed instead of just Dubbed.
@@ -93,7 +102,7 @@ The **Default User Settings** here are the starting point every user gets, split
 - A default only fills the gap. The first time someone signs in, the Moonfin app for Android, Apple, Windows and Linux saves every setting it has to the server, even ones they never touched. So a default you set or change later only reaches people who haven't signed in yet, unless you push.
 - **Apply Defaults To Users** (called **Push Defaults To Existing Users** on Emby, and found on the Actions tab) writes the defaults you set over everyone's stored values, and connected apps pick it up immediately. Anything still on Not set is left alone. On Jellyfin you can also apply to one user, or tick **Overwrite each user's existing settings (full reset)** to replace everything they have, device overrides included. Use it deliberately.
 
-Details Screen sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist) and the **Metadata Row**, where you tick which details show on detail pages (release year, parental rating, runtime and seasons, series status, upcoming episodes, genres and Seerr availability) and put them in order. General Style also covers the loading animation and the TV screensaver, down to which libraries and collections the screensaver draws from and which genres it skips.
+Details Screen sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist) and the **Metadata Row**, where you tick which details show on detail pages (release year, parental rating, runtime and seasons, series status, upcoming episodes, genres and Seerr availability) and put them in order. General Style also covers the loading animation and the TV screensaver, down to which libraries and collections the screensaver draws from and which genres it skips. Navigation has the phone and tablet **Bottom Bar Style** (Dock, Split or Strip) and up to three **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin. Extras has the seasonal effects and their density, and the **Seasonal Row**: whether it's on, the country, and which holidays show.
 
 Typical reasons to set a default: a house theme, the navigation position for a room full of TVs, a screensaver on TV clients, hiding the Seerr or Downloads button for a family server, or a sensible **Max days in Next Up**.
 
@@ -138,6 +147,7 @@ All of these live under Dashboard > Scheduled Tasks and can be run by hand:
 | Moonfin Custom Lists Sync | Refreshes every custom home row your users have set up from Letterboxd, TMDB, MDBList and IMDb lists, so the rows are fresh before anyone opens them. Jellyfin only |
 | Moonfin Studio Images Sync | Downloads studio logos from TMDB |
 | Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Jellyfin only. Runs nightly, never at startup, and stops after 45 minutes |
+| Moonfin Seasonal Keywords Sync | Looks up each movie's TMDB keywords for the seasonal row, refreshing a movie every 180 days. Runs at startup and daily at 4:00, and needs the server-wide TMDB key |
 
 ## What differs on Emby
 
@@ -152,6 +162,8 @@ Almost everything works the same on both servers. The differences:
 | Settings backup and the restore banner | Yes | No |
 | Isolate the web app for PSP games | Yes | No |
 | Moonfin Custom Lists Sync task | Yes | No, custom rows refresh when someone loads them |
+| Seasonal row, owned movies | Works from Jellyfin's own keyword tags, and the Seasonal Keywords Sync task fills in the rest | Needs the server-wide TMDB key and the Seasonal Keywords Sync task, since Emby stores no keywords |
+| Admin default for the Friends button | Yes | No |
 | Settings File Repair | Scheduled task | Runs at startup automatically, plus a manual task |
 | Client log upload from the apps ("Send report to server") | Yes, Jellyfin has its own endpoint, so the plugin isn't needed | Yes, but only through this plugin, since Emby has no endpoint for it. Needs **Enable client log upload** |
 | Everything else: sync, Seerr, notifications, ratings, list rows, retro games with saves and self-hosted cores, themes, messages, collection ordering, active downloads | Yes | Yes |

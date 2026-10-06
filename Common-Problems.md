@@ -38,6 +38,7 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 - Run the **Moonfin Startup** task once under Dashboard > Scheduled Tasks and refresh again.
 - The button sits next to your user icon, on Jellyfin 12's header too. If it only goes missing on Jellyfin 12, update Moonbase. Older versions didn't place it there.
 - Check Branding > Custom CSS for the `.headerMoonfinButton` rule that hides it.
+- **Clicking a Jellyfin Enhanced button opens Moonfin Web instead**, the Calendar for example: update Moonbase. Jellyfin Enhanced puts its buttons in whatever sits before your user icon, which used to be the Moonfin button, so its buttons ended up inside ours. The Moonfin button now sits in Jellyfin's own header button row.
 - Emby has no header button. Open `/Moonfin/Web/` directly.
 
 ## Apps say "This server does not have the Moonfin plugin installed"
@@ -81,16 +82,27 @@ The step-by-step page is [Seerr Setup](Seerr-Setup).
 - Tick **Sync IMDb charts** or **Sync MDBList official lists** on the Integrations tab, then run the matching sync task.
 - Rows arrive switched off. Users turn them on under Settings > Personalization > Home Screen > Home Row Toggles, or you set a default on the Defaults tab.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.
+- **Empty or short rows for a user with a parental limit.** Custom rows are filtered by the user's parental rating limit, using the age rating TMDB has for each title, and under a limit a title with no known rating is left out. Without any TMDB key, that's every MDBList, IMDb and Letterboxd title. Paste a **Server-wide TMDB API Key** on the Integrations tab.
+- **A big MDBList list never loads.** Update Moonbase and the app. A list of 450 or so items took longer to resolve than the app waited, and the server threw the work away when the app gave up. The app now waits longer, and on Jellyfin the server finishes the work in the background so the next load gets it.
 
 ## Ratings, rows or logos only update when I run the task by hand
 
 Older Moonbase versions left their scheduled tasks without a schedule on Jellyfin 10.11 and 12, so they only ran when started by hand. Update Moonbase and restart. Open any Moonfin task under Dashboard > Scheduled Tasks and it should list at least one trigger. If one still has none, add a daily trigger yourself.
 
+## The seasonal row is empty or missing
+
+- Users turn it on in their apps under Settings > Integrations > External Lists > **Seasonal Row**. It's off by default.
+- It only shows during a holiday window, such as all of October for Halloween or the day after US Thanksgiving through December 26 for Christmas. Lunar New Year, Diwali and Thanksgiving only show in the countries that celebrate them, going by the country the app sends or your server's metadata country.
+- **On Emby**, paste a **Server-wide TMDB API Key** on the Integrations tab and run **Moonfin Seasonal Keywords Sync** under Scheduled Tasks. Emby doesn't store TMDB keywords, so until that task has run no owned movie can match a holiday.
+- **On Jellyfin**, owned movies match through the keyword tags Jellyfin's TMDB provider writes. A movie without those tags still matches once the TMDB key is set and the same task has run, as long as it has a TMDB id.
+- No suggestions? They need Seerr set up, the user signed in to Seerr, and a TMDB key.
+- A user with a parental limit doesn't see unrated titles in the row.
+
 ## Anime filler or recap badges don't appear
 
 - Anime markers are Jellyfin only. Tick **Classify anime episodes as canon, mixed or filler** on the Integrations tab and Save.
 - Run **Moonfin Anime Markers Sync** under Scheduled Tasks, or type the show into **Preview a series** and press **Fetch now**. The nightly task stops after 45 minutes, so a big library takes a few nights to get through.
-- Press **Check matching**. A series that matched nothing either isn't on AnimeFillerList or goes by a different title there. It can't get filler badges, but Subbed and Dubbed pills still work for it.
+- Press **Check matching**. A series that matched nothing either isn't on AnimeFillerList or goes by a different title there. When your library's title doesn't match, Moonbase also tries the English and romaji titles AniList has for the series' provider ids, so make sure the series has its AniList, MyAnimeList, TVDB, TMDB or IMDb id. A series that still matches nothing can't get filler badges, but Subbed and Dubbed pills still work for it.
 - The canon pills are off by default. Tick **Manga canon** or **Anime canon** under **Which pills to show** if you want them.
 - Subbed and Dubbed need a language tag on the audio tracks. Untagged audio is left unmarked.
 - Still missing? Turn on **Write a marker debug log**, open the show in the app, then press **Show log**. If the request isn't there, the app never asked, and the problem is on the app side.

@@ -82,6 +82,12 @@ See [Themes](Themes) for the editor and upload flow.
 
 This endpoint works on every supported Jellyfin version. On Jellyfin 12 Moonbase also plugs into Jellyfin's own similar items system, so the stock `/Items/{id}/Similar` returns Moonfin's scoring to every client, with Jellyfin's own providers only filling empty slots. Add `bypass=moonfin` (or `engine=jellyfin`) to that stock request to get Jellyfin's own results for one call.
 
+## Seasonal row
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Seasonal/Row` | Yes | The seasonal Home row for the calling user: holiday movies they own, plus Seerr suggestions. Optional `country` is the viewer's ISO alpha-2 code, `ZZ` for someone who picked Other, or empty to fall back to the server's. Answers `{ "holiday", "country", "items", "suggestions" }`, with `holiday` null when no holiday window is open. `items` are the same cards the browse endpoints return, and `suggestions` use the custom row item shape with a rating attached. On a failure it answers an empty row rather than an error |
+
 ## Anime markers
 
 **Jellyfin only.** Filler, canon and recap markers come from the cache the **Moonfin Anime Markers Sync** task fills. Subbed and Dubbed are read from the audio tracks in the files.
@@ -141,7 +147,7 @@ A Series response looks like this:
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours |
+| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
 | GET | `/Moonfin/Collections/{collectionId}/Order` | Yes | The current user's saved item order for a collection |
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
 
