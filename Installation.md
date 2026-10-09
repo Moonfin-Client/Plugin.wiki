@@ -42,7 +42,9 @@ This route takes five clicks and keeps Moonbase updated like any other Jellyfin 
 3. On Linux make sure the files belong to the user Jellyfin runs as, for example `sudo chown -R jellyfin:jellyfin /var/lib/jellyfin/plugins/Moonfin`.
 4. Restart Jellyfin.
 
-A hand-installed copy doesn't update itself. Add the repository as well and the catalog takes over from the next version.
+A hand-installed copy doesn't update itself. Add the repository as well and the catalog takes over from the next version. Jellyfin puts each catalog update in a new folder, like `Moonbase_2.4.0.0`, and retires the old folder on the next restart.
+
+If your plugins folder is read-only or managed by something else, like a NixOS or other declarative setup, don't take Moonbase updates from the catalog. Update it by replacing the folder's contents instead. Jellyfin has to write to the old folder to retire it, and when it can't, two copies can load at once and wipe the Moonbase settings. See [Common Problems](Common-Problems#server-settings-wiped-after-a-catalog-update).
 
 </details>
 
@@ -94,7 +96,7 @@ Emby has no equivalent injection path, so there is no header button there. The w
 ## Updating
 
 - **Jellyfin, catalog install:** new versions show under Dashboard > Plugins > Catalog with an update marker, and Jellyfin's own **Update Plugins** scheduled task installs them. Restart Jellyfin after an update.
-- **Jellyfin, hand install:** download the new zip and extract it over the old files, then restart.
+- **Jellyfin, hand install:** download the new zip and extract it over the old files in the same folder, not into a new folder next to it, then restart.
 - **Emby:** download the new zip, copy the three items over the old ones, restart Emby.
 
 Your users' settings, Seerr sessions, themes and game saves are kept across updates. They live in a separate `Moonfin` folder, see [Data Locations](Data-Locations).

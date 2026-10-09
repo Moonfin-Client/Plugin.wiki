@@ -130,6 +130,19 @@ On Jellyfin, Moonbase keeps a spare copy of the file and refreshes it at every s
 
 The server log also has a warning naming the backup. To restore by hand, stop the server, copy `plugins/configurations/Moonfin/config-backup/Moonfin.Server.xml` over `plugins/configurations/Moonfin.Server.xml`, and start it again. No banner means there's no backup to go back to, so the settings have to be entered again. Nothing user-side is affected either way. User settings live in separate files.
 
+## Server settings wiped after a catalog update
+
+This one comes from two copies of Moonbase loading at the same time. Jellyfin empties the settings file while it starts the second copy. The dashboard still shows a single Moonbase as **Active**, so nothing looks wrong.
+
+It happens when a hand-installed copy of 2.2.0 or older sits next to a newer one from the catalog. Jellyfin normally retires the old folder after a catalog update, but it can't when the plugins folder is read-only, as with NixOS and other declarative setups. In that case it happens again on every restart.
+
+1. Look in Jellyfin's plugins folder for two Moonbase folders, for example `Moonfin` or `Moonbase` next to `Moonbase_2.4.0.0`.
+2. Stop the server and delete the older folder.
+3. If you have your own backup of `plugins/configurations/Moonfin.Server.xml`, copy it back. The restore banner can't help with this one, because Moonbase refreshed its spare copy after the file was already emptied. Without a backup, the settings have to be entered again.
+4. Start the server.
+
+On a read-only setup, update Moonbase by replacing its folder rather than from the catalog. User settings live in separate files and aren't affected.
+
 ## Where the logs are
 
 - **Jellyfin:** Dashboard > Logs, open the newest file and search for `Moonfin` or `Moonbase`.
