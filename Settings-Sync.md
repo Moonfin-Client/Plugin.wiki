@@ -373,13 +373,14 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
 | `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries |
 | `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
-| `libraryStyle` | string | Main Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
+| `libraryStyle` | string | Video Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
 | `liveTvChannelSortBy` | string | Channel Sorting (number, name, favoritesFirst) |
 | `liveTvDirectPlayEnabled` | bool | Enable direct play for Live TV |
 | `maxBitrate` | string | Cap the streaming bitrate. Content above this threshold will be transcoded to fit |
 | `maxVideoResolution` | string | Cap the video resolution. Content above this threshold will be transcoded to fit |
 | `mediaQueuingEnabled` | bool | Queue the next item automatically during playback |
 | `mediaSegmentCountdown` | string | Skip Button Countdown (progressBar, timer, both, none) |
+| `musicLibraryStyle` | string | Music Library Style, the layout of music libraries (classic, quickAccess, immersive) |
 | `osdLockEnabled` | bool | Show a lock button that blocks touch input until long-pressed |
 | `showChapterMarkers` | bool | Chapter Marks, which mark where each chapter starts on the seek bar |
 | `playerZoomMode` | string | How video that does not match the screen shape is displayed |
