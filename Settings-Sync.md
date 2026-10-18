@@ -359,6 +359,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `audioRowsSortBy` | string | Audio Rows Sorting (name, dateAdded, premiereDate, runtime, random) |
 | `audioSortOption` | string | Music Sorting (name, release_year, date_added) |
 | `autoplayNextEpisode` | bool | Automatically play the next episode when available |
+| `bookLibraryStyle` | string | Book Library Style, the layout of book and audiobook libraries (classic, readingRoom, bookstore) |
 | `defaultFavoritesFilter` | string | Which media type the Favorites page opens on. Empty shows everything |
 | `displayAudioAlbumArtists` | bool | Show the Album Artists row in music libraries |
 | `displayAudioAlbums` | bool | Show the Albums row in music libraries |
@@ -372,7 +373,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
 | `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries |
 | `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
-| `libraryStyle` | string | Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
+| `libraryStyle` | string | Main Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
 | `liveTvChannelSortBy` | string | Channel Sorting (number, name, favoritesFirst) |
 | `liveTvDirectPlayEnabled` | bool | Enable direct play for Live TV |
 | `maxBitrate` | string | Cap the streaming bitrate. Content above this threshold will be transcoded to fit |
