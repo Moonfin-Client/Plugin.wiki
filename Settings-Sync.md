@@ -146,7 +146,8 @@ The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlo
 | `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
 | `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
 | `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
-| `backdropEnabled` | bool | Show backdrops |
+| `homeBackdropEnabled` | bool | Show the backdrop behind the home screen |
+| `detailsBackdropEnabled` | bool | Show the backdrop behind the Classic details screen |
 | `browsingBlur` | string | Blur behind browsing screens |
 | `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
 | `clockBehavior` | string | Clock Display (always, inMenus, never) |
@@ -371,7 +372,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `epgMobileView` | string | Live TV guide layout on mobile (list, grid) |
 | `favoritesViewStyle` | string | Favorites View (home, library) |
 | `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
-| `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries |
+| `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries. Clients show it as a Library Backdrops switch that is on when this is false |
 | `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
 | `libraryStyle` | string | Video Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
 | `liveTvChannelSortBy` | string | Channel Sorting (number, name, favoritesFirst) |
