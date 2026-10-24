@@ -59,10 +59,10 @@ These are rebuilt on demand and are safe to delete if you want to force a refres
 | `tmdb_ratings_cache.json` | Age ratings looked up on TMDB for custom row and seasonal row titles, kept for 30 days |
 | `seasonal_keywords_cache.json` | Each movie's TMDB keywords for the seasonal row, refreshed every 180 days |
 | `seasonal_suggestions_cache.json` | The seasonal row's TMDB suggestions per holiday and year, kept for 30 days and shared by every user |
-| `anime_title_aliases.json` | English and romaji anime titles looked up on AniList, for libraries whose titles don't match AnimeFillerList. Kept for 30 days. Jellyfin only |
-| `anime_markers_cache.json` | Cached filler, canon and recap classifications for anime. Jellyfin only |
-| `anime_filler_catalog.json` | AnimeFillerList's list of shows, used for matching. Jellyfin only |
-| `anime_id_mapping.json` | A table that links anime ids to MyAnimeList, used for recap lookups. Jellyfin only |
+| `anime_title_aliases.json` | English and romaji anime titles looked up on AniList, for libraries whose titles don't match AnimeFillerList. Kept for 30 days |
+| `anime_markers_cache.json` | Cached filler, canon and recap classifications for anime |
+| `anime_filler_catalog.json` | AnimeFillerList's list of shows, used for matching |
+| `anime_id_mapping.json` | A table that links anime ids to MyAnimeList, used for recap lookups |
 | `studio_logos/` | Downloaded studio logo images |
 | `game_thumbs/` | Downloaded game box art |
 

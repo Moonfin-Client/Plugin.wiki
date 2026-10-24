@@ -100,7 +100,7 @@ Older Moonbase versions left their scheduled tasks without a schedule on Jellyfi
 
 ## Anime filler or recap badges don't appear
 
-- Anime markers are Jellyfin only. Tick **Classify anime episodes as canon, mixed or filler** on the Integrations tab and Save.
+- Tick **Classify anime episodes as canon, mixed or filler** on the Integrations tab and Save.
 - Run **Moonfin Anime Markers Sync** under Scheduled Tasks, or type the show into **Preview a series** and press **Fetch now**. The nightly task stops after 45 minutes, so a big library takes a few nights to get through.
 - Press **Check matching**. A series that matched nothing either isn't on AnimeFillerList or goes by a different title there. When your library's title doesn't match, Moonbase also tries the English and romaji titles AniList has for the series' provider ids, so make sure the series has its AniList, MyAnimeList, TVDB, TMDB or IMDb id. A series that still matches nothing can't get filler badges, but Subbed and Dubbed pills still work for it.
 - The canon pills are off by default. Tick **Manga canon** or **Anime canon** under **Which pills to show** if you want them.

@@ -90,7 +90,7 @@ This endpoint works on every supported Jellyfin version. On Jellyfin 12 Moonbase
 
 ## Anime markers
 
-**Jellyfin only.** Filler, canon and recap markers come from the cache the **Moonfin Anime Markers Sync** task fills. Subbed and Dubbed are read from the audio tracks in the files.
+Filler, canon and recap markers come from the cache the **Moonfin Anime Markers Sync** task fills. Subbed and Dubbed are read from the audio tracks in the files.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -124,6 +124,8 @@ A Series response looks like this:
 ```
 
 `kind` is `Filler`, `Mixed`, `MangaCanon`, `AnimeCanon`, or `null` when there's no marker or that pill is turned off. `audio` is `Subbed`, `Dubbed`, or `SubbedAndDubbed` when dual audio is shown separately. `placement` is the admin's pill placement (`below`, `beside`, or `thumbnail`). The Items endpoint answers `{ "enabled": true, "items": { "<itemId>": { "audio": "Subbed" } }, "placement": "below" }`.
+
+On Jellyfin the episode and season keys are item ids without hyphens. On Emby they're Emby's numeric item ids, the Items endpoint keys each answer by the id you sent, and fields with no value are left out instead of being sent as `null`.
 
 ## Ratings (MDBList and TMDB)
 

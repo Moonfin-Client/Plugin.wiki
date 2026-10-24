@@ -71,7 +71,7 @@ There's nothing to switch on here. Users turn the row on in their apps under Set
 - Suggestions need a TMDB key, the user's own or the server-wide one.
 - Owned movies follow the server's own parental limits, and suggestions are checked against the user's limit using the TMDB rating for your metadata country. Under a limit, unrated titles are left out.
 
-**Anime Filler & Recap Markers** (Jellyfin only)
+**Anime Filler & Recap Markers**
 
 - **Classify anime episodes as canon, mixed or filler**: the main switch, off by default. Moonbase matches your anime by title against [AnimeFillerList](https://www.animefillerlist.com/) so the apps can badge filler episodes. When your library's title doesn't match, for example because it's in Catalan or Spanish, Moonbase looks up the show's English and romaji titles on AniList from the series' provider ids and tries those. No account or API key needed.
 - **Libraries to look in**: leave everything unchecked to consider every library. **Treat everything in the selected libraries as anime** skips the "does this look like anime" check for the Subbed and Dubbed pills. Only turn it on when the libraries you picked hold nothing but anime.
@@ -146,7 +146,7 @@ All of these live under Dashboard > Scheduled Tasks and can be run by hand:
 | Moonfin IMDb Lists Sync | Refreshes the IMDb chart rows |
 | Moonfin Custom Lists Sync | Refreshes every custom home row your users have set up from Letterboxd, TMDB, MDBList and IMDb lists, so the rows are fresh before anyone opens them. Jellyfin only |
 | Moonfin Studio Images Sync | Downloads studio logos from TMDB |
-| Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Jellyfin only. Runs nightly, never at startup, and stops after 45 minutes |
+| Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Runs nightly, never at startup, and stops after 45 minutes |
 | Moonfin Seasonal Keywords Sync | Looks up each movie's TMDB keywords for the seasonal row, refreshing a movie every 180 days. Runs at startup and daily at 4:00, and needs the server-wide TMDB key |
 
 ## What differs on Emby
@@ -158,7 +158,6 @@ Almost everything works the same on both servers. The differences:
 | Moonfin button in the server's own web header | Yes, with the File Transformation plugin | No, Emby has no way to inject it. Open `/Moonfin/Web/` directly |
 | Audiobook bookmarks and notes synced through the server | Yes | No |
 | Moonfin Recommends for similar items | Yes, and on Jellyfin 12 for every client, the stock web interface included | No |
-| Anime filler, recap and Subbed/Dubbed markers | Yes | No |
 | Settings backup and the restore banner | Yes | No |
 | Isolate the web app for PSP games | Yes | No |
 | Moonfin Custom Lists Sync task | Yes | No, custom rows refresh when someone loads them |
@@ -166,7 +165,7 @@ Almost everything works the same on both servers. The differences:
 | Admin default for the Friends button | Yes | No |
 | Settings File Repair | Scheduled task | Runs at startup automatically, plus a manual task |
 | Client log upload from the apps ("Send report to server") | Yes, Jellyfin has its own endpoint, so the plugin isn't needed | Yes, but only through this plugin, since Emby has no endpoint for it. Needs **Enable client log upload** |
-| Everything else: sync, Seerr, notifications, ratings, list rows, retro games with saves and self-hosted cores, themes, messages, collection ordering, active downloads | Yes | Yes |
+| Everything else: sync, Seerr, notifications, ratings, list rows, anime filler, recap and Subbed/Dubbed markers, retro games with saves and self-hosted cores, themes, messages, collection ordering, active downloads | Yes | Yes |
 
 ## Where the data lives
 
