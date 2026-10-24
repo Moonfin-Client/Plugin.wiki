@@ -170,6 +170,10 @@ Clients work from local storage first and reconcile with these, so nothing waits
 
 All game endpoints require the game library feature to be enabled. See [Retro Games](Retro-Games) for the full guide.
 
+A library backed by RomM answers the same endpoints. Its game ids look like `romm-12` and its BIOS ids like `romm-fw-3`, and the ROM and BIOS streams come from RomM through the server. For a user who linked their RomM account, those calls use that user's own RomM key, and the saves of RomM's games go to their RomM account. Save states are keyed `ejs-<core>-romm-<id>` or `lr-<core>-romm-<id>`, and battery saves (`kind=sram`) use the bare game id.
+
+The EmulatorJS player page takes an optional `sram` URL next to `save`. It loads that battery save when the game starts and skips it when `save` is given, since a save state already holds it. `window.moonfinGetSram()` returns the battery save as base64 for the app to upload on exit.
+
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/Moonfin/Games/Libraries` | Yes | Libraries treated as game (ROM) libraries |
@@ -183,11 +187,15 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 | GET | `/Moonfin/Games/Cores/Status` | Yes | Whether the self-hosted emulator cores are installed or downloading |
 | POST | `/Moonfin/Games/Cores/Install` | Admin | Download and install the cores bundle in the background |
 | POST | `/Moonfin/Games/Cores/Upload` | Admin | Install cores from an uploaded zip |
-| GET | `/Moonfin/Games/Saves/{gameId}` | Yes | Download a saved game blob for the current user (`kind`, default `state`) |
+| GET | `/Moonfin/Games/Saves/{gameId}` | Yes | Download a saved game blob for the current user (`kind` is `state`, `sram` or `settings`, default `state`) |
 | PUT | `/Moonfin/Games/Saves/{gameId}` | Yes | Upload or overwrite a saved game blob (max 32 MB) |
+| GET | `/Moonfin/Games/Romm/Account` | Yes | The current user's RomM link. While a link waits for approval, each call also checks with RomM. Returns `{available, linked, username, pending, error}` |
+| POST | `/Moonfin/Games/Romm/Account` | Yes | Start linking the current user's RomM account. `pending` holds `userCode`, `verificationUrl`, `verificationUrlComplete`, `expiresInSeconds` and `intervalSeconds` |
+| DELETE | `/Moonfin/Games/Romm/Account` | Yes | Unlink the current user's RomM account |
 | GET | `/Moonfin/EmulatorJS/player.html` | No | The in-browser player shell |
 | GET | `/Moonfin/EmulatorJS/data/{**path}` | No | Self-hosted EmulatorJS runtime files, with a CDN fallback when not installed |
 | GET | `/Moonfin/Games/Debug` | Admin | Diagnostics for game library detection |
+| POST | `/Moonfin/Games/Romm/Test` | Admin | Check a RomM address and token from the admin page before saving them. Body `{"url", "token"}` |
 | PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Jellyfin only. Pin one game to a specific core |
 | PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Jellyfin only. Pin one game to the native or EmulatorJS backend |
 

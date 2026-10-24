@@ -45,6 +45,44 @@ Games/
 
 The game title comes from the game folder name, or the file name for loose ROMs.
 
+## Games from a RomM server
+
+If your ROMs already live in [RomM](https://romm.app), Moonbase can show them in one of your libraries instead of reading folders. The server talks to RomM for the apps, so RomM only has to be reachable from the server, not from every device.
+
+1. **Make a RomM token**: in RomM, open your profile's client tokens and create one with the `roms.read`, `platforms.read` and `firmware.read` scopes.
+2. **Make a library for the games**: a Mixed Content library pointed at an empty folder works. The library's access settings decide who sees the games, like any other library.
+3. **Connect it**: on the **Games** tab, fill in **RomM server** (for example `http://192.168.1.20:8080`) and **RomM client token**, then pick the library under **Library for RomM games**. **Test RomM connection** checks the address and token before you save.
+4. **Save**.
+
+Games appear within a few seconds. While people browse, Moonbase checks RomM for new games every few minutes.
+
+From RomM you get the game list, titles, descriptions, genres, publisher, franchise, regions, release year, rating, box art, screenshots, and each platform's firmware as its BIOS files. LaunchBox fills in anything RomM doesn't have.
+
+Good to know:
+
+- Only systems Moonfin has a core for are listed. Games RomM shows without a file are skipped.
+- A zipped ROM is unpacked on the server, the same as in a folder library. RomM has to have scanned the zip so its contents are known, so rescan in RomM if a zipped game is missing.
+- Until someone links their own RomM account, their saved games stay in Moonbase, the same as folder games.
+- If RomM goes offline, the library keeps showing the games it last saw, and artwork that was already fetched is kept. After a server restart the library stays empty until RomM answers again.
+- The token is stored on the server only, and only admins can read the plugin's settings.
+- On Jellyfin, arcade games from RomM can't be pinned to a core, because that check needs the archive on the server. Emby doesn't play arcade games, so RomM's arcade platforms are hidden there.
+
+### Linking your own RomM account
+
+Each person can link their own RomM account from the apps. In Moonfin for phones, computers and Android TV, open a game library and pick **RomM account** at the top. On Samsung and LG TVs it's under **Settings > Integrations > RomM**. The app shows a code, and on a TV a QR code too. Open RomM on your phone or computer, approve **Moonfin** with that code, and the app picks it up within a few seconds.
+
+Once linked:
+
+- You browse and download with your own RomM account, so you see what RomM shows you.
+- Save states and battery saves for RomM's games go to your RomM account. Battery saves land in RomM's autosave slot, the same one RomM's own player uses, so a game saved in RomM's browser player carries over to Moonfin and back.
+- Whichever copy is newer wins. Moonbase keeps its own copy too, so a save made while RomM is offline isn't lost and goes to RomM the next time the game is opened.
+
+People who don't link keep using the admin's token, and their saves stay in Moonbase.
+
+Unlinking makes Moonbase forget the key. The key itself stays in RomM until you remove it there under your API tokens, because Moonbase doesn't ask for the permission that would let it remove keys. That permission would also let it change your RomM password.
+
+The approval link uses the RomM address from the admin settings. If that's an address only the server can reach, like a Docker container name, people need to open RomM the way they normally do and enter the code there.
+
 ## Naming your system folders
 
 The system folder name tells the plugin which console a game is for, and it's what lets the game databases find the correct box art and details. Names are matched loosely: **capital letters, spaces, and dashes are ignored**, so `Super Nintendo`, `super-nintendo`, and `SuperNintendo` all work the same.
