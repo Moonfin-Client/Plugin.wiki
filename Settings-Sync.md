@@ -111,8 +111,6 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `tmdbApiKey` | string | TMDB API key |
 | `tmdbEpisodeRatingsEnabled` | bool | Enable per-episode ratings from TMDB |
 
-The `jellyseerr*` names (`jellyseerrEnabled`, `jellyseerrApiKey`, `jellyseerrBlockNsfw`, `jellyseerrRows`) are legacy aliases backed by the same values as their `seerr*` equivalents.
-
 ### Seerr rows fields
 
 | Field | Type | Description |

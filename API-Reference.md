@@ -12,8 +12,6 @@ Paths are absolute and served by both the Jellyfin and Emby plugins unless noted
 
 Some areas are gated by config: the Settings and public Themes endpoints return `503` when settings sync is disabled, and the Games endpoints return empty results or `404` when the game library feature is turned off.
 
-> **Seerr rename:** the primary prefix is `/Moonfin/Seerr`. The old `/Moonfin/Jellyseerr` prefix still works as a legacy alias for every Seerr endpoint, and some responses still include legacy `jellyseerr*` fields for older clients.
-
 ## Status and settings
 
 | Method | Path | Auth | Description |
@@ -251,7 +249,7 @@ Not admin-only on purpose: crash reports come from whichever user hit the bug. T
 | GET | `/Moonfin/Seerr/Sonarr/Calendar` | Yes | The same for Sonarr. Clients try it first for a series' next air date and fall back to TMDB |
 | GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session |
 
-The `/Moonfin/Jellyseerr/...` prefix mirrors all of the above. See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.
+See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.
 
 ### Seerr config response
 
