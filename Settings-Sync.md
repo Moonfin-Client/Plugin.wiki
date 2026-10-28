@@ -132,7 +132,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `navbarOpacity` | int | Navbar opacity |
 | `navbarAlwaysExpanded` | bool | Keep the navbar expanded |
 | `bottomNavbarStyle` | string | Style of the phone and tablet bottom navbar (dock, split, strip) |
-| `bottomNavbarTabs` | list | Up to three tabs between Home and You on the bottom navbar (search, libraries, favorites, genres, liveTv, discover, folders). Empty lets each device pick them from the nav buttons |
+| `bottomNavbarTabs` | list | Up to three tabs between Home and You on the bottom navbar (search, libraries, favorites, genres, liveTv, discover). Empty lets each device pick them from the nav buttons |
 | `focusColor` | string | Accent color for focused items |
 | `visualTheme` | string | Selected built-in theme |
 | `customThemeId` | string | Selected custom theme id |
@@ -326,7 +326,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `playlistsRowShowEpisodes` | bool | Show individual episodes in the playlists row |
 | `mediaBarTrailerCaptions` | bool | Show captions on media bar trailer previews |
 | `enableMultiServerLibraries` | bool | Aggregate libraries across servers |
-| `enableFolderView` | bool | Enable folder view |
+| `enableFolderView` | bool | Enable folder view. Only older apps read it. Current apps turn folder view on per library, and that stays on the device |
 | `showBookDiscoverTab` | bool | The discovery tab in book and audiobook libraries, which browses titles from Open Library and LibriVox |
 | `confirmExit` | bool | Ask before exiting |
 | `blockedRatings` | list | Content ratings to hide |
@@ -371,6 +371,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `favoritesViewStyle` | string | Favorites View (home, library) |
 | `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
 | `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries. Clients show it as a Library Backdrops switch that is on when this is false |
+| `libraryCardTitles` | bool | Titles Under Posters, the title and details under each card in library grids |
 | `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
 | `libraryStyle` | string | Video Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |
 | `liveTvChannelSortBy` | string | Channel Sorting (number, name, favoritesFirst) |
