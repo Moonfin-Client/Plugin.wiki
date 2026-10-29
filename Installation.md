@@ -69,9 +69,9 @@ The `web` folder must sit next to the dll. Without it the web app at `/Moonfin/W
 
 ## First things after installing
 
-1. **Turn on sync.** Open the plugin page (Jellyfin: Dashboard > Plugins > My Plugins > Moonbase. Emby: Dashboard > Plugins > Moonbase), and on the **General** tab tick **Enable Moonbase Sync**, then Save. This is the master switch. Seerr and the ratings integrations don't work without it.
+1. **Turn on sync.** Open the plugin page (Jellyfin: Dashboard > Plugins > My Plugins > Moonbase. Emby: Dashboard > Plugins > Moonbase), and on the **Settings Sync** tab tick **Moonbase Sync**, then Save. This is the master switch. Seerr and the ratings integrations don't work without it.
 2. **Open the web app.** In a browser go to `https://<your server address>/Moonfin/Web/`, for example `http://192.168.1.10:8096/Moonfin/Web/`. On Jellyfin, if it is blank right after installing, run the **Moonfin Startup** task once under Dashboard > Scheduled Tasks and refresh the page.
-3. **Turn it on in your apps.** In each Moonfin app go to Settings > Integrations > **Moonbase Plugin** and tick **Enable Plugin**. It should say the plugin was found. On Roku the menu is Settings > Moonfin Plugin.
+3. **Turn it on in your apps.** In each Moonfin app go to Settings > Account > **Settings Sync**. It should say Connected, with sync on. On Samsung and LG TVs, tick **Enable Plugin** under Settings > Integrations > Moonbase Plugin, and on Roku the menu is Settings > Moonfin Plugin.
 4. **Set up the rest at your own pace.** The [Admin Guide](Admin-Guide) walks through every tab of the plugin page in plain words. Seerr has its own five-minute page, [Seerr Setup](Seerr-Setup).
 
 <details>

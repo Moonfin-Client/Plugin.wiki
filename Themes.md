@@ -4,7 +4,7 @@ Moonbase includes a theme editor and lets admins host custom themes on the serve
 
 ## Picking a theme as a user
 
-You don't need the editor to change how Moonfin looks. In any Moonfin app open Settings > Personalization > General Style:
+You don't need the editor to change how Moonfin looks. In any Moonfin app open Settings > Appearance:
 
 - **App Theme** switches between the built-in looks (Moonfin, Neon Pulse, Glass, 8-Bit Hero) and any custom theme your server admin has uploaded.
 - **Theme Store** lists community themes you can save and apply.

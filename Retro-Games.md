@@ -212,9 +212,9 @@ Controllers work in-game on every platform with the native player. Face buttons 
 
 ## Saved games
 
-Save states sync per user. When you save in the player, or exit through the in-game menu, your progress uploads to the server keyed to your account and the game, so it follows you to another device. Saves are capped at 32 MB each.
+Save states and battery saves sync per user. When you save in the player, or exit through the in-game menu, your progress uploads to the server keyed to your account and the game, so it follows you to another device. Saves are capped at 32 MB each.
 
-**Battery saves are different.** The in-game saves cartridges keep (`.srm` files) are **not** synced. They stay on the device, in storage the operating system may clear. When you want progress to follow you, use **Save state** in the in-game menu, or exit through that menu.
+Battery saves are the in-game saves a cartridge keeps (`.srm` files). Moonfin 2.8.0 and later sync them for every game, on the native player and in EmulatorJS, where the EmulatorJS player Moonbase hosts loads and returns them. If a save never reached the server, it's uploaded the next time you play the game instead of being overwritten. Older apps only sync save states.
 
 <details>
 <summary><b>Advanced:</b> where saves are stored on the server</summary>
@@ -226,6 +226,7 @@ Saves live inside the Moonfin plugin's own data folder:
   saves/
     <user id>/
       <game id>.state       save state
+      <game id>.sram        battery save
       <game id>.settings    emulator settings
 ```
 
@@ -251,7 +252,7 @@ To back up saves, copy the `saves` folder. To move a user's progress to another 
 
 ## Game details and artwork
 
-Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from the libretro thumbnail library, downloaded and cached on the server.
+Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from the libretro thumbnail library, downloaded and cached on the server. Game Boy and Game Boy Color share a core, so a folder named `GBC` or `Game Boy Color` looks in the Game Boy Color set first and the Game Boy set second.
 
 This all happens entirely on the server, and the client never handles the ROM file itself. The file name is what the databases match on, so naming a ROM something they recognize is the best way to get the right result. Artwork that comes out wrong can be refreshed per game from the admin panel.
 
@@ -268,7 +269,11 @@ Each pass also checks the artwork cache on disk. Artwork whose cached files were
 
 Artwork that came out as a false miss is retried. A cold metadata index at an earlier point could record a game as missing before its data had arrived, and the matching since found better names. Those older misses are reopened once so the corrected matching can look again.
 
-Two admin controls sit on top of it. **Artwork priority** promotes already cataloged work into the order a client actually needs, and a per-artifact **refresh** reopens and reschedules one piece of artwork that came out wrong. The number of artwork responses streaming at once is bounded, and each user has their own concurrency limit, so one client can't starve the rest.
+Each manifest entry carries the image's width and height, read from the file, so the apps can shape a system's grid around its box art instead of cropping everything to a portrait card. Art cached before this is measured at startup without downloading it again.
+
+Matching goes by checksum first. Genesis ROMs in the interleaved SMD format, byte-swapped N64 ROMs and ROMs with a 512-byte copier header are matched by the checksum of the ROM inside. A checksum match also tries the database's own spelling of the name, and similar names only count when the title and edition agree, so another game's art can't be offered. Each system's database is checked for updates at startup, at most once a week.
+
+Two admin controls sit on top of it. **Artwork priority** promotes already cataloged work into the order a client actually needs, and a per-artifact **refresh** reopens and reschedules one piece of artwork that came out wrong. A library-wide refresh, optionally for one system, applies database updates and reopens every piece of artwork that never found an original. See [API Reference](API-Reference#artwork). The number of artwork responses streaming at once is bounded, and each user has their own concurrency limit, so one client can't starve the rest.
 
 </details>
 

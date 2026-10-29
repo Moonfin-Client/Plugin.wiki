@@ -16,7 +16,7 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload** |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload**. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, and `incompleteRecordingsSupported` follows **Detect incomplete recordings** |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
@@ -31,6 +31,19 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 See [Settings Sync](Settings-Sync) for the envelope shape and the full list of synced settings.
 
+## Sign-in PINs
+
+A user's sign-in PIN, stored on the server so it follows them to every device. A PIN is four digits. Only a salted PBKDF2-SHA256 hash is kept, and the PIN is never sent back.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Pin` | Yes | Whether the calling user has a PIN |
+| PUT | `/Moonfin/Pin` | Yes | Set the calling user's PIN. Body `{ "pin", "currentPin" }`, where `currentPin` is required when a PIN already exists, and a wrong one is a `403` that counts as a guess |
+| DELETE | `/Moonfin/Pin` | Yes | Remove the calling user's PIN. Takes the same body, with `currentPin` |
+| POST | `/Moonfin/Pin/Verify` | Yes | Check a PIN. Body `{ "pin" }`. Answers `404` when the user has no PIN |
+
+The first five wrong guesses are free. After that each one makes the user wait 30 seconds longer, up to 15 minutes, and while they wait every guess, even the right one, gets a `429` with `Retry-After` and `retryAfterSeconds`. The count survives a restart, and a correct PIN or an admin setting a new one clears it.
+
 ## Admin
 
 | Method | Path | Auth | Description |
@@ -39,6 +52,8 @@ See [Settings Sync](Settings-Sync) for the envelope shape and the full list of s
 | POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Apply admin defaults to a single user |
 | POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
+| GET | `/Moonfin/Admin/Pins` | Admin | Every user with whether they have a PIN, administrators first, for the Accounts tab |
+| PUT, DELETE | `/Moonfin/Users/{userId}/Pin` | Admin | Set or remove one user's PIN. Setting a PIN replaces the old one without asking for it and clears the wrong-guess count, which is how a forgotten PIN is reset |
 | GET | `/Moonfin/Admin/ConfigBackup` | Admin | Jellyfin only. Whether the plugin settings look like they were reset while a backup with real settings survives: `{ "looksReset": bool, "backupPath": "..." }`. The config page uses it to offer a restore |
 | POST | `/Moonfin/Admin/RestoreConfig` | Admin | Jellyfin only. Copy the backup over the live plugin settings. Returns `404` when there's no backup. Restart the server afterwards, since Jellyfin only reads the file at startup |
 
@@ -125,6 +140,31 @@ A Series response looks like this:
 
 On Jellyfin the episode and season keys are item ids without hyphens. On Emby they're Emby's numeric item ids, the Items endpoint keys each answer by the id you sent, and fields with no value are left out instead of being sent as `null`.
 
+## Live TV recordings
+
+Incomplete recording detection and re-recording. The settings are server-wide and set on the admin page's Live TV tab.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/LiveTv/Recordings/Incomplete` | Live TV access | The incomplete state of each recording listed in `itemIds`, or of every incomplete recording when none are listed. Recordings that aren't incomplete are left out |
+| POST | `/Moonfin/LiveTv/Recordings/{itemId}/Dismiss` | Live TV management | Keep as Complete. Clears the recording's incomplete state for everyone and removes its `DVRIncompleteRecording` tag |
+| POST | `/Moonfin/LiveTv/CompleteShowing` | Live TV management | Ask for a later showing of a program's episode or movie to be recorded. Repeating the call for the same one joins the same request, so it's safe to retry |
+| GET | `/Moonfin/LiveTv/CompleteShowing/Options` | Live TV management | For a program that's already airing (`programId`), whether a later showing can be searched for and the one found: name, description, start, channel and `alreadyScheduled`. Only channels the caller can see are searched |
+| POST | `/Moonfin/LiveTv/CompleteShowing/Suggestion` | Live TV management | Record the later showing that Options suggested. Answers `204`, or `409` when that airing changed, was canceled or can't be seen |
+| GET | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Live TV access | The server-wide settings |
+| POST | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Admin | Change the server-wide settings |
+
+## TMDB
+
+These use the calling user's TMDB key, or the server-wide one, and answer `404` without either.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Tmdb/Thumb` | Yes | A `302` to the TMDB backdrop with the title on it for a title the server doesn't hold (`type` is `movie` or `tv`, plus `tmdbId`, or `imdbId` when there's no TMDB id). It prefers the backdrop in the server's metadata language, then TMDB's main one. `scheme=http` asks for a plain http image, for clients that can't load https. Paths are cached for 7 days |
+| GET | `/Moonfin/Tmdb/Details` | Yes | Overview, rating, genres, `runTimeTicks`, a textless backdrop, a logo and a YouTube trailer for a title the server doesn't hold (`type`, `tmdbId` or `imdbId`), in the server's metadata language. Shares Thumb's cache |
+| GET | `/Moonfin/Tmdb/PersonLinks` | Yes | A person's IMDb id, website, and Instagram, X, Facebook, TikTok and YouTube handles (`tmdbId`). Cached for 24 hours |
+| GET | `/Moonfin/Tmdb/Reviews` | Yes | TMDB user reviews for a title (`tmdbId`, `type`, `language`), up to 20, with the HTML turned into light Markdown. Asks for English when the requested language has none. Cached for 24 hours per title and language |
+
 ## Ratings (MDBList and TMDB)
 
 | Method | Path | Auth | Description |
@@ -147,7 +187,7 @@ On Jellyfin the episode and season keys are item ids without hyphens. On Emby th
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
+| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. An optional `language` (a BCP 47 tag like `fr` or `pt-BR`) fetches MDBList, TMDB and Letterboxd rows in that language and caches each language apart. IMDb rows stay in English. Items without an overview get the overview, genres and runtime from TMDB in the server's metadata language. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
 | GET | `/Moonfin/Collections/{collectionId}/Order` | Yes | The current user's saved item order for a collection |
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
 
@@ -208,6 +248,9 @@ The EmulatorJS player page takes an optional `sram` URL next to `save`. It loads
 | POST | `/Moonfin/Games/{libraryId}/ArtworkPriority` | Yes | Promotes already cataloged artwork into the order the client actually needs it |
 | GET | `/Moonfin/Games/{libraryId}/Artwork/{gameId}/{role}/{revision}` | Yes | One versioned artwork file, served locally |
 | POST | `/Moonfin/Games/{libraryId}/Artwork/{gameId}/Refresh` | Admin | Repair path that reopens and reschedules one artifact |
+| POST | `/Moonfin/Games/{libraryId}/Artwork/Refresh` | Admin | Library-wide repair, optionally for one `system`. Checks each system's game database for updates, then reopens artwork that never found an original. Answers `202` and runs in the background, or `409` when a refresh is already running |
+
+Manifest entries carry each image's `width` and `height`, and ArtworkCapabilities answers `dimensions: true`, so a client can shape a system's grid around its box art.
 
 ### Arcade compatibility
 
@@ -245,9 +288,9 @@ Not admin-only on purpose: crash reports come from whichever user hit the bug. T
 | GET | `/Moonfin/Seerr/Status` | Yes | Whether Seerr is enabled and the current user's session status |
 | GET | `/Moonfin/Seerr/Validate` | Yes | Confirm the stored session is still valid |
 | DELETE | `/Moonfin/Seerr/Logout` | Yes | Log out and clear the stored session |
-| GET | `/Moonfin/Seerr/Radarr/Calendar` | Yes | The upcoming Radarr calendar (optional `start` and `end`). The server reads the Radarr connection from Seerr with a stored Seerr admin session and calls Radarr itself, so the API key stays on the server and remote clients still see it. Returns `503` when Seerr is off or no Seerr admin has signed in through Moonfin, and `404` when Seerr has no Radarr server |
+| GET | `/Moonfin/Seerr/Radarr/Calendar` | Yes | The upcoming Radarr calendar (optional `start` and `end`). The server reads the Radarr connection from Seerr with a stored Seerr admin session and calls Radarr itself, so the API key stays on the server and remote clients still see it. Returns `503` when Seerr is off or no Seerr admin has signed in through Moonfin, and `404` when Seerr has no Radarr server. It uses Seerr's regular (non-4K) default Radarr, and when Seerr's internal address for it can't be reached it tries the External URL set in Seerr, but only over https or when that address is on the local network |
 | GET | `/Moonfin/Seerr/Sonarr/Calendar` | Yes | The same for Sonarr. Clients try it first for a series' next air date and fall back to TMDB |
-| GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session |
+| GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session. For a user with a parental limit, titles above it and unrated ones are left out of discover, search, recommendations, credits and collection results, and opening, requesting or watchlisting one answers `403`. The rating comes from TMDB, so without a TMDB key such a user gets nothing |
 
 See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.
 

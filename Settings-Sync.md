@@ -72,8 +72,8 @@ The `settingsUpdated` broadcast only fires when a save actually changed somethin
 
 ## Admin side
 
-- The dashboard's **Defaults tab** sets the admin default for every client setting, split into subtabs (General Style, Details Screen, Navigation, Home Screen, Home Sections, Libraries, Playback, Extras, and Integrations). A setting left on Not set (user decides) passes the user's own choice through.
-- **Push Defaults to Existing Users** updates the stored global values and emits a live update, so connected clients re-resolve immediately.
+- The dashboard's **User defaults** tab sets the admin default for every client setting, split into the same sections the apps use (Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations). A setting left on Not set (user decides) passes the user's own choice through.
+- **Apply Defaults To Users** (Push Defaults To Existing Users on Emby) writes the defaults you set into each user's global profile and into every device profile they already have, then emits a live update, so connected clients re-resolve immediately. Lists left empty count as not set.
 - The sync toggle in the dashboard is labelled **Moonbase Sync**. Enabling it is required for the Seerr and ratings integrations.
 - Admin broadcasts and server messages are delivered over the same live stream, and also go out as push to devices with a registered token. See [API Reference](API-Reference) for the endpoints.
 
@@ -107,6 +107,11 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `mdblistApiKey` | string | MDBList API key |
 | `mdblistRatingSources` | list | Which rating sources to pull from MDBList |
 | `mdblistShowRatingNames` | bool | Show the rating source names |
+| `homeRowsMdblistEnabled`, `mediaBarMdblistEnabled` | bool | Show MDBList ratings in the home row info area or on the media bar |
+| `homeRowsMdblistRatingSources`, `mediaBarMdblistRatingSources` | list | Which rating sources the home rows or the media bar show, in order. The ratings endpoint answers with these sources too |
+| `homeRowsMdblistShowRatingNames`, `mediaBarMdblistShowRatingNames` | bool | Show the rating source names on home rows or the media bar |
+| `homeRowsMdblistShowRatingBadges`, `mediaBarMdblistShowRatingBadges` | bool | Show rating badges on home rows or the media bar |
+| `homeRowsTmdbEpisodeRatingsEnabled` | bool | Show TMDB episode ratings in the home row info area |
 | `mdblistShowRatingBadges` | bool | Show rating badges |
 | `tmdbApiKey` | string | TMDB API key |
 | `tmdbEpisodeRatingsEnabled` | bool | Enable per-episode ratings from TMDB |
@@ -139,13 +144,18 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `watchedIndicator` | string | Style of the watched indicator |
 | `cardFocusExpansion` | bool | Expand cards when focused |
 | `posterSize` | string | Poster size |
-| `seasonalSurprise` | string | Seasonal particle effect on Home (none, snow, christmas, fireworks, confetti, petals, fireflies, leaves, halloween) |
+| `seasonalSurprise` | string | Seasonal particle effect on Home (none, snow, christmas, fireworks, confetti, petals, fireflies, leaves, halloween, valentines, easter, pride, lunar, diwali) |
+| `seasonalFollower` | bool | Focus Follower, a holiday piece that follows what's selected on Home while its effect is on |
 | `seasonalDensity` | string | How many seasonal particles are on screen at once (light, normal, heavy) |
 | `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
 | `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
 | `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
 | `homeBackdropEnabled` | bool | Show the backdrop behind the home screen |
+| `homeBackdropStyle` | string | How TV and desktop draw the home backdrop (fullScreen, corner, top). Off is written as `homeBackdropEnabled` false |
 | `detailsBackdropEnabled` | bool | Show the backdrop behind the Classic details screen |
+| `detailsBackdropSize` | string | How phones size the details backdrop (fullScreen, fit) |
+| `keyboardStyle` | string | On-screen keyboard on TV (native, classic, glass, docked) |
+| `showLibrariesIndividually` | bool | Give each library its own navigation bar button instead of the Libraries menu |
 | `browsingBlur` | string | Blur behind browsing screens |
 | `showServerMessagesButton` | bool | Show the server messages button in the navigation. Off by default, and hidden automatically on clients that don't support messages |
 | `clockBehavior` | string | Clock Display (always, inMenus, never) |
@@ -232,8 +242,13 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `mediaBarIntervalMs` | int | Auto-advance interval in milliseconds |
 | `mediaBarTrailerPreview` | bool | Play trailer previews |
 | `mediaBarTrailerAudio` | bool | Enable trailer audio |
+| `trailerVolume` | int | How loud media bar trailers play, in percent |
+| `mediaBarRowPeek` | bool | Peek Home Rows, the top half of the first home row along the bottom of the media bar on TV and desktop |
+| `mediaBarExternalLists` | list | The outside lists the media bar also draws from, by each list's home row id. No admin default |
 | `episodePreviewEnabled` | bool | Enable episode previews |
+| `mediaPreviewMode` | string | What a focused home card plays while `episodePreviewEnabled` is on (media, trailer) |
 | `previewAudioEnabled` | bool | Enable preview audio |
+| `previewVolume` | int | How loud card previews play, in percent |
 
 ### Home rows
 
@@ -245,6 +260,8 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `homeRowsImageType` | string | Home rows image type (poster, thumb, banner) |
 | `homeRowsImageTypeOverride` | bool | Override the home rows image type |
 | `homeImageTypeContinueWatching` | string | Image type for the Continue Watching row |
+| `homeRowImageTypes` | string | Per-row image types for the Classic row type, as `row:type` pairs joined by commas (poster, thumb, banner) |
+| `continueWatchingDefaultAction` | string | What selecting a Continue Watching or Next Up card does (details, play) |
 | `homeImageUseSeriesImage` | bool | Use the series image instead of the episode image |
 | `fullScreenRows` | bool | Full-screen home rows |
 | `mergeContinueWatchingNextUp` | bool | Merge Continue Watching with Next Up |
@@ -268,6 +285,8 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `studiosRowSortBy` | string | Sort key for the studios row |
 | `studiosRowSortOrder` | string | Ascending or descending for the studios row |
 | `studiosRowSelectedIds` | string | The studios chosen for the row |
+| `imdbRowsSortBy`, `tmdbRowsSortBy`, `seerrRowsSortBy` | string | Sort key for IMDb, TMDB and Seerr rows (none, name, releaseDate, rating, popularity, shuffle) |
+| `imdbRowsSortOrder`, `tmdbRowsSortOrder`, `seerrRowsSortOrder` | string | Ascending or descending for IMDb, TMDB and Seerr rows |
 | `recentlyReleasedSeriesType` | string | Whether the Recently Released row lists series, seasons, or episodes |
 | `hideHomeMediaDescription` | bool | Hide episode descriptions on home rows, for spoiler-free browsing |
 | `mediaTypeBadgeBehavior` | string | When the media type badge shows on home row cards |
@@ -403,10 +422,13 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `assDirectPlay` | bool | Direct play ASS/SSA subtitles |
 | `audioNightMode` | bool | Compress dynamic range |
 | `cinemaModeEnabled` | bool | Play trailers/prerolls before a main feature |
+| `cinemaModeSkipEnabled` | bool | Show a Skip button during Cinema Mode pre-rolls |
 | `pgsDirectPlay` | bool | Direct play PGS subtitles |
 | `preferAudioDescription` | bool | Prefer audio description tracks over normal tracks |
 | `preferDefaultAudioTrack` | bool | Pick the track the file marks as default before matching languages |
 | `preferSdhSubtitles` | bool | Prioritize SDH/CC subtitle tracks when auto-selecting |
+| `preferTextSubtitles` | bool | Rank text subtitles above PGS and VobSub when auto-selecting |
+| `preferExternalSubtitles` | bool | Rank external subtitle files above embedded tracks when auto-selecting |
 | `subtitleMode` | string | When subtitles should load automatically (flagged, always, foreign, forced, none) |
 | `subtitleTextStrokeColor` | string | Subtitle outline color |
 | `subtitlesBackgroundColor` | string | Subtitle background color |

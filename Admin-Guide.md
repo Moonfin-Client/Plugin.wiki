@@ -2,7 +2,7 @@
 
 The Moonbase settings page, tab by tab, in plain words. You don't have to touch most of it. Sync alone already gives your users the biggest win, and everything else is optional.
 
-**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: General, Integrations, Games, User defaults, Themes, Messages, Actions, Help and Active Downloads. Click **Save** at the bottom after changing anything.
+**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: Settings Sync, Web Client, Integrations, Games, Live TV, User defaults, Themes, Messages, Accounts, Actions, Help and Active Downloads. The search box at the top finds a setting on any tab, folded categories included. Click **Save** at the bottom after changing anything.
 
 **If an amber banner is at the top (Jellyfin):** it says **These settings look like they were reset**. Moonbase keeps a spare copy of this page's settings, and the banner shows up when the live settings are back to defaults while that copy still holds your real ones. Click **Restore these settings**, then restart the server. Your users' own settings are stored separately and aren't affected. [Common Problems](Common-Problems#server-settings-came-back-as-defaults) has the causes and the manual route.
 
@@ -12,23 +12,28 @@ If you only do one thing on each tab:
 
 | Tab | Do this |
 |---|---|
-| General | Tick **Enable Moonbase Sync** |
+| Settings Sync | Tick **Moonbase Sync** |
 | Integrations | Paste a free **MDBList API key** and a free **TMDB API key** so your users get extra ratings without keys of their own. Add Seerr if you have it |
-| Games | Skip unless you have ROMs |
+| Games | Skip unless you have ROMs or a RomM server |
+| Live TV | Skip. Incomplete recordings are already detected |
 | User defaults | Skip. Users decide for themselves |
 | Themes | Skip |
 | Messages | Skip |
 
-Then Save, and tell your users to tick Settings > Integrations > Moonbase Plugin > **Enable Plugin** in their apps.
+Then Save, and tell your users to check that sync is on under Settings > Account > **Settings Sync** in their apps.
 
-## General
+## Settings Sync
 
-- **Enable Moonbase Sync.** The master switch. It turns on settings sync across devices and is required for the Seerr and ratings integrations. Leave it on.
-- **Moonfin Web Client.** Only matters for the web app at `/Moonfin/Web/`.
-  - **Default Server URL** pre-fills the Add Server box in the web app. Leave empty and it uses the address the page was opened from, which is right for nearly everyone.
-  - **Forced Server URL** makes the web app connect to that address on load without asking. Use it when you want the web app to behave like a kiosk for one server. Use the base address, such as `http://192.168.1.10:8096`, without `/web`.
-  - **Enable WebRTC Private Subnet Scan** lets the web app look for servers on the local network. Turn it off if your browsers block WebRTC.
-- **Enable client log upload** (Emby, under Diagnostics). Lets your users send a diagnostic or crash report from the app with **Send report to server**. Reports land under Dashboard > Logs beside your server's own, named `upload_<client>_<version>_<time>.txt`. Emby has no way to receive one without this plugin, so it's on by default. Jellyfin takes these reports on its own, which is why its page doesn't have this switch. The apps strip server addresses, IP addresses and access tokens out before sending, each user is limited to 10 reports an hour at 1 MB each, and turning this off makes the button in the apps go gray.
+- **Moonbase Sync.** The master switch. It turns on settings sync across devices and is required for the Seerr and ratings integrations. Leave it on.
+- **Where a setting comes from** shows the order Moonbase reads a setting in: the device profile (Desktop, Mobile or TV) first, then the user's Global profile, then your admin defaults. [Settings Sync](Settings-Sync) has the details.
+
+## Web Client
+
+Only matters for the web app at `/Moonfin/Web/`.
+
+- **Default Server URL** pre-fills the Add Server box in the web app. Leave empty and it uses the address the page was opened from, which is right for nearly everyone.
+- **Forced Server URL** makes the web app connect to that address on load without asking. Use it when you want the web app to behave like a kiosk for one server. Use the base address, such as `http://192.168.1.10:8096`, without `/web`.
+- **Enable WebRTC Private Subnet Scan** lets the web app look for servers on the local network. Turn it off if your browsers block WebRTC.
 
 ## Integrations
 
@@ -64,7 +69,7 @@ Each of these syncs runs as a scheduled task you can trigger by hand under Dashb
 
 **Seasonal row**
 
-There's nothing to switch on here. Users turn the row on in their apps under Settings > Integrations > External Lists > **Seasonal Row**, and you can set a default for it on the User defaults tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
+There's nothing to switch on here. Users turn the row on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**, and you can set a default for it on the User defaults tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
 
 - On Jellyfin, the keyword tags Jellyfin's own TMDB provider writes are enough for owned movies, so the row works without a key.
 - **Moonfin Seasonal Keywords Sync** runs at startup and daily at 4:00 on both servers. With the server-wide TMDB key set it looks up the keywords of every movie, refreshing each one every 180 days. Emby doesn't store keywords at all, so on Emby the row depends on this task and the key. Run it once by hand after pasting the key.
@@ -81,6 +86,7 @@ There's nothing to switch on here. Users turn the row on in their apps under Set
 - **Which pills to show**: Filler, Mixed canon and filler, Recap, Manga canon and Anime canon. The two canon pills are off by default, because nearly every episode of most shows is canon. A pill switched off here is never sent to any app.
 - **Marker refresh age (days)**: shows older than this are fetched again (default 30). It mostly decides how quickly an airing show picks up new episodes.
 - **Check matching** shows how many of your series matched a show on the site and names some that didn't. **Clear marker cache** throws away everything fetched so far. Type a name into **Preview a series** to see which of your episodes each marker landed on, and **Fetch now** pulls that one show straight away instead of waiting for the task.
+- **Audio pill wording**: Full shows Subbed, Dubbed and Subbed/Dubbed, Short shows Sub, Dub and Sub/Dub.
 - **Write a marker debug log**: records every marker request an app makes, and the answer, to `moonfin-anime-markers.log` in the server's log folder, so it also shows under Dashboard > Logs. **Show log** and **Clear log** sit below it. If a badge is missing and its request never shows up in the log, the app never asked. Leave it off otherwise.
 
 Markers appear after the **Moonfin Anime Markers Sync** task has run. It runs every night and never at startup, because it waits 10 seconds between pages to go easy on the site. Each run stops after 45 minutes, or after 5 failed fetches in a row, and carries on the next night, so a big library can take a few nights the first time.
@@ -90,19 +96,31 @@ Markers appear after the **Moonfin Anime Markers Sync** task has run. It runs ev
 - **Enable retro games** switches the feature on. Everything is off until you do.
 - **Game libraries**: tick the libraries that hold your ROMs.
 - **Emulator cores**: games play out of the box from a public CDN. **Install** downloads the roughly 290 MB bundle onto your server so games work without reaching out, and **Upload cores zip** does the same from a file you provide.
+- **RomM server**, **RomM client token** and **Library for RomM games**: serve a RomM server's games as a game library. The token is an `rmm_` client token from your RomM profile with the `roms.read`, `platforms.read` and `firmware.read` scopes. A Mixed Content library pointed at an empty folder works well, and your server's library access decides who sees it. **Test RomM connection** checks the address and token before you save. RomM only has to be reachable from your server, but each user who links their own RomM account gets an approval link at this address, so use one their phones can open too.
 - **Isolate the web app for PSP games** (Jellyfin): off by default. PSP games need cross-origin isolation to start in Moonfin Web, and the game player only gets it when the whole web app is isolated. Turn it on if PSP games stop with an error, Save, then reload Moonfin Web. Once it's on, anything cross-origin you've added to the web client has to allow isolation too.
 
 Folder naming, box art, BIOS files, saves and per-platform support are on the [Retro Games](Retro-Games) page.
 
+## Live TV
+
+- **Detect incomplete recordings**: on by default. Moonbase watches each recording's file as it's written and tags the ones that come out short, so the apps can mark them Incomplete. A recording someone stopped by hand is left alone. Live TV managers can choose **Keep as Complete** in the apps.
+- **Incomplete threshold (%)**: a recording shorter than this share of its scheduled time is incomplete. The default is 90.
+- **Re-record incomplete episodes and movies**: off by default. Books the earliest later showing on any channel, preferring HD. Movies need a matching title and description. It keeps looking for 60 days.
+- **Delete incomplete copies**: off by default. Once an episode records complete, its Incomplete copies are deleted, the same as deleting them yourself. Copies kept as complete stay, and movies are never deleted.
+
 ## User defaults
 
-The **Default User Settings** here are the starting point every user gets, split into the same sections the apps have: General Style, Details Screen, Navigation, Home Screen, Home Sections, Libraries, Playback, Extras and Integrations. Every control mirrors what the apps actually offer.
+The **Default User Settings** here are the starting point every user gets, split into the same sections the apps have: Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations. Every control mirrors what the apps actually offer. Each category folds away, and a setting that depends on another one only shows while that one is on.
 
 - A setting left on **Not set (user decides)** passes the user's own choice through. That is the right value for almost everything.
 - A default only fills the gap. The first time someone signs in, the Moonfin app for Android, Apple, Windows and Linux saves every setting it has to the server, even ones they never touched. So a default you set or change later only reaches people who haven't signed in yet, unless you push.
-- **Apply Defaults To Users** (called **Push Defaults To Existing Users** on Emby, and found on the Actions tab) writes the defaults you set over everyone's stored values, and connected apps pick it up immediately. Anything still on Not set is left alone. On Jellyfin you can also apply to one user, or tick **Overwrite each user's existing settings (full reset)** to replace everything they have, device overrides included. Use it deliberately.
+- **Apply Defaults To Users** (called **Push Defaults To Existing Users** on Emby, and found on the Actions tab) writes the defaults you set over everyone's stored values, in their Global profile and in every device profile they already have, and connected apps pick it up immediately. Anything still on Not set, and any list you left empty, is left alone. On Jellyfin you can also apply to one user, or tick **Overwrite each user's existing settings (full reset)** to replace everything they have, device overrides included. Use it deliberately.
 
-Details Screen sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist) and the **Metadata Row**, where you tick which details show on detail pages (release year, parental rating, runtime and seasons, series status, upcoming episodes, genres and Seerr availability) and put them in order. General Style also covers the loading animation and the TV screensaver, down to which libraries and collections the screensaver draws from and which genres it skips. Navigation has the phone and tablet **Bottom Bar Style** (Dock, Split or Strip) and up to three **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin. Extras has the seasonal effects and their density, and the **Seasonal Row**: whether it's on, the country, and which holidays show.
+Details Page sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist), the **Metadata Row**, where you tick which details show on detail pages and put them in order, and **Default Sections**, where you untick the sections users start without, like Reviews or Seerr's streaming services. Appearance covers the loading animation, the TV screensaver, the navigation bar with the phone and tablet **Bottom Bar Style** and **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin, and the seasonal effects with their density and the **Focus Follower**. Home Screen holds the media bar, the home layout builder and the **Seasonal Row**: whether it's on, the country, and which holidays show.
+
+The home layout builder lists every row a user can have. Its **Custom Lists** tab takes the same form as the apps, so you can add TMDB, Letterboxd and MDBList rows to everyone's Home. **Per-Row Image Types** sets Poster, Thumbnail or Banner for each row with the Classic row type.
+
+**Hidden libraries**, under Libraries > Library Visibility, switches the libraries you pick off in each new user's Library Visibility, and the server's own home screen hides them too. Users keep access and can show them again. To hide them for existing users, Save and then use Apply Defaults on the Actions tab. Moonbase only ever adds to a user's hidden list, so anything they hid themselves stays hidden.
 
 Typical reasons to set a default: a house theme, the navigation position for a room full of TVs, a screensaver on TV clients, hiding the Seerr or Downloads button for a family server, or a sensible **Max days in Next Up**.
 
@@ -120,6 +138,10 @@ Server messages are notes from you to your users that show up inside their apps,
 
 Messages go out over the live connection and as a push notification to phones that have one registered. In the Moonfin apps they appear in a messages window with an unread badge. On Smart TVs they appear as an on-screen notice.
 
+## Accounts
+
+**PINs** lists every user, administrators first, with whether they have a sign-in PIN. **Set PIN**, **Change PIN** and **Remove PIN** work without the old PIN, so setting a new one is how you reset a forgotten PIN. Users set their own PIN in the apps under Settings > Account > PIN Code, and it follows them to every device. A PIN is four digits, and only a salted hash of it is stored. After five wrong guesses each new one waits 30 seconds longer, up to 15 minutes.
+
 ## Actions
 
 - **Apply Defaults To Users** (Jellyfin) or **Push Defaults To Existing Users** (Emby): see User defaults above.
@@ -132,6 +154,8 @@ The **Active Downloads** dashboard: every transcoded download your users have ru
 ## Help
 
 On Jellyfin, **Web Plugin Status** has the setup steps for the Moonfin button in Jellyfin's header (it needs the File Transformation plugin), and says to run the **Moonfin Startup** scheduled task once if the button doesn't load. On Emby, **Opening Moonfin** is a reminder that the web app is opened directly at `/Moonfin/Web/`.
+
+**Enable client log upload** (Emby, under Diagnostics) lets your users send a diagnostic or crash report from the app with **Send report to server**. Reports land under Dashboard > Logs beside your server's own, named `upload_<client>_<version>_<time>.txt`. Emby has no way to receive one without this plugin, so it's on by default. Jellyfin takes these reports on its own, which is why its page doesn't have this switch. The apps strip server addresses, IP addresses and access tokens out before sending, each user is limited to 10 reports an hour at 1 MB each, and turning this off makes the button in the apps go gray.
 
 ## Scheduled tasks
 
@@ -146,7 +170,7 @@ All of these live under Dashboard > Scheduled Tasks and can be run by hand:
 | Moonfin IMDb Lists Sync | Refreshes the IMDb chart rows |
 | Moonfin Custom Lists Sync | Refreshes every custom home row your users have set up from Letterboxd, TMDB, MDBList and IMDb lists, so the rows are fresh before anyone opens them. Jellyfin only |
 | Moonfin Studio Images Sync | Downloads studio logos from TMDB |
-| Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Runs nightly, never at startup, and stops after 45 minutes |
+| Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Runs nightly, never at startup, and stops after 45 minutes. On both servers |
 | Moonfin Seasonal Keywords Sync | Looks up each movie's TMDB keywords for the seasonal row, refreshing a movie every 180 days. Runs at startup and daily at 4:00, and needs the server-wide TMDB key |
 
 ## What differs on Emby
@@ -160,6 +184,7 @@ Almost everything works the same on both servers. The differences:
 | Moonfin Recommends for similar items | Yes, and on Jellyfin 12 for every client, the stock web interface included | No |
 | Settings backup and the restore banner | Yes | No |
 | Isolate the web app for PSP games | Yes | No |
+| Box art sizes for shaping each system's grid, and checksum matching for headered, interleaved and byte-swapped ROMs | Yes | No, artwork is matched by file name |
 | Moonfin Custom Lists Sync task | Yes | No, custom rows refresh when someone loads them |
 | Seasonal row, owned movies | Works from Jellyfin's own keyword tags, and the Seasonal Keywords Sync task fills in the rest | Needs the server-wide TMDB key and the Seasonal Keywords Sync task, since Emby stores no keywords |
 | Admin default for the Friends button | Yes | No |

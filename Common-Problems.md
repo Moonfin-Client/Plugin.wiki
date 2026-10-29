@@ -45,8 +45,8 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 
 - Check the plugin is **Active** in the dashboard and the server was restarted after installing.
 - The app must be connected to an address that reaches the plugin. A reverse proxy that only forwards some paths, or a tunnel that rewrites them, hides `/Moonfin/` from the app while the rest of Jellyfin works.
-- **Enable Moonbase Sync** on the General tab must be on. Without it the app sees the plugin but can't use it.
-- In the app, Settings > Integrations > Moonbase Plugin needs **Enable Plugin** ticked.
+- **Moonbase Sync** on the Settings Sync tab must be on. Without it the app sees the plugin but can't use it.
+- In the app, Settings > Account > **Settings Sync** should say Connected, with sync on.
 
 ## Settings don't follow me to another device
 
@@ -56,10 +56,12 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 
 ## Seerr is missing from the apps, or sign-in fails
 
-- Integrations tab: **Enable Seerr** ticked, **Seerr URL** filled in, and **Enable Moonbase Sync** on the General tab.
+- Integrations tab: **Enable Seerr** ticked, **Seerr URL** filled in, and **Moonbase Sync** on the Settings Sync tab.
 - The Seerr URL must be reachable **from the server**, not just from your PC. In Docker, `localhost` points at the wrong container. Use the LAN address or the container name.
 - For Jellyfin sign-in to work, Seerr has to have imported that Jellyfin user. Ask whoever runs Seerr to add them.
 - Browsing works but requests fail: the user lacks request permission inside Seerr.
+
+- One user sees almost nothing in Seerr: they have a parental limit. Moonbase leaves out titles above it, and unrated ones, using each title's rating on TMDB. Without a TMDB key, the server-wide one or the user's own, nothing can be checked and that user sees nothing at all, so set a **Server-wide TMDB API Key** on the Integrations tab.
 
 The step-by-step page is [Seerr Setup](Seerr-Setup).
 
@@ -74,13 +76,13 @@ The step-by-step page is [Seerr Setup](Seerr-Setup).
 
 - Paste a **Server-wide MDBList API Key** (and a **TMDB API Key** for episode ratings) on the Integrations tab and Save.
 - Run **Moonfin MDBList Ratings Sync** under Scheduled Tasks once. Ratings are fetched in batches, so a big library takes a while on the first run.
-- In the apps, ratings sources can be toggled under Settings > Integrations > Metadata & Ratings.
+- In the apps, rating sources are picked under Settings > Appearance > Details Page > Rating Sources, and Home Screen and its Media Bar page each have their own Ratings section.
 - A free MDBList key has a daily request limit. A very large library may need a second day to finish.
 
 ## IMDb, MDBList or custom rows don't show on the home screen
 
 - Tick **Sync IMDb charts** or **Sync MDBList official lists** on the Integrations tab, then run the matching sync task.
-- Rows arrive switched off. Users turn them on under Settings > Personalization > Home Screen > Home Row Toggles, or you set a default on the Defaults tab.
+- Rows arrive switched off. Users turn them on under Settings > Appearance > Home Screen > Rows, or you set a default on the User defaults tab.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.
 - **Empty or short rows for a user with a parental limit.** Custom rows are filtered by the user's parental rating limit, using the age rating TMDB has for each title, and under a limit a title with no known rating is left out. Without any TMDB key, that's every MDBList, IMDb and Letterboxd title. Paste a **Server-wide TMDB API Key** on the Integrations tab.
 - **A big MDBList list never loads.** Update Moonbase and the app. A list of 450 or so items took longer to resolve than the app waited, and the server threw the work away when the app gave up. The app now waits longer, and on Jellyfin the server finishes the work in the background so the next load gets it.
@@ -91,12 +93,16 @@ Older Moonbase versions left their scheduled tasks without a schedule on Jellyfi
 
 ## The seasonal row is empty or missing
 
-- Users turn it on in their apps under Settings > Integrations > External Lists > **Seasonal Row**. It's off by default.
+- Users turn it on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**. It's off by default.
 - It only shows during a holiday window, such as all of October for Halloween or the day after US Thanksgiving through December 26 for Christmas. Lunar New Year, Diwali and Thanksgiving only show in the countries that celebrate them, going by the country the app sends or your server's metadata country.
 - **On Emby**, paste a **Server-wide TMDB API Key** on the Integrations tab and run **Moonfin Seasonal Keywords Sync** under Scheduled Tasks. Emby doesn't store TMDB keywords, so until that task has run no owned movie can match a holiday.
 - **On Jellyfin**, owned movies match through the keyword tags Jellyfin's TMDB provider writes. A movie without those tags still matches once the TMDB key is set and the same task has run, as long as it has a TMDB id.
 - No suggestions? They need Seerr set up, the user signed in to Seerr, and a TMDB key.
 - A user with a parental limit doesn't see unrated titles in the row.
+
+## Someone forgot their PIN or is locked out
+
+Open the **Accounts** tab and use **Change PIN** or **Remove PIN** on that user. An admin doesn't need the old PIN, and setting a new one also clears the wrong-guess count. After five wrong guesses each new try waits 30 seconds longer, up to 15 minutes, and the wait survives a server restart, so restarting doesn't help.
 
 ## Anime filler or recap badges don't appear
 
