@@ -139,7 +139,7 @@ The **Moonfin-Core** column covers the web, Android, desktop, and Android TV cli
 
 ### Not supported anywhere
 
-Multi-file disc sets (`.cue` with `.bin`, or `.m3u` multi-disc) don't work, and neither do heavier systems like Saturn, Sega CD, and 32X. Disc systems work with single-file images only (for example `.chd` or `.pbp` for PlayStation, `.cso` or `.iso` for PSP). PlayStation needs a BIOS placed in its system folder.
+Multi-disc `.m3u` sets don't work, and neither do heavier systems like Saturn, Sega CD, and 32X. Disc systems need a single-file image (for example `.cso` or `.iso` for PSP), except PlayStation, which plays `.chd` and `.pbp` and also a `.cue` with its `.bin` tracks, loose or in a `.zip` or `.7z`. A PSN store `.pkg` isn't a disc image and won't play. PlayStation needs a BIOS placed in its system folder.
 
 ## Platform support
 
@@ -246,7 +246,8 @@ To back up saves, copy the `saves` folder. To move a user's progress to another 
 
 - ROMs stream to the player with range support, so large files can seek and resume.
 - `.zip` and `.7z` archives work, with one ROM per archive. The server extracts them on the fly and leaves the original untouched. The `.7z` support uses the bundled SharpCompress library.
-- A BIOS is any non-ROM file at the top of a system folder, with an extension like `.bin`, `.bios`, `.rom`, `.img`, `.sys`, or `.bs`. When a game needs one, the plugin lists it on the game and streams it to the player alongside the ROM.
+- PlayStation archives are the exception, since a disc can be a `.cue` plus several `.bin` tracks. The server sends the whole set: a `.zip` goes out as it is, and a `.7z` or a loose `.cue` with its tracks goes out as an uncompressed `.zip` built as it streams, so there's no size limit.
+- A BIOS is any non-ROM file at the top of a system folder, with an extension like `.bin`, `.bios`, `.rom`, `.img`, `.sys`, or `.bs`. When a game needs one, the plugin lists it on the game and streams it to the player alongside the ROM. A `.bin` that a `.cue` in the same folder lists is a disc track, not a BIOS.
 
 ## Game details and artwork
 
