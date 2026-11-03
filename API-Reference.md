@@ -16,7 +16,7 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload**. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, and `incompleteRecordingsSupported` follows **Detect incomplete recordings** |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. An optional `profile` query (`tv`, `desktop` or `mobile`) returns `defaultSettings` with that device's admin defaults layered over the Global ones. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload**. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, and `incompleteRecordingsSupported` follows **Detect incomplete recordings** |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
@@ -48,8 +48,10 @@ The first five wrong guesses are free. After that each one makes the user wait 3
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/Moonfin/Admin/PushDefaults` | Admin | Apply admin defaults to all users (`overwrite=true` resets everyone, otherwise merges) |
-| POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Apply admin defaults to a single user |
+| POST | `/Moonfin/Admin/ApplyDefaults` | Admin | Push admin defaults onto users' stored settings. Body `{ "overwrite", "userIds", "profiles", "keys" }`. `userIds` null means everyone, `profiles` empty means all four, `keys` null means every set default, otherwise only those settings by JSON name. `overwrite` resets each user to the defaults alone and can't take `keys`. Returns `usersAffected` and `orphansDeleted` |
+| POST | `/Moonfin/Admin/CopySettings` | Admin | Copy one user's saved profiles onto others. Body `{ "fromUserId", "toUserIds", "profiles", "keys", "replace" }`. `replace` makes each profile an exact copy and can't take `keys`. API keys and hidden items are never copied. Answers `404` when the source has no settings |
+| POST | `/Moonfin/Admin/PushDefaults` | Admin | Older route. Applies every profile's defaults to all users (`overwrite=true` resets everyone, otherwise merges) |
+| POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Older route. Applies every profile's defaults to a single user |
 | POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
 | GET | `/Moonfin/Admin/Pins` | Admin | Every user with whether they have a PIN, administrators first, for the Accounts tab |

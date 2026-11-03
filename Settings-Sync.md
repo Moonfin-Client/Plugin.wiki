@@ -19,7 +19,8 @@ When a client asks for a setting, the server answers with the first value that's
 
 1. The device profile (desktop, mobile, or tv)
 2. The global profile
-3. The admin default settings
+3. The admin defaults for that kind of device (TV, Desktop or Mobile)
+4. The admin defaults for every device (Global)
 
 If none of those set a value, the client falls back to its own built-in default.
 
@@ -72,8 +73,9 @@ The `settingsUpdated` broadcast only fires when a save actually changed somethin
 
 ## Admin side
 
-- The dashboard's **User defaults** tab sets the admin default for every client setting, split into the same sections the apps use (Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations). A setting left on Not set (user decides) passes the user's own choice through.
-- **Apply Defaults To Users** (Push Defaults To Existing Users on Emby) writes the defaults you set into each user's global profile and into every device profile they already have, then emits a live update, so connected clients re-resolve immediately. Lists left empty count as not set.
+- The dashboard's **User defaults** tab sets the admin default for every client setting, split into the same sections the apps use (Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations). **Global** holds the defaults for every device, and **TV**, **Desktop** and **Mobile** hold ones that win over Global on that kind of device. A setting left on Not set (user decides), or Same as Global on a device, passes the next layer through.
+- **Apply Defaults To Users** writes the defaults you set into users' stored settings, then emits a live update, so connected clients re-resolve immediately. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. You can push to everyone or to picked users, and push every default or only the settings you pick. Lists left empty count as not set.
+- **Copy A User's Settings** copies one user's saved profiles onto other users, either merged into theirs or replacing whole profiles. API keys and hidden Continue Watching and Next Up items always stay with their owner.
 - The sync toggle in the dashboard is labelled **Moonbase Sync**. Enabling it is required for the Seerr and ratings integrations.
 - Admin broadcasts and server messages are delivered over the same live stream, and also go out as push to devices with a registered token. See [API Reference](API-Reference) for the endpoints.
 

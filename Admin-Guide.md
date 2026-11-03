@@ -25,7 +25,7 @@ Then Save, and tell your users to check that sync is on under Settings > Account
 ## Settings Sync
 
 - **Moonbase Sync.** The master switch. It turns on settings sync across devices and is required for the Seerr and ratings integrations. Leave it on.
-- **Where a setting comes from** shows the order Moonbase reads a setting in: the device profile (Desktop, Mobile or TV) first, then the user's Global profile, then your admin defaults. [Settings Sync](Settings-Sync) has the details.
+- **Where a setting comes from** shows the order Moonbase reads a setting in: the device profile (Desktop, Mobile or TV) first, then the user's Global profile, then your admin defaults for that kind of device, then your Global admin defaults. [Settings Sync](Settings-Sync) has the details.
 
 ## Web Client
 
@@ -112,9 +112,10 @@ Folder naming, box art, BIOS files, saves and per-platform support are on the [R
 
 The **Default User Settings** here are the starting point every user gets, split into the same sections the apps have: Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations. Every control mirrors what the apps actually offer. Each category folds away, and a setting that depends on another one only shows while that one is on.
 
+- The buttons above the sections pick which defaults you're editing. **Global** applies to every device. **TV**, **Desktop** and **Mobile** win over Global on that kind of device, and a setting left on **Same as Global** there uses the Global default. Each button shows how many defaults it has set.
 - A setting left on **Not set (user decides)** passes the user's own choice through. That is the right value for almost everything.
 - A default only fills the gap. The first time someone signs in, the Moonfin app for Android, Apple, Windows and Linux saves every setting it has to the server, even ones they never touched. So a default you set or change later only reaches people who haven't signed in yet, unless you push.
-- **Apply Defaults To Users** (called **Push Defaults To Existing Users** on Emby, and found on the Actions tab) writes the defaults you set over everyone's stored values, in their Global profile and in every device profile they already have, and connected apps pick it up immediately. Anything still on Not set, and any list you left empty, is left alone. On Jellyfin you can also apply to one user, or tick **Overwrite each user's existing settings (full reset)** to replace everything they have, device overrides included. Use it deliberately.
+- **Apply Defaults To Users** on the Actions tab writes the defaults you set over users' stored values, and connected apps pick it up immediately. Anything still on Not set, and any list you left empty, is left alone. See Actions below.
 
 Details Page sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist), the **Metadata Row**, where you tick which details show on detail pages and put them in order, and **Default Sections**, where you untick the sections users start without, like Reviews or Seerr's streaming services. Appearance covers the loading animation, the TV screensaver, the navigation bar with the phone and tablet **Bottom Bar Style** and **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin, and the seasonal effects with their density and the **Focus Follower**. Home Screen holds the media bar, the home layout builder and the **Seasonal Row**: whether it's on, the country, and which holidays show.
 
@@ -144,7 +145,8 @@ Messages go out over the live connection and as a push notification to phones th
 
 ## Actions
 
-- **Apply Defaults To Users** (Jellyfin) or **Push Defaults To Existing Users** (Emby): see User defaults above.
+- **Apply Defaults To Users** pushes your defaults onto users who already have settings. Pick all users or only some, tick the profiles to push (Global, TV, Desktop, Mobile), and push every set default or click **Pick settings** to choose them from a list. **Merge** replaces only the pushed settings and keeps everything else a user chose. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. **Full reset** erases each user's settings, device profiles included, and starts them over from the defaults, and for all users it also removes settings left behind by deleted users. It only works with every set default. Applying saves the page first.
+- **Copy A User's Settings** starts someone off with a setup you already like. Pick the user to copy from and the users to copy to, tick the profiles, and copy everything they saved or pick settings from a list. **Merge into theirs** keeps whatever the copy leaves out, **Replace theirs** makes each picked profile an exact copy. API keys and hidden Continue Watching and Next Up items never move.
 - **Broadcast Message**: a one-off note to everyone right now.
 
 ## Active Downloads
