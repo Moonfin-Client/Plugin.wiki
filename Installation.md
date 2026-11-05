@@ -1,6 +1,6 @@
 # Installation
 
-Moonbase is a plugin for your **media server**, not an app on your devices. You install it once on the server, and every Moonfin app that connects to that server gets settings sync, Seerr, extra ratings, retro games and the rest. There are two flavors in one download page: a Jellyfin plugin that installs from a plugin catalog and updates itself, and an Emby plugin that you drop into a folder.
+Moonbase is a plugin for your **media server**, not an app on your devices. You install it once on the server, and every Moonfin app that connects to that server gets settings sync, extra ratings, server messages and the rest. It comes in four flavors: a Jellyfin plugin that installs from a plugin catalog and updates itself, an Emby plugin that you drop into a folder, a Silo plugin from Silo's own catalog, and a small service that runs next to Plex, which has no plugins.
 
 If someone else runs your server, send them this page. Nothing here happens on a phone or TV.
 
@@ -10,6 +10,10 @@ If someone else runs your server, send them this page. Nothing here happens on a
 |---|---|---|
 | **Jellyfin** | 10.10 or newer | Plugin catalog (recommended), or a zip by hand |
 | **Emby** | 4.8 or newer | A zip you extract into the plugins folder |
+| **Silo** | A build from 2026-10-28 or newer, on Linux | Silo's plugin catalog, or a file you upload |
+| **Plex** | Any Plex Media Server | A Docker container next to Plex |
+
+Moonbase for Silo and Plex does less than the Jellyfin and Emby plugins, because neither server lets it read your library. It covers settings sync, admin defaults, MDBList ratings and TMDB reviews, server messages, uploaded themes and each user's own collection order. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has the full list and the known limits.
 
 ## Jellyfin
 
@@ -67,7 +71,40 @@ The Emby plugin is a zip you extract, not a catalog plugin.
 
 The `web` folder must sit next to the dll. Without it the web app at `/Moonfin/Web/` answers with a 404.
 
+## Silo
+
+1. Open Silo's admin pages and go to Plugins, then the **Catalog** tab.
+2. Add a repository with this address:
+   `https://github.com/Moonfin-Client/Plugin/releases/download/moonbase-silo-catalog/index.json`
+3. Install **Moonbase** from the catalog. Silo keeps it updated from then on.
+4. Set it up on the **Moonbase** page, from the menu at the top right of Silo's plugin page or from Plugin Apps in the admin menu. Use your admin account's primary profile, since Silo only treats that one as an admin there.
+
+To install it by hand instead, download `Moonbase.Silo-<version>-linux-amd64` (or `-linux-arm64`) from the [Silo and Plex release](https://github.com/Moonfin-Client/Plugin/releases/tag/go-3.0.0), check it against `SHA256SUMS`, and upload it on the same Catalog tab.
+
+Connect your Moonfin apps to Silo's own address, usually port 8090, not its Jellyfin-compatible one. The apps find Moonbase by themselves.
+
+## Plex
+
+Plex has no plugin system, so Moonbase for Plex is a small service that runs next to Plex Media Server, on the same machine or any machine that can reach it.
+
+1. Start it with Docker, setting `PLEX_URL` to your Plex server's address as the container sees it:
+
+   ```sh
+   docker run -d --name moonbase-plex --restart unless-stopped \
+     -p 32500:32500 \
+     -e PLEX_URL=http://192.168.1.10:32400 \
+     -v moonbase-plex:/config \
+     ghcr.io/moonfin-client/moonbase-plex:latest
+   ```
+
+   On Unraid, TrueNAS or Synology, add a container from `ghcr.io/moonfin-client/moonbase-plex:latest` with the same port, variable and volume. The image runs on amd64 and arm64.
+2. Open `http://<host>:32500/admin` and sign in with the Plex account that owns the server. Until the owner signs in once, your shared users and Home members can't use Moonbase.
+
+The apps look for Moonbase on port 32500 of your Plex server's address. If it runs somewhere else, set its address in each app under Settings > Account > Settings Sync > **Moonbase Address**. Don't forward port 32500 to the internet. For use away from home, put it behind a reverse proxy with HTTPS or reach it over a VPN. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has a Docker Compose example and the other settings.
+
 ## First things after installing
+
+These steps are for Jellyfin and Emby. On Silo and Plex, the Moonbase page from the steps above is all there is to set up.
 
 1. **Turn on sync.** Open the plugin page (Jellyfin: Dashboard > Plugins > My Plugins > Moonbase. Emby: Dashboard > Plugins > Moonbase), and on the **Settings Sync** tab tick **Moonbase Sync**, then Save. This is the master switch. Seerr and the ratings integrations don't work without it.
 2. **Open the web app.** In a browser go to `https://<your server address>/Moonfin/Web/`, for example `http://192.168.1.10:8096/Moonfin/Web/`. On Jellyfin, if it is blank right after installing, run the **Moonfin Startup** task once under Dashboard > Scheduled Tasks and refresh the page.
@@ -98,6 +135,8 @@ Emby has no equivalent injection path, so there is no header button there. The w
 - **Jellyfin, catalog install:** new versions show under Dashboard > Plugins > Catalog with an update marker, and Jellyfin's own **Update Plugins** scheduled task installs them. Restart Jellyfin after an update.
 - **Jellyfin, hand install:** download the new zip and extract it over the old files in the same folder, not into a new folder next to it, then restart.
 - **Emby:** download the new zip, copy the three items over the old ones, restart Emby.
+- **Silo:** Silo updates Moonbase from its catalog. For a hand install, upload the newer file on the Catalog tab, which keeps your data.
+- **Plex:** pull the new image and recreate the container with the same volume, for example `docker pull ghcr.io/moonfin-client/moonbase-plex:latest`, then remove and start `moonbase-plex` again.
 
 Your users' settings, Seerr sessions, themes and game saves are kept across updates. They live in a separate `Moonfin` folder, see [Data Locations](Data-Locations).
 
@@ -105,5 +144,7 @@ Your users' settings, Seerr sessions, themes and game saves are kept across upda
 
 - **Jellyfin:** Dashboard > Plugins > My Plugins > Moonbase > **Uninstall**, then restart.
 - **Emby:** delete `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and the `web` folder from the plugins folder, then restart.
+- **Silo:** uninstall Moonbase from Silo's plugin page. On Silo this also deletes its data, which lives in Silo's database.
+- **Plex:** remove the `moonbase-plex` container, and its volume to remove the data too. Signing out the "Moonbase" device in your Plex account's authorized devices revokes the owner token it kept.
 
-Neither removes the data. To wipe everything, also delete the `Moonfin` folder under `plugins/configurations/` and the plugin's XML file next to it. [Data Locations](Data-Locations) lists both.
+On Jellyfin and Emby, uninstalling doesn't remove the data. To wipe everything, also delete the `Moonfin` folder under `plugins/configurations/` and the plugin's XML file next to it. [Data Locations](Data-Locations) lists both.
