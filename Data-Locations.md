@@ -30,13 +30,14 @@ One file per user, named with that user's id.
 | `{userId}.json` | The user's settings envelope, which is what [Settings Sync](Settings-Sync) reads and writes |
 | `notifications/{userId}.json` | Notification preferences and the user's notification history |
 | `seerr-sessions/{userId}.json` | The user's Seerr session, so they stay signed in across clients |
-| `Bookmarks/{userId}.json` | Audiobook bookmarks and notes. Jellyfin only |
+| `Bookmarks/{userId}.json` | Audiobook bookmarks and notes |
+| `calendar-reminders/{userId}.json` | The user's calendar reminders, up to 500. See [Calendar](Calendar#reminders) |
 | `collections/{userId}/{collection}.json` | Manual ordering for a collection |
 | `saves/{userId}/{game}.{kind}` | Retro game saves and save states |
 | `pins/{userId}.json` | The user's sign-in PIN as a salted hash, plus their wrong-guess count. A `.bak` beside it holds the previous hash |
 | `romm-accounts/{userId}.json` | The RomM key for a user who linked their own RomM account. It never leaves the server |
 
-> **Note:** the user id is written two ways. Settings, notifications, Seerr sessions, and bookmarks use the dashed form (`0f8b...-...-....json`). Collections, saves, PINs and RomM links use the compact form with no dashes. Both refer to the same user.
+> **Note:** the user id is written two ways. Settings, notifications, Seerr sessions, bookmarks and calendar reminders use the dashed form (`0f8b...-...-....json`). Collections, saves, PINs and RomM links use the compact form with no dashes. Both refer to the same user.
 
 ### Shared data
 
@@ -44,7 +45,9 @@ One file per user, named with that user's id.
 |------|---------------|
 | `themes/` | Uploaded custom themes and their index, shared by every user. See [Themes](Themes) |
 | `emulatorjs/data/` | The installed EmulatorJS runtime, when an admin chose to self-host the cores. See [Retro Games](Retro-Games) |
-| `gamemeta/{platform}.rdb` | Game metadata databases. Jellyfin only |
+| `gamemeta/{platform}.rdb` | Game metadata databases |
+| `minigames/scores.json` | The top 3 for each After Hours game, one row per user, shared by every app on the server |
+| `seerr-stuck-downloads.json` | The Radarr and Sonarr downloads the stuck download check is keeping an eye on, and which ones it already told people about. See [Seerr Notifications](Seerr-Notifications#stuck-downloads) |
 | `livetv-incomplete-recordings.json` | Which recordings came out incomplete, which were kept as complete, and the later showings Moonbase is trying to record |
 | `config-backup/Moonfin.Server.xml` | A spare copy of the admin configuration, used by the restore banner. On Emby it's `config-backup/Emby.Plugins.Moonfin.xml`. See below |
 | `quarantine/` | Files the repair task could not recover, kept under `settings/`, `notifications/`, and `seerr-sessions/` |

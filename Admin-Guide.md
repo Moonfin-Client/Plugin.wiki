@@ -2,7 +2,7 @@
 
 The Moonbase settings page, tab by tab, in plain words. You don't have to touch most of it. Sync alone already gives your users the biggest win, and everything else is optional.
 
-**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: Settings Sync, Web Client, Integrations, Games, Live TV, Smart Search, User defaults, Themes, Messages, Accounts, Watch Parties, Actions, Help and Active Downloads. The search box at the top finds a setting on any tab, folded categories included. Click **Save** at the bottom after changing anything.
+**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: User defaults, Web Client, Integrations, Games, Live TV, Smart Search, Themes, Labels, Messages, Accounts, Watch Parties, Actions, Help and Active Downloads. There's no Settings Sync tab anymore. Its **Moonbase Sync** switch now sits at the top of User defaults. The search box at the top finds a setting on any tab, folded categories included. Click **Save** at the bottom after changing anything.
 
 **If an amber banner is at the top:** it says **These settings look like they were reset**. Moonbase keeps a spare copy of this page's settings, and the banner shows up when the live settings are back to defaults while that copy still holds your real ones. Click **Restore these settings**, then restart the server. Your users' own settings are stored separately and aren't affected. [Common Problems](Common-Problems#server-settings-came-back-as-defaults) has the causes and the manual route.
 
@@ -12,28 +12,23 @@ If you only do one thing on each tab:
 
 | Tab | Do this |
 |---|---|
-| Settings Sync | Tick **Moonbase Sync** |
+| User defaults | Tick **Moonbase Sync** at the top. Leave the defaults below it alone, users decide for themselves |
 | Integrations | Paste a free **MDBList API key** and a free **TMDB API key** so your users get extra ratings without keys of their own. Add Seerr if you have it |
 | Games | Skip unless you have ROMs or a RomM server |
 | Live TV | Skip. Incomplete recordings are already detected |
 | Smart Search | Optional. Read [Smart Search](Smart-Search) first if your server is a Raspberry Pi or has little memory |
-| User defaults | Skip. Users decide for themselves |
 | Themes | Skip |
+| Labels | Skip. Posters get no labels until you switch some on |
 | Messages | Skip |
-| Watch Parties | Skip. It's on by default. Set a **Public Server URL** if friends outside your home should be able to open invite links |
+| Watch Parties | Skip. It's on by default. If friends outside your home should be able to open invite links, set **Public Server URL** under Web Client > Connecting to this server |
 
 Then Save, and tell your users to check that sync is on under Settings > Account > **Settings Sync** in their apps.
 
-## Settings Sync
-
-- **Moonbase Sync.** The master switch. It turns on settings sync across devices and is required for the Seerr and ratings integrations. Leave it on.
-- **Where a setting comes from** shows the order Moonbase reads a setting in: the device profile (Desktop, Mobile or TV) first, then the user's Global profile, then your admin defaults for that kind of device, then your Global admin defaults. [Settings Sync](Settings-Sync) has the details.
-
 ## Web Client
 
-Only matters for the web app at `/Moonfin/Web/`.
+Only matters for the web app at `/Moonfin/Web/`, apart from Public Server URL.
 
-- **Public Server URL** is the address people and services outside your network reach the server at. Watch party invite links point there, and Seerr sends its notifications there. Leave it empty and the server uses its own published address or external domain, or else the address each app used. See [Watch Parties](Watch-Parties#which-address-the-link-uses) and [Seerr Notifications](Seerr-Notifications).
+- **Public Server URL**, under **Connecting to this server**, is the address people and services outside your network reach the server at. Watch party invite links point there, and Seerr sends its notifications there. Leave it empty and the server uses its own published address or external domain, or else the address each app used. It used to sit under Seerr Integration. See [Watch Parties](Watch-Parties#which-address-the-link-uses) and [Seerr Notifications](Seerr-Notifications).
 - **Default Server URL** pre-fills the Add Server box in the web app. Leave empty and it uses the address the page was opened from, which is right for nearly everyone.
 - **Forced Server URL** makes the web app connect to that address on load without asking. Use it when you want the web app to behave like a kiosk for one server. Use the base address, such as `http://192.168.1.10:8096`, without `/web`.
 - **Enable WebRTC Private Subnet Scan** lets the web app look for servers on the local network. Turn it off if your browsers block WebRTC.
@@ -47,6 +42,15 @@ Only matters for the web app at `/Moonfin/Web/`.
 - Seerr reaches your server for notifications at the **Public Server URL** on the Web Client tab. It's only needed when Seerr and the server can't reach each other by the server's own guess, typically separate Docker containers. See [Seerr Notifications](Seerr-Notifications).
 - **Push Relay URL, Push Relay Key, Push Service Account**: leave them alone. Phone notifications work through the hosted relay by default. They exist for people who run their own relay or Firebase project.
 
+**Calendar**
+
+- **Who can see the calendar** (Everyone or Admins only), **Days back** (14), **Days ahead** (90) and **Cache minutes** (5) for the apps' Sonarr and Radarr calendar. It reads them through Seerr, so it needs Seerr on and a Seerr admin signed in through a Moonfin app. [Calendar](Calendar) has the details.
+
+**Stuck downloads**
+
+- **Notify when a request gets stuck**: off by default. Every 15 minutes Moonbase checks the Radarr and Sonarr set up in Seerr, and when a download is import blocked, has failed or has stalled, every server admin and the person who requested it get one notification. Like the calendar, it needs a Seerr admin signed in through a Moonfin app.
+- **Stalled hours**: how long a download can sit without progress before it counts as stuck, 6 by default and up to 168. [Seerr Notifications](Seerr-Notifications#stuck-downloads) has the details.
+
 **MDBList Integration**
 
 - **Server-wide MDBList API Key**: a free key from [mdblist.com](https://mdblist.com/) (Preferences > API Key). With it, every user sees Rotten Tomatoes, Metacritic, Letterboxd and other ratings in the apps without making their own account.
@@ -58,11 +62,11 @@ Only matters for the web app at `/Moonfin/Web/`.
 
 **Recommendations**
 
-- **Use Moonfin Recommends for similar items (Jellyfin 12+)**: on by default. Moonbase scores the "more like this" titles itself, matching on genres, tags, directors, writers, cast, studios, franchise, release year and rating, and only suggests what that user is allowed to see. Moonfin apps get these on any Jellyfin version. On Jellyfin 12 it also plugs into Jellyfin's own similar items, so every client gets them, the stock web interface included, and Jellyfin's own results only fill the slots Moonbase leaves empty. Turn it off to hand similar items back to Jellyfin everywhere, Moonfin apps included. Jellyfin only.
+- **Use Moonfin Recommends for similar items (Jellyfin 12+)**: on by default. Moonbase scores the "more like this" titles itself, matching on genres, tags, directors, writers, cast, studios, franchise, release year and rating, and only suggests what that user is allowed to see. Moonfin apps get these on any Jellyfin version. On Jellyfin 12 it also plugs into Jellyfin's own similar items, so every client gets them, the stock web interface included, and Jellyfin's own results only fill the slots Moonbase leaves empty. Turn it off to hand similar items back to Jellyfin everywhere, Moonfin apps included. On Emby the switch is **Use Moonfin Recommends for similar items**, also on by default. There only Moonfin apps get Moonfin's picks, and turning it off gives them Emby's own similar items.
 
 **Studio Logos**
 
-- **Sync studio logos from TMDB** and a refresh age. Downloads the studio logos the apps show on detail pages and caches them on the server.
+- **Sync studio logos from TMDB** and a refresh age. Downloads the studio logos the apps show on detail pages and in the Studios row, and caches them on the server. Dark, colorless logos are turned white so they show up on dark backgrounds. On Emby it's **Enable studio logo sync**, under TMDB Integration.
 
 **TMDB Integration**
 
@@ -72,27 +76,12 @@ Each of these syncs runs as a scheduled task you can trigger by hand under Dashb
 
 **Seasonal row**
 
-There's nothing to switch on here. Users turn the row on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**, and you can set a default for it on the User defaults tab. Users who switch on **Show All Year** get the row outside the holiday dates too, with a different ticked holiday each day, and it has its own default on the same tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
+There's nothing to switch on here. Users add the row to Home in their apps under Settings > Appearance > Home Screen > **Rows**, and pick its country and holidays under **Seasonal Row** on the same page. There's no admin default for whether it shows, since the apps offer it whenever Moonbase can fill it. Users who switch on **Show All Year** get the row outside the holiday dates too, with a different ticked holiday each day. The country, the holidays and **Seasonal Row All Year** have defaults under User defaults > Home Screen > External Sources. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
 
 - On Jellyfin, the keyword tags Jellyfin's own TMDB provider writes are enough for owned movies, so the row works without a key.
 - **Moonfin Seasonal Keywords Sync** runs at startup and daily at 4:00 on both servers. With the server-wide TMDB key set it looks up the keywords of every movie, refreshing each one every 180 days. Emby doesn't store keywords at all, so on Emby the row depends on this task and the key. Run it once by hand after pasting the key.
 - Suggestions need a TMDB key, the user's own or the server-wide one.
 - Owned movies follow the server's own parental limits, and suggestions are checked against the user's limit using the TMDB rating for your metadata country. Under a limit, unrated titles are left out.
-
-**Anime Filler & Recap Markers**
-
-- **Classify anime episodes as canon, mixed or filler**: the main switch, off by default. Moonbase matches your anime by title against [AnimeFillerList](https://www.animefillerlist.com/) so the apps can badge filler episodes. When your library's title doesn't match, for example because it's in Catalan or Spanish, Moonbase looks up the show's English and romaji titles on AniList from the series' provider ids and tries those. No account or API key needed.
-- **Libraries to look in**: leave everything unchecked to consider every library. **Treat everything in the selected libraries as anime** skips the "does this look like anime" check for the Subbed and Dubbed pills. Only turn it on when the libraries you picked hold nothing but anime.
-- **Also mark recap episodes (uses MyAnimeList)**: on by default. AnimeFillerList has no recap category, so this asks MyAnimeList as well. If that lookup fails, the filler data is unaffected.
-- **Also mark episodes and seasons as Subbed or Dubbed** and **Also mark movies as Subbed or Dubbed**: these read the audio tracks in your own files and need no internet. Japanese audio and nothing else is Subbed, any other spoken language makes it Dubbed, and audio with no language tag is left unmarked. A season only gets a pill when every episode agrees. **Label dual-audio files as Subbed/Dubbed** shows a file that has both as Subbed/Dubbed instead of just Dubbed.
-- **Where to put the pills**: below the runtime, beside it, or on the episode thumbnail. Season and movie cards always put the pill on the artwork.
-- **Which pills to show**: Filler, Mixed canon and filler, Recap, Manga canon and Anime canon. The two canon pills are off by default, because nearly every episode of most shows is canon. A pill switched off here is never sent to any app.
-- **Marker refresh age (days)**: shows older than this are fetched again (default 30). It mostly decides how quickly an airing show picks up new episodes.
-- **Check matching** shows how many of your series matched a show on the site and names some that didn't. **Clear marker cache** throws away everything fetched so far. Type a name into **Preview a series** to see which of your episodes each marker landed on, and **Fetch now** pulls that one show straight away instead of waiting for the task.
-- **Audio pill wording**: Full shows Subbed, Dubbed and Subbed/Dubbed, Short shows Sub, Dub and Sub/Dub.
-- **Write a marker debug log**: records every marker request an app makes, and the answer, to `moonfin-anime-markers.log` in the server's log folder, so it also shows under Dashboard > Logs. **Show log** and **Clear log** sit below it. If a badge is missing and its request never shows up in the log, the app never asked. Leave it off otherwise.
-
-Markers appear after the **Moonfin Anime Markers Sync** task has run. It runs every night and never at startup, because it waits 10 seconds between pages to go easy on the site. Each run stops after 45 minutes, or after 5 failed fetches in a row, and carries on the next night, so a big library can take a few nights the first time.
 
 ## Games
 
@@ -118,18 +107,24 @@ Folder naming, box art, BIOS files, saves and per-platform support are on the [R
 
 ## User defaults
 
-The **Default User Settings** here are the starting point every user gets, split into the same sections the apps have: Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations. Every control mirrors what the apps actually offer. Each category folds away, and a setting that depends on another one only shows while that one is on.
+**Moonbase Sync** sits at the top of this tab. It's the master switch: it turns on settings sync across devices for every user, and the Seerr and ratings integrations need it, since Moonfin apps treat the plugin as missing while it's off. Leave it on.
+
+The **Default User Settings** below it are the starting point every user gets, split into the same sections the apps have: Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations. Every control mirrors what the apps actually offer. Each category folds away, and a setting that depends on another one only shows while that one is on. When the apps look up a setting, the user's device profile comes first, then their Global profile, then your defaults for that kind of device, then your Global defaults. [Settings Sync](Settings-Sync) has the details.
 
 - The buttons above the sections pick which defaults you're editing. **Global** applies to every device. **TV**, **Desktop** and **Mobile** win over Global on that kind of device, and a setting left on **Same as Global** there uses the Global default. Each button shows how many defaults it has set.
 - A setting left on **Not set (user decides)** passes the user's own choice through. That is the right value for almost everything.
 - A default only fills the gap. The first time someone signs in, the Moonfin app for Android, Apple, Windows and Linux saves every setting it has to the server, even ones they never touched. So a default you set or change later only reaches people who haven't signed in yet, unless you push.
 - **Apply Defaults To Users** on the Actions tab writes the defaults you set over users' stored values, and connected apps pick it up immediately. Anything still on Not set, and any list you left empty, is left alone. See Actions below.
 
-Details Page sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau or Minimalist), the **Metadata Row**, where you tick which details show on detail pages and put them in order, and **Default Sections**, where you untick the sections users start without, like Reviews or Seerr's streaming services. Appearance covers the loading animation, the TV screensaver, the navigation bar with the phone and tablet **Bottom Bar Style** and **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin, and the seasonal effects with their density and the **Focus Follower**. Home Screen holds the media bar, the home layout builder and the **Seasonal Row**: whether it's on, the country, and which holidays show.
+Details Page sets the **Detail screen style** (Classic, Modern, Spotlight, Nouveau, Minimalist, Stage, Premiere, Quick Look or Frost), the **Metadata Row**, where you tick which details show on detail pages and put them in order, and **Default Sections**, where you untick the sections users start without, like Reviews or Seerr's streaming services. Appearance covers the loading animation, the TV screensaver, the navigation bar with the phone and tablet **Bottom Bar Style** and **Bottom Bar Tabs**, plus the **Friends** button on Jellyfin, **Poster Labels**, and the seasonal effects with their density and the **Focus Follower**. Home Screen holds the media bar, the home layout builder, **Hide Watched in Recent Rows**, and the **Seasonal Row** country, holidays and **Seasonal Row All Year**. The IMDb, TMDB, Watching on MDBList, Seasonal Row and Radarr and Sonarr Calendar rows have no on or off default anymore, since the apps offer them whenever the server can fill them.
+
+**Media Bar Source** offers Random, Recently Added, Recently Released and New Seasons & Episodes. Whatever the source, the media bar draws from the **Default Libraries** and **Default Collections / Playlists** you pick, together, and a Library or Collections source saved by an older version reads as Random. **New Release Banner** flags series with a new season or new episodes, and **New Release Window** (7 to 90 days) says how long an episode counts as new, for the banner and the New Seasons & Episodes source.
+
+**Hide Watched in Recent Rows** also sets the user's own "Hide played in latest" setting on Jellyfin and Emby, and the media bar's Recently Added and Recently Released sources skip watched titles too.
 
 The home layout builder lists every row a user can have. Its **Custom Lists** tab takes the same form as the apps, so you can add TMDB, Letterboxd and MDBList rows to everyone's Home. **Per-Row Image Types** sets Poster, Thumbnail or Banner for each row with the Classic row type.
 
-**Hidden libraries**, under Libraries > Library Visibility, switches the libraries you pick off in each new user's Library Visibility, and the server's own home screen hides them too. Users keep access and can show them again. To hide them for existing users, Save and then use Apply Defaults on the Actions tab. Moonbase only ever adds to a user's hidden list, so anything they hid themselves stays hidden.
+**Hidden libraries**, under Libraries > Library Visibility, switches the libraries you pick off in each new user's Library Visibility. Jellyfin's own home screen hides them too, while Emby's own apps still show them. Users keep access and can show them again. **Hidden from recently added**, just below it, keeps the libraries you pick out of the Recently Added and Recently Released rows while they stay in navigation, the same as switching off "Show in recently added/released media" in Library Visibility. To apply either one to existing users, Save and then use Apply Defaults on the Actions tab. Moonbase only ever adds to a user's lists, so anything they hid themselves stays hidden.
 
 Typical reasons to set a default: a house theme, the navigation position for a room full of TVs, a screensaver on TV clients, hiding the Seerr or Downloads button for a family server, or a sensible **Max days in Next Up**.
 
@@ -137,11 +132,41 @@ Typical reasons to set a default: a house theme, the navigation position for a r
 
 **Uploaded Themes** lists the custom themes on your server and lets you upload new ones. Themes are JSON files made in the built-in editor at `https://<your server>/Moonfin/Web/theme/`. The server checks each upload against the theme schema, so a broken file is refused rather than handed to clients. Connected apps see a new theme without restarting. Details on the [Themes](Themes) page. An uploaded theme can also be the default App Theme: pick it under **Uploaded** in User defaults > Appearance > App Theme, for Global or for one kind of device.
 
+## Labels
+
+Labels are drawn by the Moonfin apps over movie and episode artwork. Your files and artwork are never changed. The tab has two parts, **Poster labels** and **Anime episodes**.
+
+**Poster labels**
+
+- **Default look**: the **Style**, **Shape**, **Size**, **Corner** and **Opacity** every label uses unless its own settings say otherwise, and **Labels per corner** (1 to 5), where the first ones in the list win.
+- **Built-in labels**: switch on the ones you want. They're read from the server's own track data: resolution from 8K down to SD, DV, HDR10+, HDR10 and HLG, Atmos, DTS:X, TrueHD, DTS-HD MA, DTS, DD+ and DD, 7.1 and 5.1, AV1, HEVC, H.264 and VP9, and REMUX and IMAX from the file path. Each row shows at most one answer, so a 4K file never also says 1080p, apart from REMUX and IMAX, which can both show. None are on until you switch them on.
+- **Your labels**: add your own with **Add custom label**, built from conditions on the file path and its tracks, with icons and flags. Open one to change its look, or limit it to some users or devices.
+- **Preview** shows every label that's on over a poster from your library, and **Test a file** shows which labels one movie or episode really gets with the rules on screen, saved or not.
+
+Users can turn labels off in their apps, and **Poster Labels** under User defaults > Appearance > Display sets that for new users. Labels work on Jellyfin, Emby and Moonbase for Plex.
+
+**Anime episodes**
+
+This is the **Anime Filler & Recap Markers** section, which used to be on the Integrations tab.
+
+- **Classify anime episodes as canon, mixed or filler**: the main switch, off by default. Moonbase matches your anime by title against [AnimeFillerList](https://www.animefillerlist.com/) so the apps can badge filler episodes. When your library's title doesn't match, for example because it's in Catalan or Spanish, Moonbase looks up the show's English and romaji titles on AniList from the series' provider ids and tries those. No account or API key needed.
+- **Libraries to look in**: leave everything unchecked to consider every library. **Treat everything in the selected libraries as anime** skips the "does this look like anime" check for the Subbed and Dubbed pills. Only turn it on when the libraries you picked hold nothing but anime.
+- **Also mark recap episodes (uses MyAnimeList)**: on by default. AnimeFillerList has no recap category, so this asks MyAnimeList as well. If that lookup fails, the filler data is unaffected.
+- **Also mark episodes and seasons as Subbed or Dubbed** and **Also mark movies as Subbed or Dubbed**: these read the audio tracks in your own files and need no internet. Japanese audio and nothing else is Subbed, any other spoken language makes it Dubbed, and audio with no language tag is left unmarked. A season only gets a pill when every episode agrees. **Label dual-audio files as Subbed/Dubbed** shows a file that has both as Subbed/Dubbed instead of just Dubbed.
+- **Where to put the pills**: below the runtime, beside it, or on the episode thumbnail. Season and movie cards always put the pill on the artwork.
+- **Which pills to show**: Filler, Mixed canon and filler, Recap, Manga canon and Anime canon. The two canon pills are off by default, because nearly every episode of most shows is canon. A pill switched off here is never sent to any app.
+- **Marker refresh age (days)**: shows older than this are fetched again (default 30). It mostly decides how quickly an airing show picks up new episodes.
+- **Check matching** shows how many of your series matched a show on the site and names some that didn't. **Clear marker cache** throws away everything fetched so far. Type a name into **Preview a series** to see which of your episodes each marker landed on, and **Fetch now** pulls that one show straight away instead of waiting for the task.
+- **Audio pill wording**: Full shows Subbed, Dubbed and Subbed/Dubbed, Short shows Sub, Dub and Sub/Dub.
+- **Write a marker debug log**: records every marker request an app makes, and the answer, to `moonfin-anime-markers.log` in the server's log folder, so it also shows under Dashboard > Logs. **Show log** and **Clear log** sit below it. If a badge is missing and its request never shows up in the log, the app never asked. Leave it off otherwise.
+
+Markers appear after the **Moonfin Anime Markers Sync** task has run. It runs every night and never at startup, because it waits 10 seconds between pages to go easy on the site. Each run stops after 45 minutes, or after 5 failed fetches in a row, and carries on the next night, so a big library can take a few nights the first time.
+
 ## Messages
 
 Server messages are notes from you to your users that show up inside their apps, even if they were offline when you wrote them.
 
-- **Title**, a **Markdown body**, a **color**, an **audience** (everyone or selected users), optional **start and end dates**, and an optional **link button**.
+- **Title**, a **Markdown body**, a **color**, **How to show it** (a badge on the menu button, or the message window opening once on its own), an **audience** (everyone, the users you pick, or only admins), optional **start and end dates**, and an optional **link button**.
 - **Saved Messages** lists what you've written. Edit or delete from there.
 - For a quick one-off with no scheduling, use **Broadcast Message** on the Actions tab instead.
 
@@ -162,7 +187,7 @@ Watch Parties are rooms where people on your server watch the same thing togethe
 - **SyncPlay relay for Roku** (Jellyfin): on by default. Roku can't open secure sockets, so on a server reached over https Moonbase passes SyncPlay messages to it instead. Moonbase's own Watch Parties don't need it.
 - **Live rooms** lists the open rooms, with **Close room** and **Remove** for a member.
 
-Each user's own choices, like what Jellyfin users start (a Watch Party or SyncPlay), chat over the video and party alerts, have their defaults on the User defaults tab under Playback > Watch Parties. Invite links use the **Public Server URL** from the Web Client tab when it's set, see [Watch Parties](Watch-Parties#which-address-the-link-uses).
+Each user's own choices, like what Jellyfin users start (a Watch Party or SyncPlay), chat over the video and party alerts, have their defaults on the User defaults tab under Playback > Watch Parties. The **Watch Parties** default there used to be called **Enable SyncPlay**, and users who had SyncPlay saved as off keep Watch Parties off. To turn parties on for them, set that default to Yes and use Apply Defaults. Invite links use the **Public Server URL** from the Web Client tab when it's set, see [Watch Parties](Watch-Parties#which-address-the-link-uses).
 
 ## Actions
 
@@ -192,10 +217,11 @@ All of these live under Dashboard > Scheduled Tasks and can be run by hand:
 | Moonfin MDBList Official Lists Sync | Refreshes the MDBList list rows |
 | Moonfin IMDb Lists Sync | Refreshes the IMDb chart rows |
 | Moonfin Custom Lists Sync | Refreshes every custom home row your users have set up from Letterboxd, TMDB, MDBList and IMDb lists, so the rows are fresh before anyone opens them. Jellyfin only |
-| Moonfin Studio Images Sync | Downloads studio logos from TMDB |
+| Moonfin Studio Images Sync | Downloads studio logos from TMDB, and checks each logo already cached once so dark, colorless ones can be turned white |
 | Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Runs nightly, never at startup, and stops after 45 minutes. On both servers |
 | Moonfin Seasonal Keywords Sync | Looks up each movie's TMDB keywords for the seasonal row, refreshing a movie every 180 days. Runs at startup and daily at 4:00, and needs the server-wide TMDB key |
 | Moonfin Smart Search Index | Indexes the library, and the most popular TMDB titles when the server-wide TMDB key is set, for Smart Search. Runs at startup and daily at 3:00, only indexes what changed, and does nothing while Smart Search is off |
+| Moonfin Stuck Download Check | Runs every 15 minutes and tells the requester and the admins when a Radarr or Sonarr download for a Seerr request gets stuck. Does nothing while **Notify when a request gets stuck** is off |
 
 ## What differs on Emby
 
@@ -204,17 +230,15 @@ Almost everything works the same on both servers. The differences:
 | Feature | Jellyfin | Emby |
 |---|---|---|
 | Moonfin button in the server's own web header | Yes, with the File Transformation plugin | No, Emby has no way to inject it. Open `/Moonfin/Web/` directly |
-| Audiobook bookmarks and notes synced through the server | Yes | No |
-| Moonfin Recommends for similar items | Yes, and on Jellyfin 12 for every client, the stock web interface included | No |
-| Box art sizes for shaping each system's grid, and checksum matching for headered, interleaved and byte-swapped ROMs | Yes | No, artwork is matched by file name |
+| Moonfin Recommends for similar items | Yes, and on Jellyfin 12 for every client, the stock web interface included | Yes, for Moonfin apps. Emby's own apps keep Emby's similar items |
 | Moonfin Custom Lists Sync task | Yes | No, custom rows refresh when someone loads them |
 | Seasonal row, owned movies | Works from Jellyfin's own keyword tags, and the Seasonal Keywords Sync task fills in the rest | Needs the server-wide TMDB key and the Seasonal Keywords Sync task, since Emby stores no keywords |
 | Smart Search, library matches | Uses plot, genres, cast and Jellyfin's TMDB keyword tags | Uses plot, genres and cast, since Emby stores no keywords |
 | Admin default for the Friends button | Yes | No |
-| Watch Parties, the choice of starting SyncPlay groups instead | Yes | No, Emby has no SyncPlay |
+| Watch Parties, the choice of starting SyncPlay groups instead, and the SyncPlay relay for Roku | Yes | No, Emby has no SyncPlay |
 | Settings File Repair | Scheduled task | Runs at startup automatically, plus a manual task |
 | Client log upload from the apps ("Send report to server") | Yes, Jellyfin has its own endpoint, so the plugin isn't needed | Yes, but only through this plugin, since Emby has no endpoint for it. Needs **Enable client log upload** |
-| Everything else: sync, settings backup and the restore banner, Seerr and its webhook status, notifications, ratings, list rows, anime filler, recap and Subbed/Dubbed markers, retro games with saves, self-hosted cores and PSP isolation, themes, messages, watch parties, collection ordering, active downloads | Yes | Yes |
+| Everything else: sync, per-device defaults and Copy Settings, settings backup and the restore banner, Seerr and its webhook status, notifications, stuck download notifications, the calendar and reminders, ratings, list rows, studio logos, poster labels, anime filler, recap and Subbed/Dubbed markers, retro games with artwork, arcade files, per-game core picks, saves, self-hosted cores and PSP isolation, audiobook bookmarks and notes, themes, messages, watch parties, collection ordering, active downloads | Yes | Yes |
 
 ## Where the data lives
 

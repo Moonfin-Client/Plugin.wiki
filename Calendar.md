@@ -16,11 +16,11 @@ Nobody else needs to sign in to Seerr to see the calendar. A user without their 
 
 **On Plex**
 
-Moonbase for Plex reads the calendar straight from Sonarr and Radarr, so set them in the **Calendar** section of its admin page: each one's URL and API key (Settings > General in Sonarr or Radarr). The URL has to be reachable from the Moonbase for Plex service, not from the apps. Until at least one of them is set, the Calendar stays hidden on Plex.
+Moonbase for Plex reads the calendar straight from Sonarr and Radarr, so set them in the **Calendar** section of its admin page's Integrations tab: each one's URL and API key (Settings > General in Sonarr or Radarr). The URL has to be reachable from the Moonbase for Plex service, not from the apps. Until at least one of them is set, the Calendar stays hidden on Plex. The same Sonarr and Radarr also show why a requested download is stuck, see [Seerr Notifications](Seerr-Notifications#why-a-download-is-stuck).
 
 ## Settings
 
-In the Moonbase admin page, **Calendar** section:
+In the Moonbase admin page, under Integrations > **Calendar**:
 
 | Setting | Default | What it does |
 |---------|---------|--------------|

@@ -76,7 +76,7 @@ The `settingsUpdated` broadcast only fires when a save actually changed somethin
 - The dashboard's **User defaults** tab sets the admin default for every client setting, split into the same sections the apps use (Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations). **Global** holds the defaults for every device, and **TV**, **Desktop** and **Mobile** hold ones that win over Global on that kind of device. A setting left on Not set (user decides), or Same as Global on a device, passes the next layer through.
 - **Apply Defaults To Users** writes the defaults you set into users' stored settings, then emits a live update, so connected clients re-resolve immediately. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. You can push to everyone or to picked users, and push every default or only the settings you pick. Lists left empty count as not set.
 - **Copy A User's Settings** copies one user's saved profiles onto other users, either merged into theirs or replacing whole profiles. API keys and hidden Continue Watching and Next Up items always stay with their owner.
-- The sync toggle in the dashboard is labelled **Moonbase Sync**. Enabling it is required for the Seerr and ratings integrations.
+- The sync toggle in the dashboard is labelled **Moonbase Sync**, at the top of the User defaults tab. Enabling it is required for the Seerr and ratings integrations.
 - Admin broadcasts and server messages are delivered over the same live stream, and also go out as push to devices with a registered token. See [API Reference](API-Reference) for the endpoints.
 
 <details>
@@ -149,6 +149,9 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `seasonalSurprise` | string | Seasonal particle effect on Home (none, snow, christmas, fireworks, confetti, petals, fireflies, leaves, halloween, valentines, easter, pride, lunar, diwali) |
 | `seasonalFollower` | bool | Focus Follower, a holiday piece that follows what's selected on Home while its effect is on |
 | `seasonalDensity` | string | How many seasonal particles are on screen at once (light, normal, heavy) |
+| `showPosterLabels` | bool | Draw the admin's poster labels, like 4K or HDR, on posters |
+| `seerrBadgeStyle` | string | How Seerr's status shows on posters (badge, banner) |
+| `dateFormat` | string | How calendar and release dates are written (system, monthDay, dayMonth). No admin default |
 | `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
 | `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
 | `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
@@ -196,6 +199,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `personPageSortOption` | string | Person Page Sort (alphabetical, releaseDateDesc, releaseDateAsc) |
 | `recommendationsApplyParentalRatingCap` | bool | Filter recommendations to not exceed the current item's age rating |
 | `showSeerrAvailabilityBadges` | bool | Show Seerr availability badges on a show's seasons on the detail screen |
+| `detailButtonsMaxVisible` | int | How many action buttons a detail screen shows before the rest move under its ellipsis button. 0 leaves it to the style. No admin default |
 
 ### Toolbar buttons
 
@@ -212,6 +216,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `showDownloadsButton` | bool | Show the downloads button in the navigation |
 | `showFriendsButton` | bool | Show the Friends button from the Achievement Badges plugin in the navigation. Off by default, and only shown where that plugin has friends turned on |
 | `showSeerrButton` | bool | Show the Seerr button in the navigation bar |
+| `showCalendarButton` | bool | Show the Calendar button in the navigation |
 
 ### Detail and playback button layouts
 
@@ -233,11 +238,13 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 |---------|------|-------------|
 | `desktopMediaBarProvider` | string | Which provider backs the desktop media bar |
 | `mediaBarMode` | string | Media bar mode |
-| `mediaBarSourceType` | string | Source type (library or collection) |
+| `mediaBarSourceType` | string | What the media bar draws (random, recentlyAdded, recentlyReleased, newReleases). The older library and collection values read as random |
 | `mediaBarContentType` | string | Which item types the media bar shows (both, movies, tvshows) |
 | `mediaBarLibraryIds` | list | Library ids feeding the media bar |
 | `mediaBarCollectionIds` | list | Collection ids feeding the media bar |
 | `mediaBarExcludedGenres` | list | Genres to exclude |
+| `mediaBarNewReleaseBanner` | bool | Flag series that have a new season or new episodes that aired recently |
+| `mediaBarNewReleaseDays` | int | How many days after an episode airs it still counts as new, for the banner and the newReleases source (7, 14, 30, 60, 90) |
 | `mediaBarItemCount` | int | Number of items |
 | `mediaBarOpacity` | int | Overlay opacity |
 | `mediaBarOverlayColor` | string | Overlay color |
@@ -291,6 +298,9 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `imdbRowsSortBy`, `tmdbRowsSortBy`, `seerrRowsSortBy` | string | Sort key for IMDb, TMDB and Seerr rows (none, name, releaseDate, rating, popularity, shuffle) |
 | `imdbRowsSortOrder`, `tmdbRowsSortOrder`, `seerrRowsSortOrder` | string | Ascending or descending for IMDb, TMDB and Seerr rows |
 | `recentlyReleasedSeriesType` | string | Whether the Recently Released row lists series, seasons, or episodes |
+| `hideWatchedInRecentRows` | bool | Hide watched titles from the Recently Added and Recently Released rows. On Jellyfin and Emby, Moonbase also sets the user's own Hide played in latest to match |
+| `hideHomeWatchProgress` | bool | Hide watch progress on Home posters |
+| `hideHomeUnwatchedCount` | bool | Hide unwatched counts on Home posters |
 | `hideHomeMediaDescription` | bool | Hide episode descriptions on home rows, for spoiler-free browsing |
 | `mediaTypeBadgeBehavior` | string | When the media type badge shows on home row cards |
 | `modernHomeRowsPadding` | int | Vertical space between rows |
@@ -350,6 +360,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `enableMultiServerLibraries` | bool | Aggregate libraries across servers |
 | `enableFolderView` | bool | Enable folder view. Only older apps read it. Current apps turn folder view on per library, and that stays on the device |
 | `showBookDiscoverTab` | bool | The discovery tab in book and audiobook libraries, which browses titles from Open Library and LibriVox |
+| `bookFoldersAsSeries` | bool | Use the folders books sit in as their series, instead of the books' metadata |
+| `playlistsGroupByType` | bool | Group by Type in playlists. No admin default |
 | `confirmExit` | bool | Ask before exiting |
 | `blockedRatings` | list | Content ratings to hide |
 | `themeMusicEnabled` | bool | Enable theme music |
@@ -417,6 +429,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `skipForwardLength` | int | How far the fast forward button jumps |
 | `unpauseRewindDuration` | int | Rewinds slightly when unpausing playback |
 | `videoStartDelay` | int | Delay applied before video playback starts |
+| `controlsHideDelay` | int | Hide Controls After, how long the player controls stay up after the last button press, tap or mouse move, in milliseconds (1000, 3000, 5000) |
+| `hdrControlsDimming` | int | Dim Controls in HDR, how much the player controls dim while HDR video plays, in percent. 0 is off |
 
 ### Subtitles and audio tracks
 
@@ -441,6 +455,10 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `subtitlesTextWeight` | int | Subtitle font weight |
 | `subtitlesUseEmbeddedFontSizes` | bool | Apply font-size hints embedded in the subtitle track. Disable to use the subtitle size from your style preferences |
 | `subtitlesUseEmbeddedStyles` | bool | Apply colours, fonts, and positioning embedded in the subtitle track. Disable to use your caption style preferences instead |
+| `subtitlesStrokeWidth` | int | Subtitle outline width. No admin default |
+| `subtitlesShadow` | bool | Draw a shadow behind subtitle text. No admin default |
+| `subtitlesShadowIntensity`, `subtitlesShadowOffset`, `subtitlesShadowBlur` | int | The subtitle shadow's intensity, offset and blur. No admin default |
+| `subtitlesFont` | string | Subtitle font, downloaded from Google Fonts the first time it's picked. Empty uses the built-in one. No admin default |
 
 ### Downloads
 
@@ -475,6 +493,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `screensaverRequireRating` | bool | Only show rated content |
 | `screensaverSize` | string | Screensaver Component Size (thumbnail, small, medium, large) |
 | `screensaverTimeout` | string | Idle time before the screensaver starts |
+| `screensaverDuringAudio` | bool | Show During Music and Audiobooks, so the screensaver can start while audio plays. No admin default |
+| `sleepAfterIdle` | int | Let TV Sleep After, the minutes without a button press before Moonfin hands the TV back to its own screensaver and sleep timer (0 is off, 15, 30, 60, 120). No admin default |
 
 ### Watch Parties and SyncPlay
 
@@ -507,8 +527,28 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `radarrCalendarShowPhysical` | bool | Radarr: Show Physical Releases |
 | `sonarrCalendarShowDate` | bool | Sonarr: Show Air Date |
 | `sonarrCalendarShowEpisodeInfo` | bool | Show episode numbers and titles on Sonarr calendar entries |
+| `radarrCalendarHideDownloaded` | bool | Radarr: Hide Movies Already on the Server |
+| `sonarrCalendarHideDownloaded` | bool | Sonarr: Hide Episodes Already on the Server |
+| `calendarStyle` | string | Calendar Style (agenda, countdown) |
+| `calendarWeekStart` | string | Week Starts On (locale, sunday, monday) |
+| `calendarScope` | string | What the Calendar Shows (everything, myShows) |
+| `calendarShowEpisodes`, `calendarShowMovies` | bool | Show episodes and movies on the Calendar |
+| `calendarLibraryIds` | list | Only titles in, or headed for, these libraries. Empty means every library |
+| `calendarIncludeUnmonitored` | bool | Also list what Sonarr and Radarr aren't monitoring |
+| `calendarShowSpecials` | bool | Show Specials |
+| `calendarShowBadges` | bool | Show Badges |
+| `calendarColorBy` | string | Color By (type, status) |
+| `calendarImageType` | string | Calendar Image Type (poster, thumb) |
+| `calendarSpoilerSafe` | bool | Spoiler Safe |
+| `calendarSelectAction` | string | When a Title Is Picked (details, play) |
+| `calendarRequestButton` | bool | Show Request Button |
+| `calendarReminders` | bool | Show Remind Me Button, which lets phones get a notification when an episode or movie lands in the library |
+| `calendarRowSeeAll` | bool | See All on Upcoming Rows |
+| `showNextAirDate` | bool | Show a series' next air date at the end of an episode |
 
 ### Discovery rows
+
+The admin page has no defaults for these, or for `seasonalRowEnabled`, `enableRadarrCalendar` and `enableSonarrCalendar`, since the apps offer each row whenever the server can fill it.
 
 | Setting | Type | Description |
 |---------|------|-------------|
@@ -531,6 +571,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `tmdbTrendingTvDailyEnabled` | bool | TMDB Trending TV Today |
 | `tmdbTrendingTvWeeklyEnabled` | bool | TMDB Trending TV This Week |
 | `tmdbUpcomingMoviesEnabled` | bool | TMDB Upcoming Movies |
+| `mdblistWatchingNowEnabled` | bool | Watching on MDBList |
 
 ### Player time labels
 

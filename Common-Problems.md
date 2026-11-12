@@ -46,7 +46,7 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 
 - Check the plugin is **Active** in the dashboard and the server was restarted after installing.
 - The app must be connected to an address that reaches the plugin. A reverse proxy that only forwards some paths, or a tunnel that rewrites them, hides `/Moonfin/` from the app while the rest of Jellyfin works.
-- **Moonbase Sync** on the Settings Sync tab must be on. Without it the app sees the plugin but can't use it.
+- **Moonbase Sync**, at the top of the User defaults tab, must be on. Without it the app sees the plugin but can't use it.
 - In the app, Settings > Account > **Settings Sync** should say Connected, with sync on.
 
 ## Settings don't follow me to another device
@@ -57,7 +57,7 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 
 ## Seerr is missing from the apps, or sign-in fails
 
-- Integrations tab: **Enable Seerr** ticked, **Seerr URL** filled in, and **Moonbase Sync** on the Settings Sync tab.
+- Integrations tab: **Enable Seerr** ticked and **Seerr URL** filled in. **Moonbase Sync** at the top of the User defaults tab has to be on too.
 - The Seerr URL must be reachable **from the server**, not just from your PC. In Docker, `localhost` points at the wrong container. Use the LAN address or the container name.
 - For Jellyfin sign-in to work, Seerr has to have imported that Jellyfin user. Ask whoever runs Seerr to add them.
 - Browsing works but requests fail: the user lacks request permission inside Seerr.
@@ -88,7 +88,7 @@ If no push ever reaches an Android phone, Seerr notifications and [party alerts]
 
 - Tick **Sync IMDb charts** or **Sync MDBList official lists** on the Integrations tab, then run the matching sync task.
 - On Plex there's no sync task. Moonbase for Plex fetches a list the first time an app asks for it and keeps it for a day.
-- Rows arrive switched off. Users turn them on under Settings > Appearance > Home Screen > Rows, or you set a default on the User defaults tab.
+- Users turn them on under Settings > Appearance > Home Screen > Rows. The admin page has no default for these rows anymore, since the apps offer each one whenever the server can fill it.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.
 - **Empty or short rows for a user with a parental limit.** Custom rows are filtered by the user's parental rating limit, using the age rating TMDB has for each title, and under a limit a title with no known rating is left out. Without any TMDB key, that's every MDBList, IMDb and Letterboxd title. Paste a **Server-wide TMDB API Key** on the Integrations tab.
 - **A big MDBList list never loads.** Update Moonbase and the app. A list of 450 or so items took longer to resolve than the app waited, and the server threw the work away when the app gave up. The app now waits longer, and on Jellyfin the server finishes the work in the background so the next load gets it.
@@ -99,8 +99,8 @@ Older Moonbase versions left their scheduled tasks without a schedule on Jellyfi
 
 ## The seasonal row is empty or missing
 
-- Users turn it on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**. It's off by default.
-- It only shows during a holiday window, such as all of October for Halloween or the day after US Thanksgiving through December 26 for Christmas. Lunar New Year, Diwali and Thanksgiving only show in the countries that celebrate them, going by the country the app sends or your server's metadata country.
+- Users turn it on in their apps under Settings > Appearance > Home Screen > **Rows**. It's off by default, and there's no admin default for it. Its country and holidays are under **Seasonal Row** on the same page.
+- It only shows during a holiday window, such as all of October for Halloween or the day after US Thanksgiving through December 26 for Christmas, unless the user turned on **Show All Year**. Lunar New Year, Diwali and Thanksgiving only show in the countries that celebrate them, going by the country the app sends or your server's metadata country.
 - **On Emby**, paste a **Server-wide TMDB API Key** on the Integrations tab and run **Moonfin Seasonal Keywords Sync** under Scheduled Tasks. Emby doesn't store TMDB keywords, so until that task has run no owned movie can match a holiday.
 - **On Jellyfin**, owned movies match through the keyword tags Jellyfin's TMDB provider writes. A movie without those tags still matches once the TMDB key is set and the same task has run, as long as it has a TMDB id.
 - No suggestions? They need Seerr set up, the user signed in to Seerr, and a TMDB key.
@@ -128,7 +128,7 @@ Open the **Accounts** tab and use **Change PIN** or **Remove PIN** on that user.
 
 ## Anime filler or recap badges don't appear
 
-- Tick **Classify anime episodes as canon, mixed or filler** on the Integrations tab and Save.
+- Tick **Classify anime episodes as canon, mixed or filler** on the Labels tab, under Anime episodes, and Save.
 - Run **Moonfin Anime Markers Sync** under Scheduled Tasks, or type the show into **Preview a series** and press **Fetch now**. The nightly task stops after 45 minutes, so a big library takes a few nights to get through.
 - Press **Check matching**. A series that matched nothing either isn't on AnimeFillerList or goes by a different title there. When your library's title doesn't match, Moonbase also tries the English and romaji titles AniList has for the series' provider ids, so make sure the series has its AniList, MyAnimeList, TVDB, TMDB or IMDb id. A series that still matches nothing can't get filler badges, but Subbed and Dubbed pills still work for it.
 - The canon pills are off by default. Tick **Manga canon** or **Anime canon** under **Which pills to show** if you want them.
@@ -175,7 +175,7 @@ On a read-only setup, update Moonbase by replacing its folder rather than from t
 
 - **Jellyfin:** Dashboard > Logs, open the newest file and search for `Moonfin` or `Moonbase`.
 - **Emby:** Dashboard > Logs, same search.
-- A user's app can also send its own report to the server. That's covered on each client's Collecting Logs page, for example the [Moonfin app](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs) and the [Smart TV app](https://github.com/Moonfin-Client/Smart-TV/wiki/Collecting-Logs). On Emby this needs **Enable client log upload** under General > Diagnostics, which is on by default. Reports show up as `upload_<client>_<version>_<time>.txt`.
+- A user's app can also send its own report to the server. That's covered on each client's Collecting Logs page, for example the [Moonfin app](https://github.com/Moonfin-Client/Moonfin-Core/wiki/Collecting-Logs) and the [Smart TV app](https://github.com/Moonfin-Client/Smart-TV/wiki/Collecting-Logs). On Emby this needs **Enable client log upload** under Help > Diagnostics, which is on by default. Reports show up as `upload_<client>_<version>_<time>.txt`.
 - The anime marker debug log, when it's turned on, is `moonfin-anime-markers.log` in the same list.
 
 ## Still stuck

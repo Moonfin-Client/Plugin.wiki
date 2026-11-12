@@ -35,6 +35,8 @@ Making a theme, start to finish:
 2. Under **Uploaded Themes**, upload your exported theme JSON.
 3. The server validates it against the theme schema and stores it with metadata (display name, checksum, uploader, and upload time).
 
+An uploaded theme can also be your users' default: pick it under **Uploaded** in User defaults > Appearance > App Theme.
+
 Uploaded themes are validated server-side, so a malformed theme is rejected rather than shipped to clients. Optional fields are checked too. A theme can leave one out, but if it's there with the wrong kind of value, for example text in `isGlass` instead of true or false, or something other than a color in `colors.card`, the upload is refused with an error naming that field.
 
 ## Using a custom theme

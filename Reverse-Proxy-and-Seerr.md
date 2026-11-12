@@ -8,6 +8,8 @@ If your server sits behind a reverse proxy (Nginx, Caddy, Traefik, and so on), m
 
 This matters most for Seerr. Seerr API traffic is proxied through your server at `/Moonfin/Seerr/Api/`. If the proxy does not pass those paths through, Seerr requests will not reach Seerr.
 
+Watch Parties need `/Moonfin/Party/` too, since that's where invite links land. Moonbase builds the link from **Public Server URL** under Web Client > Connecting to this server, so set that to your public address. See [Watch Parties](Watch-Parties#which-address-the-link-uses).
+
 ### Quick check
 
 Open `https://<your public address>/Moonfin/Web/` in a browser from outside your network. If the web app loads there, the paths are forwarded and you can stop reading this section.
@@ -34,6 +36,10 @@ location /Moonfin/ {
 **Traefik, Nginx Proxy Manager, SWAG:** a router or proxy host for the whole hostname forwards `/Moonfin/` too. Only add a rule if you used path-based rules such as `PathPrefix(`/web`)`, in which case add `/Moonfin` alongside.
 
 Use port 8920 (or whatever you set) instead of 8096 for Emby.
+
+### Moonbase for Plex
+
+Moonbase for Plex runs on its own port, 32500 by default, next to Plex. To use it away from home, put it behind a reverse proxy with HTTPS and set that address in the apps, rather than forwarding port 32500, since the apps send their Plex token to Moonbase. Moonfin Web on an https address needs the HTTPS address to reach it too, and Watch Party invite links use whatever address the app reached it at, so they only work for friends outside your home through that HTTPS address.
 
 ## How Seerr integration works
 

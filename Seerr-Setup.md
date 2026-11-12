@@ -19,7 +19,7 @@ This is done once, by the server admin:
 1. Open your server dashboard and go to Plugins > **Moonbase**. On Plex, open Moonbase for Plex's own admin page at `http://<host>:32500/admin`.
 2. Find the **Integrations** section and turn **Seerr** on.
 3. Enter your Seerr address in **Seerr URL**. Use the same address you open Seerr with in your own browser.
-4. Make sure **Moonbase Sync** is on. The Seerr integration needs it.
+4. Make sure **Moonbase Sync**, at the top of the User defaults tab, is on. The Seerr integration needs it.
 5. Save.
 
 > **The one thing that goes wrong here:** the URL has to be reachable *from your server*, not just from your computer. If Seerr and your media server run in separate Docker containers, `localhost` points at the wrong container, so use your machine's LAN address or the container name instead.
@@ -46,6 +46,7 @@ On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs
 - Missing items on Collection pages, so you can request the parts of a collection you don't have yet.
 - Seerr availability badges on a show's seasons, and a Seerr Availability item in the detail screen's metadata row.
 - Radarr and Sonarr calendar rows on the home screen, and upcoming air dates on show pages, read from the Radarr and Sonarr servers Seerr is connected to.
+- Why a requested download is stuck, straight from Radarr or Sonarr, with **Get a different release** for admins and optional notifications when one gets stuck. See [Seerr Notifications](Seerr-Notifications#stuck-downloads).
 - Optional NSFW filtering, and optional [notifications](Seerr-Notifications) when requests are approved or arrive.
 
 ## When something doesn't work

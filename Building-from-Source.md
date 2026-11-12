@@ -6,10 +6,12 @@ For ready-made packages instead, see [Installation](Installation).
 
 ## What's in the repo
 
-Two independent plugins live in one repository:
+Two plugins live in one repository, and both compile the code in `shared/`:
 
 - `Jellyfin/` the Jellyfin plugin, .NET 8
 - `Emby/` the Emby plugin, .NET Standard 2.1
+
+Moonbase for Silo and Plex is in `Go/`, with its own [guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md).
 
 They share `manifest.json` (the Jellyfin plugin catalogue file), `README.md` and `LICENSE` at the root.
 
@@ -27,17 +29,19 @@ Plugin/
 │   │   ├── Helpers/           File Transformation patches
 │   │   ├── Pages/             admin config page
 │   │   ├── Web/               loader.js and inject.html
-│   │   ├── EmulatorJS/        in-browser player shell
 │   │   └── assets/
 │   ├── frontend/              the Moonfin web app goes here (only the theme editor is committed)
 │   ├── tests/                 unit tests
 │   └── tools/verify-plugin/   build-time DLL verifier
+├── shared/                    code both plugins compile in, like games, Seerr, the calendar,
+│                              watch parties and the EmulatorJS player shell, with their tests
+├── Go/                        Moonbase for Silo and Plex
 └── Emby/                      netstandard2.1 Emby plugin
     ├── build.sh, build.ps1
     ├── Emby.Plugins.Moonfin/
     │   ├── Emby.Plugins.Moonfin.csproj
     │   ├── Api/               services, requests, and game logic
-    │   ├── Services/, Models/, Pages/, Web/, EmulatorJS/, assets/
+    │   ├── Services/, Models/, Pages/, Web/, assets/
     ├── tests/
     ├── web/                   the Moonfin web app goes here (not committed)
     └── release/               build output staging
@@ -111,7 +115,7 @@ The script compiles the plugin, copies the DLL, bundles the `web` folder if pres
 
 ## Step 6: Install your build
 
-Follow the hand-install steps on [Installation](Installation): extract the Jellyfin zip into `plugins/Moonfin/`, or copy the three Emby items into Emby's `plugins/` folder, then restart the server.
+Follow the hand-install steps on [Installation](Installation): extract the Jellyfin zip into `plugins/Moonfin/`, or copy the dll and the `web` folder from the Emby zip into Emby's `plugins/` folder, then restart the server.
 
 For a Jellyfin catalogue install of your own builds, host your edited `manifest.json` somewhere reachable and point the `sourceUrl` entries at your zips.
 

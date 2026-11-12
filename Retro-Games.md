@@ -66,7 +66,7 @@ Good to know:
 - Until someone links their own RomM account, their saved games stay in Moonbase, the same as folder games.
 - If RomM goes offline, the library keeps showing the games it last saw, and artwork that was already fetched is kept. After a server restart the library stays empty until RomM answers again.
 - The token is stored on the server only, and only admins can read the plugin's settings.
-- On Jellyfin, arcade games from RomM can't be pinned to a core, because that check needs the archive on the server. Emby doesn't play arcade games, so RomM's arcade platforms are hidden there.
+- Arcade games from RomM can't be pinned to a core, because that check needs the archive on the server.
 
 ### Linking your own RomM account
 
@@ -279,7 +279,7 @@ This all happens entirely on the server, and the client never handles the ROM fi
 <details>
 <summary><b>Advanced:</b> how the artwork pipeline works</summary>
 
-This pipeline is Jellyfin only. On Emby, box art is downloaded and cached the first time a client asks for it.
+This pipeline runs the same on Jellyfin and Emby.
 
 Box art and screenshots are cataloged on the server and handed to clients as a manifest, so a client asks for exactly the artwork it needs at the revision it already has rather than guessing at URLs. Thumbnails are derived and cached at the size and format actually requested.
 

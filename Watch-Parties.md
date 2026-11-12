@@ -18,12 +18,13 @@ In the Moonbase admin page, **Watch Parties** tab:
 
 | Setting | Default | What it does |
 |---------|---------|--------------|
-| Turn on Watch Parties | On | The main switch. Turning it off closes every open room within a second, and nobody can start or join one until it's back on. The rest of the tab only shows while it's ticked |
+| Turn on Watch Parties | On | The main switch. Turning it off closes every open room within a second, and nobody can start or join one until it's back on. The settings below it, apart from SyncPlay relay for Roku, only show while it's ticked |
 | Let hosts turn on Everyone can control playback | On | Whether a host may let every guest play, pause and skip. Off keeps playback with the host |
 | Chat | On | Chat in the room. Messages live in memory while the room is open and are never written to disk or to logs |
 | Reactions | On | The six reactions people can send over the video |
 | Party alerts | On | Lets users who turned on **Party alerts** in their app hear about new parties. See [Party alerts](#party-alerts) |
 | People per room | 20 | How many people fit in one room, from 2 to 100 |
+| SyncPlay relay for Roku | On | Jellyfin only. Roku can't open Jellyfin's socket on a server reached over https, so Moonbase passes SyncPlay messages on to it. Moonbase's own Watch Parties don't need it |
 
 **Live rooms**, under the settings, lists every open room: what it's watching (or "Nothing picked yet"), who hosts, how many people are in it, when it started, whether it's in the lobby, starting, playing or paused, and whether it has a PIN. **Close room** ends it for everyone. **People** opens the member list, where **Remove** takes a guest out. **Refresh** loads the list again. SyncPlay groups are Jellyfin's own and aren't listed here. Rooms live in memory, so a server restart ends them.
 

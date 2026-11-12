@@ -102,15 +102,17 @@ Plex has no plugin system, so Moonbase for Plex is a small service that runs nex
    On Unraid, TrueNAS or Synology, add a container from `ghcr.io/moonfin-client/moonbase-plex:latest` with the same port, variable and volume. The image runs on amd64 and arm64.
 2. Open `http://<host>:32500/admin` and sign in with the Plex account that owns the server. Until the owner signs in once, your shared users and Home members can't use Moonbase.
 
-Moonfin Web is at `http://<host>:32500/Moonfin/Web/`. It offers your Plex server and you sign in with your Plex account.
+Moonfin Web is at `http://<host>:32500/Moonfin/Web/`. It offers your Plex server and you sign in with your Plex account. If `PLEX_URL` is a name only Docker knows, set **Default Server URL** on the Web Client tab to an address your browser can reach Plex at.
 
-The apps look for Moonbase on port 32500 of your Plex server's address. If it runs somewhere else, set its address in each app under Settings > Account > Settings Sync > **Moonbase Address**. Don't forward port 32500 to the internet. For use away from home, put it behind a reverse proxy with HTTPS or reach it over a VPN. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has a Docker Compose example and the other settings.
+For retro games, also mount your ROM folders into the container at the same paths Plex uses. [Retro Games](Retro-Games#on-plex) has the steps, including **Game folder paths** for when Plex sees a folder somewhere else.
+
+The apps look for Moonbase on port 32500 of your Plex server's address. If it runs somewhere else, set its address in each app under Settings > Account > Settings Sync > **Moonbase Address**. Don't forward port 32500 to the internet. For use away from home, put it behind a reverse proxy with HTTPS or reach it over a VPN. HTTPS is also what Moonfin Web on an https address needs to reach it, and what makes Watch Party invite links work for friends. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has a Docker Compose example and the other settings.
 
 ## First things after installing
 
 These steps are for Jellyfin and Emby. On Silo and Plex, the Moonbase page from the steps above is all there is to set up.
 
-1. **Turn on sync.** Open the plugin page (Jellyfin: Dashboard > Plugins > My Plugins > Moonbase. Emby: Dashboard > Plugins > Moonbase), and on the **Settings Sync** tab tick **Moonbase Sync**, then Save. This is the master switch. Seerr and the ratings integrations don't work without it.
+1. **Turn on sync.** Open the plugin page (Jellyfin: Dashboard > Plugins > My Plugins > Moonbase. Emby: Dashboard > Plugins > Moonbase), and at the top of the **User defaults** tab tick **Moonbase Sync**, then Save. This is the master switch. Seerr and the ratings integrations don't work without it.
 2. **Open the web app.** In a browser go to `https://<your server address>/Moonfin/Web/`, for example `http://192.168.1.10:8096/Moonfin/Web/`. On Jellyfin, if it is blank right after installing, run the **Moonfin Startup** task once under Dashboard > Scheduled Tasks and refresh the page.
 3. **Turn it on in your apps.** In each Moonfin app go to Settings > Account > **Settings Sync**. It should say Connected, with sync on. On Samsung and LG TVs, tick **Enable Plugin** under Settings > Integrations > Moonbase Plugin, and on Roku the menu is Settings > Moonfin Plugin.
 4. **Set up the rest at your own pace.** The [Admin Guide](Admin-Guide) walks through every tab of the plugin page in plain words. Seerr has its own five-minute page, [Seerr Setup](Seerr-Setup).
@@ -138,7 +140,7 @@ Emby has no equivalent injection path, so there is no header button there. The w
 
 - **Jellyfin, catalog install:** new versions show under Dashboard > Plugins > Catalog with an update marker, and Jellyfin's own **Update Plugins** scheduled task installs them. Restart Jellyfin after an update.
 - **Jellyfin, hand install:** download the new zip and extract it over the old files in the same folder, not into a new folder next to it, then restart.
-- **Emby:** download the new zip, copy the three items over the old ones, restart Emby.
+- **Emby:** download the new zip, copy `Emby.Plugins.Moonfin.dll` and the `web` folder over the old ones, restart Emby.
 - **Silo:** Silo updates Moonbase from its catalog. For a hand install, upload the newer file on the Catalog tab, which keeps your data.
 - **Plex:** pull the new image and recreate the container with the same volume, for example `docker pull ghcr.io/moonfin-client/moonbase-plex:latest`, then remove and start `moonbase-plex` again.
 

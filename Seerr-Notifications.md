@@ -41,9 +41,9 @@ Tapping a notification takes you somewhere useful. Request events open the Seerr
 
 Moonbase registers its own webhook in Seerr for you. Once an admin has signed in to Seerr through Moonfin, the plugin writes the webhook URL, secret, payload template, and event list into Seerr's webhook agent. It only writes when something is actually different.
 
-**The one setting that trips people up is Public Server URL.** Seerr has to reach your server, and the server can only guess its own address. If Seerr and your server live in separate containers or on separate hosts, set **Public Server URL** in the Moonbase admin panel to a base URL Seerr can hit, for example `http://192.168.1.10:8096` or `https://jellyfin.example.com`.
+**The one setting that trips people up is Public Server URL.** Seerr has to reach your server, and the server can only guess its own address. If Seerr and your server live in separate containers or on separate hosts, set **Public Server URL** under Web Client > Connecting to this server in the Moonbase admin panel to a base URL Seerr can hit, for example `http://192.168.1.10:8096` or `https://jellyfin.example.com`. It used to sit under Seerr Integration.
 
-The admin panel shows the current provisioning status next to that field, along with a **Re-provision webhook** button that writes the webhook again immediately. Use it after you change the public URL.
+The Seerr Integration section on the Integrations tab shows the current provisioning status, along with a **Re-provision webhook** button that writes the webhook again immediately. Use it after you change the public URL.
 
 <details>
 <summary><b>Advanced:</b> the foreign webhook guardrail</summary>
@@ -140,6 +140,29 @@ In the Moonfin apps, open **Settings > Integrations > Seerr** (or whatever your 
 Turning any of them on for the first time on a phone or tablet also asks for the operating system notification permission.
 
 The same preferences are available over the API: `GET` and `POST` `/Moonfin/Notifications/Prefs`.
+
+## Stuck downloads
+
+Moonbase can also tell people when the Radarr or Sonarr download behind a Seerr request gets stuck, and the apps can show why and let an admin get a different release. The notifications are on Jellyfin and Emby. Showing why and **Get a different release** work on Jellyfin, Emby and Plex.
+
+### Notifications
+
+Turn on **Notify when a request gets stuck** under Integrations > Stuck downloads in the Moonbase admin panel. It's off by default.
+
+- Every 15 minutes the **Moonfin Stuck Download Check** scheduled task reads the queues of Seerr's default Radarr and Sonarr. 4K servers aren't read.
+- It needs Seerr turned on and a Seerr admin signed in to Seerr through a Moonfin app, since Moonbase reads the Radarr and Sonarr connection through that admin's session, the same as the [Calendar](Calendar). Without one the check is skipped.
+- A download counts as stuck when it's import blocked or has failed, or when it has made no progress for **Stalled hours**, 6 by default and anywhere from 1 to 168. Time the download client holds it back on purpose, like queued or paused, doesn't count. Radarr and Sonarr retry an import on their own, so a blocked or failed download only counts once it's still that way on the next check.
+- Each stuck download notifies once. Every server admin hears about it, and so does the person who requested it, as long as **Request updates** is on in their app.
+- Admins see Radarr's or Sonarr's own message in the app, since the path in it is usually what they need. Requesters get it with server paths cut out, and the push to phones never carries paths.
+- It arrives the same two ways as the other notifications, on screen in open apps and as a push on phones. Tapping it opens the title's Seerr page.
+
+### Why a download is stuck
+
+On a request in the apps, Moonbase reads that title's queue from Radarr or Sonarr and passes on their own status for it, such as import blocked, failed or stalled, with their messages. Anyone signed in can see it, and server paths are cut out for everyone but admins. On Jellyfin and Emby it reads the same Radarr and Sonarr as the calendar, through Seerr. On Plex it reads the Sonarr and Radarr set in the Calendar section of the admin page.
+
+Admins also get **Get a different release**. Moonbase removes the download from the download client, blocklists that release and lets Radarr or Sonarr search for another. For a season pack, every episode that shares the download goes with it.
+
+The routes are in the [API Reference](API-Reference#download-queue).
 
 ## How notifications look on each client
 
