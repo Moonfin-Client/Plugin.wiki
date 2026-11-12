@@ -28,6 +28,7 @@ When a plugin fails to start, Jellyfin marks it as malfunctioning and deletes it
 
 - **Jellyfin:** run the **Moonfin Startup** task under Dashboard > Scheduled Tasks, then hard refresh the browser (Ctrl+F5, or Cmd+Shift+R on a Mac).
 - **Emby:** the `web` folder must sit next to `Emby.Plugins.Moonfin.dll` in the plugins folder. A zip extracted into a subfolder puts it in the wrong place.
+- **Silo and Plex:** a Moonbase build without the web app answers 404 here. On Silo, open it from Plugin Apps > Moonfin. On Plex, it's on Moonbase's own port, `http://<host>:32500/Moonfin/Web/`.
 - **Behind a reverse proxy:** the proxy must forward every `/Moonfin/` path. If `http://<server ip>:8096/Moonfin/Web/` works on the local network but the public address doesn't, that's the cause. See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr).
 - Make sure you typed the path with the capital letters, `/Moonfin/Web/`, and a trailing slash.
 - **Jellyfin, still a 404:** search the log for `web app is not on disk`. That warning names the folders Moonbase looked in. Reinstalling the plugin puts the files back.
@@ -67,10 +68,14 @@ The step-by-step page is [Seerr Setup](Seerr-Setup).
 
 ## Seerr notifications never arrive
 
-- Check the provisioning status next to **Public Server URL** on the Integrations tab. If it says a foreign webhook is in the way, Seerr's single webhook slot is used by something else.
-- Seerr has to be able to reach your server. Set **Public Server URL** to an address Seerr can hit, for example `http://192.168.1.10:8096`, then click **Re-provision webhook**.
+- Check the webhook provisioning status under Seerr Integration on the Integrations tab. If it says a foreign webhook is in the way, Seerr's single webhook slot is used by something else.
+- Seerr has to be able to reach your server. Set **Public Server URL** on the Web Client tab to an address Seerr can hit, for example `http://192.168.1.10:8096`, then click **Re-provision webhook**.
 - Only users who have signed in to Seerr through a Moonfin app at least once can be notified.
 - The full checklist is on [Seerr Notifications](Seerr-Notifications#troubleshooting).
+
+## Android phones never get push notifications
+
+If no push ever reaches an Android phone, Seerr notifications and [party alerts](Watch-Parties#party-alerts) alike, while the in-app banners still show, check the DNS blocklist on that network, such as Pi-hole, AdGuard Home or Technitium. A blocklist that blocks `firebaseinstallations.googleapis.com` stops the phone from ever getting a push token, so the server has nowhere to send to. Allowlist that name, then close Moonfin fully and open it again so it registers.
 
 ## Ratings from MDBList or TMDB don't appear
 
@@ -82,6 +87,7 @@ The step-by-step page is [Seerr Setup](Seerr-Setup).
 ## IMDb, MDBList or custom rows don't show on the home screen
 
 - Tick **Sync IMDb charts** or **Sync MDBList official lists** on the Integrations tab, then run the matching sync task.
+- On Plex there's no sync task. Moonbase for Plex fetches a list the first time an app asks for it and keeps it for a day.
 - Rows arrive switched off. Users turn them on under Settings > Appearance > Home Screen > Rows, or you set a default on the User defaults tab.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.
 - **Empty or short rows for a user with a parental limit.** Custom rows are filtered by the user's parental rating limit, using the age rating TMDB has for each title, and under a limit a title with no known rating is left out. Without any TMDB key, that's every MDBList, IMDb and Letterboxd title. Paste a **Server-wide TMDB API Key** on the Integrations tab.
@@ -99,6 +105,22 @@ Older Moonbase versions left their scheduled tasks without a schedule on Jellyfi
 - **On Jellyfin**, owned movies match through the keyword tags Jellyfin's TMDB provider writes. A movie without those tags still matches once the TMDB key is set and the same task has run, as long as it has a TMDB id.
 - No suggestions? They need Seerr set up, the user signed in to Seerr, and a TMDB key.
 - A user with a parental limit doesn't see unrated titles in the row.
+
+## Smart Search rows don't show up
+
+- Smart Search only runs for searches of two words or more. One word uses the normal search.
+- Check that **Enable smart search** is ticked on the Smart Search tab and saved, then restart the apps. They check whether it's on when they start.
+- The first build, or the rebuild after switching the **Search model**, may still be running. Look at **Moonfin Smart Search Index** under Dashboard > Scheduled Tasks. Until the library part is done, searches only show the normal results. On a Raspberry Pi that can take a while, see [Smart Search](Smart-Search#raspberry-pi-and-other-small-servers).
+- No **Smart Search on Seerr** row? It needs the server-wide TMDB key on the Integrations tab and Seerr turned on, and it fills in after the TMDB catalog is built, which takes longer than the library.
+- If the task fails right away, check the server log for lines starting with `Smart search`. The server needs to reach huggingface.co to download the model the first time.
+
+## The Calendar button is missing, or the calendar won't load
+
+- On Jellyfin and Emby the calendar needs Seerr turned on, Sonarr and Radarr added in Seerr, and one Seerr admin signed in to Seerr through a Moonfin app. On Plex it needs Sonarr or Radarr set on the Moonbase for Plex admin page.
+- **Who can see the calendar** set to Admins only hides it from everyone else.
+- "An admin needs to sign in to Seerr in Moonfin before the calendar can load" means no Seerr admin has a stored session yet.
+
+Each message the apps show is explained on [Calendar](Calendar#troubleshooting).
 
 ## Someone forgot their PIN or is locked out
 
@@ -122,19 +144,19 @@ Open the **Accounts** tab and use **Change PIN** or **Remove PIN** on that user.
 
 ## PSP games won't start in the web app
 
-PSP games need the web app to be cross-origin isolated. On Jellyfin, tick **Isolate the web app for PSP games** on the Games tab, Save, then reload Moonfin Web. If you've added anything cross-origin to the web client, it has to allow isolation too.
+PSP games need the web app to be cross-origin isolated. On Jellyfin or Emby, tick **Isolate the web app for PSP games** on the Games tab, Save, then reload Moonfin Web. If you've added anything cross-origin to the web client, it has to allow isolation too.
 
 ## Server settings came back as defaults
 
-When Jellyfin can't read a plugin's settings file, it quietly writes a fresh one with default values over it. From your side, everything on the Moonbase page is simply gone after a restart: API keys, Seerr, defaults and messages. Older Moonbase versions could cause this themselves when a message or theme name held characters the file can't store, like an emoji cut in half. Current versions strip those out before saving, but a full disk or a hand-edited file can still do it.
+When Jellyfin or Emby can't read a plugin's settings file, it quietly writes a fresh one with default values over it. From your side, everything on the Moonbase page is simply gone after a restart: API keys, Seerr, defaults and messages. Older Moonbase versions could cause this themselves when a message or theme name held characters the file can't store, like an emoji cut in half. Current versions strip those out before saving, but a full disk or a hand-edited file can still do it.
 
-On Jellyfin, Moonbase keeps a spare copy of the file and refreshes it at every startup, as long as the settings aren't all defaults. After a reset:
+Moonbase keeps a spare copy of the file and refreshes it at every startup, as long as the settings aren't all defaults. After a reset:
 
 1. Open the Moonbase page. An amber banner at the top says **These settings look like they were reset**.
 2. Click **Restore these settings**.
 3. Restart the server. The restored settings only take effect after a restart.
 
-The server log also has a warning naming the backup. To restore by hand, stop the server, copy `plugins/configurations/Moonfin/config-backup/Moonfin.Server.xml` over `plugins/configurations/Moonfin.Server.xml`, and start it again. No banner means there's no backup to go back to, so the settings have to be entered again. Nothing user-side is affected either way. User settings live in separate files.
+The server log also has a warning naming the backup. To restore by hand, stop the server, copy `plugins/configurations/Moonfin/config-backup/Moonfin.Server.xml` over `plugins/configurations/Moonfin.Server.xml`, and start it again. On Emby both files are named `Emby.Plugins.Moonfin.xml`. No banner means there's no backup to go back to, so the settings have to be entered again. Nothing user-side is affected either way. User settings live in separate files.
 
 ## Server settings wiped after a catalog update
 

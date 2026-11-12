@@ -2,9 +2,9 @@
 
 The Moonbase settings page, tab by tab, in plain words. You don't have to touch most of it. Sync alone already gives your users the biggest win, and everything else is optional.
 
-**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: Settings Sync, Web Client, Integrations, Games, Live TV, User defaults, Themes, Messages, Accounts, Actions, Help and Active Downloads. The search box at the top finds a setting on any tab, folded categories included. Click **Save** at the bottom after changing anything.
+**Where the page is:** Jellyfin: Dashboard > Plugins > **My Plugins** > Moonbase. Emby: Dashboard > **Plugins** > Moonbase. Both open the same page with the same tabs: Settings Sync, Web Client, Integrations, Games, Live TV, Smart Search, User defaults, Themes, Messages, Accounts, Watch Parties, Actions, Help and Active Downloads. The search box at the top finds a setting on any tab, folded categories included. Click **Save** at the bottom after changing anything.
 
-**If an amber banner is at the top (Jellyfin):** it says **These settings look like they were reset**. Moonbase keeps a spare copy of this page's settings, and the banner shows up when the live settings are back to defaults while that copy still holds your real ones. Click **Restore these settings**, then restart the server. Your users' own settings are stored separately and aren't affected. [Common Problems](Common-Problems#server-settings-came-back-as-defaults) has the causes and the manual route.
+**If an amber banner is at the top:** it says **These settings look like they were reset**. Moonbase keeps a spare copy of this page's settings, and the banner shows up when the live settings are back to defaults while that copy still holds your real ones. Click **Restore these settings**, then restart the server. Your users' own settings are stored separately and aren't affected. [Common Problems](Common-Problems#server-settings-came-back-as-defaults) has the causes and the manual route.
 
 ## The five-minute setup
 
@@ -16,9 +16,11 @@ If you only do one thing on each tab:
 | Integrations | Paste a free **MDBList API key** and a free **TMDB API key** so your users get extra ratings without keys of their own. Add Seerr if you have it |
 | Games | Skip unless you have ROMs or a RomM server |
 | Live TV | Skip. Incomplete recordings are already detected |
+| Smart Search | Optional. Read [Smart Search](Smart-Search) first if your server is a Raspberry Pi or has little memory |
 | User defaults | Skip. Users decide for themselves |
 | Themes | Skip |
 | Messages | Skip |
+| Watch Parties | Skip. It's on by default. Set a **Public Server URL** if friends outside your home should be able to open invite links |
 
 Then Save, and tell your users to check that sync is on under Settings > Account > **Settings Sync** in their apps.
 
@@ -31,6 +33,7 @@ Then Save, and tell your users to check that sync is on under Settings > Account
 
 Only matters for the web app at `/Moonfin/Web/`.
 
+- **Public Server URL** is the address people and services outside your network reach the server at. Watch party invite links point there, and Seerr sends its notifications there. Leave it empty and the server uses its own published address or external domain, or else the address each app used. See [Watch Parties](Watch-Parties#which-address-the-link-uses) and [Seerr Notifications](Seerr-Notifications).
 - **Default Server URL** pre-fills the Add Server box in the web app. Leave empty and it uses the address the page was opened from, which is right for nearly everyone.
 - **Forced Server URL** makes the web app connect to that address on load without asking. Use it when you want the web app to behave like a kiosk for one server. Use the base address, such as `http://192.168.1.10:8096`, without `/web`.
 - **Enable WebRTC Private Subnet Scan** lets the web app look for servers on the local network. Turn it off if your browsers block WebRTC.
@@ -41,7 +44,7 @@ Only matters for the web app at `/Moonfin/Web/`.
 
 - **Enable Seerr** and **Seerr URL**: the address of your Seerr, as your server sees it. The full walkthrough is [Seerr Setup](Seerr-Setup).
 - **Display Name**: what the apps call it in menus, for example "Requests". Leave empty for "Seerr".
-- **Public Server URL**: how Seerr reaches your server for notifications. Only needed when Seerr and the server can't reach each other by the server's own guess, typically separate Docker containers. See [Seerr Notifications](Seerr-Notifications).
+- Seerr reaches your server for notifications at the **Public Server URL** on the Web Client tab. It's only needed when Seerr and the server can't reach each other by the server's own guess, typically separate Docker containers. See [Seerr Notifications](Seerr-Notifications).
 - **Push Relay URL, Push Relay Key, Push Service Account**: leave them alone. Phone notifications work through the hosted relay by default. They exist for people who run their own relay or Firebase project.
 
 **MDBList Integration**
@@ -69,7 +72,7 @@ Each of these syncs runs as a scheduled task you can trigger by hand under Dashb
 
 **Seasonal row**
 
-There's nothing to switch on here. Users turn the row on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**, and you can set a default for it on the User defaults tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
+There's nothing to switch on here. Users turn the row on in their apps under Settings > Appearance > Home Screen > **Seasonal Row**, and you can set a default for it on the User defaults tab. Users who switch on **Show All Year** get the row outside the holiday dates too, with a different ticked holiday each day, and it has its own default on the same tab. During a holiday window it shows the holiday movies a user owns, plus popular titles they don't have yet when Seerr is set up and the user is signed in to it. Movies are matched by their TMDB keywords:
 
 - On Jellyfin, the keyword tags Jellyfin's own TMDB provider writes are enough for owned movies, so the row works without a key.
 - **Moonfin Seasonal Keywords Sync** runs at startup and daily at 4:00 on both servers. With the server-wide TMDB key set it looks up the keywords of every movie, refreshing each one every 180 days. Emby doesn't store keywords at all, so on Emby the row depends on this task and the key. Run it once by hand after pasting the key.
@@ -97,7 +100,7 @@ Markers appear after the **Moonfin Anime Markers Sync** task has run. It runs ev
 - **Game libraries**: tick the libraries that hold your ROMs.
 - **Emulator cores**: games play out of the box from a public CDN. **Install** downloads the roughly 290 MB bundle onto your server so games work without reaching out, and **Upload cores zip** does the same from a file you provide.
 - **RomM server**, **RomM client token** and **Library for RomM games**: serve a RomM server's games as a game library. The token is an `rmm_` client token from your RomM profile with the `roms.read`, `platforms.read` and `firmware.read` scopes. A Mixed Content library pointed at an empty folder works well, and your server's library access decides who sees it. **Test RomM connection** checks the address and token before you save. RomM only has to be reachable from your server, but each user who links their own RomM account gets an approval link at this address, so use one their phones can open too.
-- **Isolate the web app for PSP games** (Jellyfin): off by default. PSP games need cross-origin isolation to start in Moonfin Web, and the game player only gets it when the whole web app is isolated. Turn it on if PSP games stop with an error, Save, then reload Moonfin Web. Once it's on, anything cross-origin you've added to the web client has to allow isolation too.
+- **Isolate the web app for PSP games**: off by default. PSP games need cross-origin isolation to start in Moonfin Web, and the game player only gets it when the whole web app is isolated. Turn it on if PSP games stop with an error, Save, then reload Moonfin Web. Once it's on, anything cross-origin you've added to the web client has to allow isolation too.
 
 Folder naming, box art, BIOS files, saves and per-platform support are on the [Retro Games](Retro-Games) page.
 
@@ -107,6 +110,11 @@ Folder naming, box art, BIOS files, saves and per-platform support are on the [R
 - **Incomplete threshold (%)**: a recording shorter than this share of its scheduled time is incomplete. The default is 90.
 - **Re-record incomplete episodes and movies**: off by default. Books the earliest later showing on any channel, preferring HD. Movies need a matching title and description. It keeps looking for 60 days.
 - **Delete incomplete copies**: off by default. Once an episode records complete, its Incomplete copies are deleted, the same as deleting them yourself. Copies kept as complete stay, and movies are never deleted.
+
+## Smart Search
+
+- **Enable smart search**: off by default. Lets people search with plain sentences like "90s movie about a kid pulled into a board game", using a small AI model that runs on your server. It finds movies, shows, people, music and books in your library, and with the server-wide TMDB key and Seerr set up, titles to request too. It uses about 120 MB of memory while on, and the first build can take an hour or more on a Raspberry Pi.
+- **Search model**: **English**, the default, is the small and fast one. **Multilingual** understands searches in about 100 languages, but it's a 488 MB download and its first build takes about two and a half times as long. Nightly updates and searches stay quick with either model. Changing it rebuilds the index. [Smart Search](Smart-Search) has the details.
 
 ## User defaults
 
@@ -127,7 +135,7 @@ Typical reasons to set a default: a house theme, the navigation position for a r
 
 ## Themes
 
-**Uploaded Themes** lists the custom themes on your server and lets you upload new ones. Themes are JSON files made in the built-in editor at `https://<your server>/Moonfin/Web/theme/`. The server checks each upload against the theme schema, so a broken file is refused rather than handed to clients. Connected apps see a new theme without restarting. Details on the [Themes](Themes) page.
+**Uploaded Themes** lists the custom themes on your server and lets you upload new ones. Themes are JSON files made in the built-in editor at `https://<your server>/Moonfin/Web/theme/`. The server checks each upload against the theme schema, so a broken file is refused rather than handed to clients. Connected apps see a new theme without restarting. Details on the [Themes](Themes) page. An uploaded theme can also be the default App Theme: pick it under **Uploaded** in User defaults > Appearance > App Theme, for Global or for one kind of device.
 
 ## Messages
 
@@ -143,6 +151,19 @@ Messages go out over the live connection and as a push notification to phones th
 
 **PINs** lists every user, administrators first, with whether they have a sign-in PIN. **Set PIN**, **Change PIN** and **Remove PIN** work without the old PIN, so setting a new one is how you reset a forgotten PIN. Users set their own PIN in the apps under Settings > Account > PIN Code, and it follows them to every device. A PIN is four digits, and only a salted hash of it is stored. After five wrong guesses each new one waits 30 seconds longer, up to 15 minutes.
 
+## Watch Parties
+
+Watch Parties are rooms where people on your server watch the same thing together in their Moonfin apps, with chat, reactions and a vote on what to watch. It's all on by default. [Watch Parties](Watch-Parties) has the details.
+
+- **Turn on Watch Parties**: the main switch. Turning it off closes every open room.
+- **Let hosts turn on Everyone can control playback**, **Chat** and **Reactions**: what a room may use.
+- **Party alerts**: lets users who opted in hear when someone starts a party they can watch, as a push on their phone.
+- **People per room**: 20 by default, up to 100.
+- **SyncPlay relay for Roku** (Jellyfin): on by default. Roku can't open secure sockets, so on a server reached over https Moonbase passes SyncPlay messages to it instead. Moonbase's own Watch Parties don't need it.
+- **Live rooms** lists the open rooms, with **Close room** and **Remove** for a member.
+
+Each user's own choices, like what Jellyfin users start (a Watch Party or SyncPlay), chat over the video and party alerts, have their defaults on the User defaults tab under Playback > Watch Parties. Invite links use the **Public Server URL** from the Web Client tab when it's set, see [Watch Parties](Watch-Parties#which-address-the-link-uses).
+
 ## Actions
 
 - **Apply Defaults To Users** pushes your defaults onto users who already have settings. Pick all users or only some, tick the profiles to push (Global, TV, Desktop, Mobile), and push every set default or click **Pick settings** to choose them from a list. **Merge** replaces only the pushed settings and keeps everything else a user chose. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. **Full reset** erases each user's settings, device profiles included, and starts them over from the defaults, and for all users it also removes settings left behind by deleted users. It only works with every set default. Applying saves the page first.
@@ -151,13 +172,13 @@ Messages go out over the live connection and as a push notification to phones th
 
 ## Active Downloads
 
-The **Active Downloads** dashboard: every transcoded download your users have running, with live transcode metrics. Useful to see who is making the server work before the first byte reaches their device.
+The **Active Downloads** dashboard: every transcoded download your users have running, with live transcode metrics. Useful to see who is making the server work before the first byte reaches their device. The tab only shows while a transcoded download is running, and the page checks every 10 seconds, so one that starts while the page is open still brings it up. Downloads at original quality copy the file as it is, so they never show here.
 
 ## Help
 
 On Jellyfin, **Web Plugin Status** has the setup steps for the Moonfin button in Jellyfin's header (it needs the File Transformation plugin), and says to run the **Moonfin Startup** scheduled task once if the button doesn't load. On Emby, **Opening Moonfin** is a reminder that the web app is opened directly at `/Moonfin/Web/`.
 
-**Enable client log upload** (Emby, under Diagnostics) lets your users send a diagnostic or crash report from the app with **Send report to server**. Reports land under Dashboard > Logs beside your server's own, named `upload_<client>_<version>_<time>.txt`. Emby has no way to receive one without this plugin, so it's on by default. Jellyfin takes these reports on its own, which is why its page doesn't have this switch. The apps strip server addresses, IP addresses and access tokens out before sending, each user is limited to 10 reports an hour at 1 MB each, and turning this off makes the button in the apps go gray.
+**Enable client log upload** (Emby, under Diagnostics) lets your users send a diagnostic or crash report from the app with **Send report to server**. Reports land under Dashboard > Logs beside your server's own, named `upload_<client>_<version>_<time>.txt`. Emby has no way to receive one without this plugin, so it's on by default. Jellyfin takes these reports on its own, which is why its page doesn't have this switch. Moonbase for Silo and Plex has the switch on its Help tab and writes each report to its own log, since neither server gives it a log folder. The apps strip server addresses, IP addresses and access tokens out before sending, each user is limited to 10 reports an hour at 1 MB each, and turning this off makes the button in the apps go gray.
 
 ## Scheduled tasks
 
@@ -174,6 +195,7 @@ All of these live under Dashboard > Scheduled Tasks and can be run by hand:
 | Moonfin Studio Images Sync | Downloads studio logos from TMDB |
 | Moonfin Anime Markers Sync | Fetches filler, canon and recap data for the anime in your library. Runs nightly, never at startup, and stops after 45 minutes. On both servers |
 | Moonfin Seasonal Keywords Sync | Looks up each movie's TMDB keywords for the seasonal row, refreshing a movie every 180 days. Runs at startup and daily at 4:00, and needs the server-wide TMDB key |
+| Moonfin Smart Search Index | Indexes the library, and the most popular TMDB titles when the server-wide TMDB key is set, for Smart Search. Runs at startup and daily at 3:00, only indexes what changed, and does nothing while Smart Search is off |
 
 ## What differs on Emby
 
@@ -184,16 +206,16 @@ Almost everything works the same on both servers. The differences:
 | Moonfin button in the server's own web header | Yes, with the File Transformation plugin | No, Emby has no way to inject it. Open `/Moonfin/Web/` directly |
 | Audiobook bookmarks and notes synced through the server | Yes | No |
 | Moonfin Recommends for similar items | Yes, and on Jellyfin 12 for every client, the stock web interface included | No |
-| Settings backup and the restore banner | Yes | No |
-| Isolate the web app for PSP games | Yes | No |
 | Box art sizes for shaping each system's grid, and checksum matching for headered, interleaved and byte-swapped ROMs | Yes | No, artwork is matched by file name |
 | Moonfin Custom Lists Sync task | Yes | No, custom rows refresh when someone loads them |
 | Seasonal row, owned movies | Works from Jellyfin's own keyword tags, and the Seasonal Keywords Sync task fills in the rest | Needs the server-wide TMDB key and the Seasonal Keywords Sync task, since Emby stores no keywords |
+| Smart Search, library matches | Uses plot, genres, cast and Jellyfin's TMDB keyword tags | Uses plot, genres and cast, since Emby stores no keywords |
 | Admin default for the Friends button | Yes | No |
+| Watch Parties, the choice of starting SyncPlay groups instead | Yes | No, Emby has no SyncPlay |
 | Settings File Repair | Scheduled task | Runs at startup automatically, plus a manual task |
 | Client log upload from the apps ("Send report to server") | Yes, Jellyfin has its own endpoint, so the plugin isn't needed | Yes, but only through this plugin, since Emby has no endpoint for it. Needs **Enable client log upload** |
-| Everything else: sync, Seerr, notifications, ratings, list rows, anime filler, recap and Subbed/Dubbed markers, retro games with saves and self-hosted cores, themes, messages, collection ordering, active downloads | Yes | Yes |
+| Everything else: sync, settings backup and the restore banner, Seerr and its webhook status, notifications, ratings, list rows, anime filler, recap and Subbed/Dubbed markers, retro games with saves, self-hosted cores and PSP isolation, themes, messages, watch parties, collection ordering, active downloads | Yes | Yes |
 
 ## Where the data lives
 
-User settings, Seerr sessions, themes, saves and caches are in a `Moonfin` folder under your server's plugin configuration directory. Your own choices from this page are in an XML file next to it, and on Jellyfin a spare copy of that file sits inside the `Moonfin` folder. Both, with backup and reset advice, are on [Data Locations](Data-Locations).
+User settings, Seerr sessions, themes, saves and caches are in a `Moonfin` folder under your server's plugin configuration directory. Your own choices from this page are in an XML file next to it, and a spare copy of that file sits inside the `Moonfin` folder. Both, with backup and reset advice, are on [Data Locations](Data-Locations).

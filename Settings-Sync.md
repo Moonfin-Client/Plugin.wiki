@@ -152,6 +152,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
 | `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
 | `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
+| `seasonalRowAllYear` | bool | Show the seasonal row outside the holiday dates too, a different shown holiday each day. Off by default |
 | `homeBackdropEnabled` | bool | Show the backdrop behind the home screen |
 | `homeBackdropStyle` | string | How TV and desktop draw the home backdrop (fullScreen, corner, top). Off is written as `homeBackdropEnabled` false |
 | `detailsBackdropEnabled` | bool | Show the backdrop behind the Classic details screen |
@@ -205,7 +206,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `showFavoritesButton` | bool | Show the favorites button |
 | `showLiveTvButton` | bool | Show the Live TV button in the navigation. Clients with no Live TV hide it regardless |
 | `showCastButton` | bool | Show the cast button |
-| `showSyncPlayButton` | bool | Show the SyncPlay button |
+| `showSyncPlayButton` | bool | Show the Watch Parties button, which was the SyncPlay button |
 | `showLibrariesInToolbar` | bool | Show libraries in the toolbar |
 | `shuffleContentType` | string | What shuffle pulls from (movies, shows, both) |
 | `showDownloadsButton` | bool | Show the downloads button in the navigation |
@@ -475,13 +476,13 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `screensaverSize` | string | Screensaver Component Size (thumbnail, small, medium, large) |
 | `screensaverTimeout` | string | Idle time before the screensaver starts |
 
-### SyncPlay
+### Watch Parties and SyncPlay
 
 | Setting | Type | Description |
 |---------|------|-------------|
 | `syncPlayAdvancedCorrectionEnabled` | bool | Enable fine-grained sync logic |
 | `syncPlayEnableSyncCorrection` | bool | Automatically adjust playback to stay in sync |
-| `syncPlayEnabled` | bool | Enable group watching features |
+| `syncPlayEnabled` | bool | The Watch Parties switch. It turns watching together on or off, Moonbase's watch parties and SyncPlay alike, and the Watch Parties button only shows while it's on. The name is left over from when it only covered SyncPlay |
 | `syncPlayExtraTimeOffset` | double | A fixed offset added to the group position, for displays that lag |
 | `syncPlayMaxDelaySpeedToSync` | double | Largest drift still corrected by changing speed instead of seeking, in milliseconds |
 | `syncPlayMinDelaySkipToSync` | double | Smallest drift that triggers a seek correction, in milliseconds |
@@ -489,6 +490,9 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `syncPlaySpeedToSyncDuration` | double | How long a speed correction runs, in milliseconds |
 | `syncPlayUseSkipToSync` | bool | Use seeking to sync |
 | `syncPlayUseSpeedToSync` | bool | Use playback speed adjustment to sync |
+| `watchPartyAlerts` | bool | Party alerts: hear when someone on the server starts a party the user can watch. Off by default. Moonbase reads it from the user's `global` profile to decide who gets the push |
+| `watchPartyChatOverlay` | bool | Show new chat messages over the video for a few seconds. On by default |
+| `watchPartyService` | string | What a Jellyfin user starts: `moonbase` (a watch party, the default) or `syncplay`. Rooms of both kinds can be joined either way |
 
 ### Calendars
 

@@ -46,7 +46,7 @@ One file per user, named with that user's id.
 | `emulatorjs/data/` | The installed EmulatorJS runtime, when an admin chose to self-host the cores. See [Retro Games](Retro-Games) |
 | `gamemeta/{platform}.rdb` | Game metadata databases. Jellyfin only |
 | `livetv-incomplete-recordings.json` | Which recordings came out incomplete, which were kept as complete, and the later showings Moonbase is trying to record |
-| `config-backup/Moonfin.Server.xml` | A spare copy of the admin configuration, used by the restore banner. Jellyfin only. See below |
+| `config-backup/Moonfin.Server.xml` | A spare copy of the admin configuration, used by the restore banner. On Emby it's `config-backup/Emby.Plugins.Moonfin.xml`. See below |
 | `quarantine/` | Files the repair task could not recover, kept under `settings/`, `notifications/`, and `seerr-sessions/` |
 
 ### Caches
@@ -68,6 +68,7 @@ These are rebuilt on demand and are safe to delete if you want to force a refres
 | `anime_id_mapping.json` | A table that links anime ids to MyAnimeList, used for recap lookups |
 | `studio_logos/` | Downloaded studio logo images |
 | `game_thumbs/` | Downloaded game box art |
+| `smart-search/` | The [Smart Search](Smart-Search) model, the library and TMDB catalog indexes, and cached TMDB keywords and cast. About 135 MB with the English model, or about 535 MB with Multilingual. Deleting it means the next run downloads and indexes everything again, which takes a while on small servers |
 
 ## The admin configuration is stored separately
 
@@ -78,7 +79,7 @@ The settings you set on the plugin config page are not in the `Moonfin` folder. 
 
 That file holds the server-wide values such as API keys, the Seerr URL, and the admin default settings. It is the file to keep if you want to preserve your server configuration without carrying over per-user data.
 
-On Jellyfin, Moonbase also keeps a copy of it at `Moonfin/config-backup/Moonfin.Server.xml`. The copy is refreshed at every startup, but only while your settings aren't all defaults, so a reset never overwrites the last good copy. If the live file ever comes back as defaults, the plugin page offers to restore it. See [Common Problems](Common-Problems#server-settings-came-back-as-defaults).
+Moonbase also keeps a copy of it at `Moonfin/config-backup/Moonfin.Server.xml`, or `Emby.Plugins.Moonfin.xml` on Emby. The copy is refreshed at every startup, but only while your settings aren't all defaults, so a reset never overwrites the last good copy. If the live file ever comes back as defaults, the plugin page offers to restore it. See [Common Problems](Common-Problems#server-settings-came-back-as-defaults).
 
 ## Backing up and resetting
 

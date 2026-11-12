@@ -9,6 +9,8 @@ New here? Start with **Installation**, then the **Admin Guide**. The [README](ht
 - **[Installation](Installation)** the Jellyfin catalog route, the Emby zip, the first things to switch on, updating and uninstalling.
 - **[Admin Guide](Admin-Guide)** the plugin page tab by tab in plain words, the scheduled tasks, and what differs on Emby.
 - **[Seerr Setup](Seerr-Setup)** the five-minute guide to connecting Seerr.
+- **[Smart Search](Smart-Search)** searching with plain sentences, the English and Multilingual models, what it costs your server, and Raspberry Pi advice.
+- **[Watch Parties](Watch-Parties)** watching together on Jellyfin, Emby and Plex: the settings, who can see a room, invite links and party alerts.
 - **[Common Problems](Common-Problems)** plain fixes for catalog, web app, header button, sync, reset settings, Seerr, ratings, rows, the seasonal row, anime markers and games trouble.
 - **[Retro Games](Retro-Games)** game libraries, folder names, cores, ROMs, BIOS, saves and in-browser play.
 - **[Themes](Themes)** picking a theme, the theme editor and custom theme uploads.

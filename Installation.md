@@ -13,7 +13,7 @@ If someone else runs your server, send them this page. Nothing here happens on a
 | **Silo** | A build from 2026-10-28 or newer, on Linux | Silo's plugin catalog, or a file you upload |
 | **Plex** | Any Plex Media Server | A Docker container next to Plex |
 
-Moonbase for Silo and Plex does less than the Jellyfin and Emby plugins, because neither server lets it read your library. It covers settings sync, admin defaults, MDBList ratings and TMDB reviews, server messages, uploaded themes and each user's own collection order. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has the full list and the known limits.
+Moonbase for Silo does less than the Jellyfin and Emby plugins, because Silo doesn't let it read your library. It covers settings sync, admin defaults, MDBList ratings and TMDB reviews, server messages, uploaded themes and each user's own collection order. Moonbase for Plex reads your library through Plex as each person, so on top of that it has Seerr, Smart Search, the calendar with reminders, Watch Parties, poster labels, similar titles, IMDb and TMDB charts, custom lists, MDBList's official lists, anime filler and recap markers and retro games. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has the full list and the known limits.
 
 ## Jellyfin
 
@@ -57,8 +57,8 @@ If your plugins folder is read-only or managed by something else, like a NixOS o
 The Emby plugin is a zip you extract, not a catalog plugin.
 
 1. Download the newest `Moonfin.Emby-<version>.zip` from the [Releases page](https://github.com/Moonfin-Client/Plugin/releases/latest).
-2. Extract it. You get `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and a folder called `web`.
-3. Copy all three into Emby's plugins folder, directly, not inside a subfolder:
+2. Extract it. You get `Emby.Plugins.Moonfin.dll` and a folder called `web`.
+3. Copy both into Emby's plugins folder, directly, not inside a subfolder:
 
    | Install type | Plugins folder |
    |---|---|
@@ -83,6 +83,8 @@ To install it by hand instead, download `Moonbase.Silo-<version>-linux-amd64` (o
 
 Connect your Moonfin apps to Silo's own address, usually port 8090, not its Jellyfin-compatible one. The apps find Moonbase by themselves.
 
+Moonbase serves Moonfin Web on Silo too. Open it from Plugin Apps > **Moonfin**, which links to it, and it signs in to Silo.
+
 ## Plex
 
 Plex has no plugin system, so Moonbase for Plex is a small service that runs next to Plex Media Server, on the same machine or any machine that can reach it.
@@ -99,6 +101,8 @@ Plex has no plugin system, so Moonbase for Plex is a small service that runs nex
 
    On Unraid, TrueNAS or Synology, add a container from `ghcr.io/moonfin-client/moonbase-plex:latest` with the same port, variable and volume. The image runs on amd64 and arm64.
 2. Open `http://<host>:32500/admin` and sign in with the Plex account that owns the server. Until the owner signs in once, your shared users and Home members can't use Moonbase.
+
+Moonfin Web is at `http://<host>:32500/Moonfin/Web/`. It offers your Plex server and you sign in with your Plex account.
 
 The apps look for Moonbase on port 32500 of your Plex server's address. If it runs somewhere else, set its address in each app under Settings > Account > Settings Sync > **Moonbase Address**. Don't forward port 32500 to the internet. For use away from home, put it behind a reverse proxy with HTTPS or reach it over a VPN. The [Silo and Plex guide](https://github.com/Moonfin-Client/Plugin/blob/master/Go/README.md) has a Docker Compose example and the other settings.
 
@@ -143,7 +147,7 @@ Your users' settings, Seerr sessions, themes and game saves are kept across upda
 ## Uninstalling
 
 - **Jellyfin:** Dashboard > Plugins > My Plugins > Moonbase > **Uninstall**, then restart.
-- **Emby:** delete `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and the `web` folder from the plugins folder, then restart.
+- **Emby:** delete `Emby.Plugins.Moonfin.dll` and the `web` folder from the plugins folder, plus `SharpCompress.dll` if an older version left one there, then restart.
 - **Silo:** uninstall Moonbase from Silo's plugin page. On Silo this also deletes its data, which lives in Silo's database.
 - **Plex:** remove the `moonbase-plex` container, and its volume to remove the data too. Signing out the "Moonbase" device in your Plex account's authorized devices revokes the owner token it kept.
 

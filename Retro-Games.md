@@ -62,6 +62,7 @@ Good to know:
 
 - Only systems Moonfin has a core for are listed. Games RomM shows without a file are skipped.
 - A zipped ROM is unpacked on the server, the same as in a folder library. RomM has to have scanned the zip so its contents are known, so rescan in RomM if a zipped game is missing.
+- A PlayStation game that's a `.cue` with its tracks, or several discs with an `.m3u`, is sent as one `.zip` holding every file. A PlayStation `.7z` is repacked as a `.zip` on the server, the same as in a folder library.
 - Until someone links their own RomM account, their saved games stay in Moonbase, the same as folder games.
 - If RomM goes offline, the library keeps showing the games it last saw, and artwork that was already fetched is kept. After a server restart the library stays empty until RomM answers again.
 - The token is stored on the server only, and only admins can read the plugin's settings.
@@ -82,6 +83,25 @@ People who don't link keep using the admin's token, and their saves stay in Moon
 Unlinking makes Moonbase forget the key. The key itself stays in RomM until you remove it there under your API tokens, because Moonbase doesn't ask for the permission that would let it remove keys. That permission would also let it change your RomM password.
 
 The approval link uses the RomM address from the admin settings. If that's an address only the server can reach, like a Docker container name, people need to open RomM the way they normally do and enter the code there.
+
+## On Plex
+
+Moonbase for Plex runs retro games too, from the **Games** tab of its own admin page. Plex has no library type for games, so a game library is a Plex library whose folders Moonbase reads itself:
+
+1. Add a Plex library for your games, such as **Other Videos** pointed at your ROM folder, and pick it under **Game libraries**. Plex won't list the ROMs, which is fine.
+2. Mount the same folder into the Moonbase for Plex container, read-only and at the path Plex uses, for example `-v /mnt/media/Games:/data/Games:ro`.
+3. If Moonbase sees a folder at another path than Plex does, as with a Plex server on Windows, click **Add a path mapping** under the library picker and give the folder as Plex sees it and where Moonbase finds it. Add one for each folder that differs.
+
+For RomM, an empty Plex library is enough. Pick it under **Library for RomM games** and Moonbase fills it from RomM.
+
+The folder layout, system folder names, archives and BIOS files work the same as below. Only people a Plex library is shared with see its games, and saves, artwork and uploaded cores are kept in `games/` in Moonbase's `/config` volume.
+
+These aren't on Plex yet:
+
+- Game details from the libretro and LaunchBox databases, and the extra name matching behind them, so many arcade games have no artwork.
+- Arcade compatibility files and picking another core for one game.
+- Linking your own RomM account. Everyone plays RomM's games through the admin's token.
+- Installing the cores bundle from the admin page. Uploading the zip works.
 
 ## Naming your system folders
 
@@ -164,7 +184,7 @@ How a game plays depends on the client platform:
 
 PSP games need cross-origin isolation to start in a browser. The player page gets it on its own, but Moonfin Web loads the player in an iframe, and an iframe can only be isolated when the page above it is. If PSP games stop with an error in Moonfin Web, open the **Games** tab on the Moonbase plugin page, tick **Isolate the web app for PSP games**, Save, then reload Moonfin Web.
 
-- It's off by default, and it's Jellyfin only. Emby has no equivalent setting.
+- It's off by default, on Jellyfin and Emby alike.
 - It's applied per request, so there's no server restart, but an open Moonfin Web tab keeps the old behavior until you reload it.
 - It only changes how the server sends Moonfin Web itself (the page at `/Moonfin/Web/`).
 - Once it's on, anything cross-origin you've added to the web client has to allow isolation too, or the browser blocks it.
@@ -246,7 +266,7 @@ To back up saves, copy the `saves` folder. To move a user's progress to another 
 ## ROMs, archives, and BIOS files
 
 - ROMs stream to the player with range support, so large files can seek and resume.
-- `.zip` and `.7z` archives work, with one ROM per archive. The server extracts them on the fly and leaves the original untouched. The `.7z` support uses the bundled SharpCompress library.
+- `.zip` and `.7z` archives work, with one ROM per archive. The server extracts them on the fly and leaves the original untouched. The `.7z` support uses SharpCompress, which comes with the Jellyfin plugin and is built into Emby.
 - PlayStation archives are the exception, since a disc can be a `.cue` plus several `.bin` tracks. The server sends the whole set: a `.zip` goes out as it is, and a `.7z` or a loose `.cue` with its tracks goes out as an uncompressed `.zip` built as it streams, so there's no size limit.
 - A BIOS is any non-ROM file at the top of a system folder, with an extension like `.bin`, `.bios`, `.rom`, `.img`, `.sys`, or `.bs`. When a game needs one, the plugin lists it on the game and streams it to the player alongside the ROM. A `.bin` that a `.cue` in the same folder lists is a disc track, not a BIOS.
 

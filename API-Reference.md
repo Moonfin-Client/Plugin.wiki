@@ -16,13 +16,13 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. An optional `profile` query (`tv`, `desktop` or `mobile`) returns `defaultSettings` with that device's admin defaults layered over the Global ones. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload**. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, and `incompleteRecordingsSupported` follows **Detect incomplete recordings** |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. An optional `profile` query (`tv`, `desktop` or `mobile`) returns `defaultSettings` with that device's admin defaults layered over the Global ones. `messagesSupported` is on both servers. `recommendationsSupported` is Jellyfin only and follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is Emby only and follows **Enable client log upload**. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, `incompleteRecordingsSupported` follows **Detect incomplete recordings**, and `smartSearchEnabled` follows **Enable smart search** |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
 | DELETE | `/Moonfin/Settings` | Yes | Delete all of the current user's settings |
 | HEAD | `/Moonfin/Settings` | Yes | Check whether the current user has stored settings (200 or 404) |
-| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages. On Emby it answers `{ "supported": false, "transport": "websocket" }` and the same events ride the session websocket instead |
+| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages. On Emby it answers `{ "supported": false, "transport": "websocket" }` and the same events ride the session websocket instead. Moonbase for Plex holds the stream open too, and only sends calendar reminders on it |
 | GET, POST | `/Moonfin/Settings/{userId}` | Admin | Get or save another user's settings |
 | GET | `/Moonfin/Settings/Resolved/{profile}` | Yes | The resolved flat values for a profile (`global`, `desktop`, `mobile`, `tv`) |
 | POST, DELETE | `/Moonfin/Settings/Profile/{profile}` | Yes | Save or delete one device profile's overrides (`global` can't be deleted) |
@@ -33,7 +33,7 @@ See [Settings Sync](Settings-Sync) for the envelope shape and the full list of s
 
 ## Sign-in PINs
 
-A user's sign-in PIN, stored on the server so it follows them to every device. A PIN is four digits. Only a salted PBKDF2-SHA256 hash is kept, and the PIN is never sent back.
+A user's sign-in PIN, stored on the server so it follows them to every device. A PIN is four digits. Only a salted PBKDF2-SHA256 hash is kept, and the PIN is never sent back. Moonbase for Plex serves these routes too. Moonbase for Silo doesn't, since Silo keeps PINs on its profiles, so they answer `404` there and the apps use Silo's own.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -56,8 +56,8 @@ The first five wrong guesses are free. After that each one makes the user wait 3
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
 | GET | `/Moonfin/Admin/Pins` | Admin | Every user with whether they have a PIN, administrators first, for the Accounts tab |
 | PUT, DELETE | `/Moonfin/Users/{userId}/Pin` | Admin | Set or remove one user's PIN. Setting a PIN replaces the old one without asking for it and clears the wrong-guess count, which is how a forgotten PIN is reset |
-| GET | `/Moonfin/Admin/ConfigBackup` | Admin | Jellyfin only. Whether the plugin settings look like they were reset while a backup with real settings survives: `{ "looksReset": bool, "backupPath": "..." }`. The config page uses it to offer a restore |
-| POST | `/Moonfin/Admin/RestoreConfig` | Admin | Jellyfin only. Copy the backup over the live plugin settings. Returns `404` when there's no backup. Restart the server afterwards, since Jellyfin only reads the file at startup |
+| GET | `/Moonfin/Admin/ConfigBackup` | Admin | Whether the plugin settings look like they were reset while a backup with real settings survives: `{ "looksReset": bool, "backupPath": "..." }`. The config page uses it to offer a restore |
+| POST | `/Moonfin/Admin/RestoreConfig` | Admin | Copy the backup over the live plugin settings. Returns `404` when there's no backup. Restart the server afterwards, since it only reads the file at startup |
 
 ## Server messages
 
@@ -78,7 +78,7 @@ A message carries a title, a Markdown body, a colour, a delivery mode (an unread
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/Moonfin/MediaBar` | Yes | The resolved media bar items for the current user (`profile` query, default `global`) |
-| GET | `/Moonfin/Genres` | Yes | All genre names and ids across the user's movie and series libraries |
+| GET | `/Moonfin/Genres` | Yes | All genre names and ids across the user's movie and series libraries. Moonbase for Silo and Plex give each genre the id the app itself uses on that server, and answer `502` on a Silo build that can't list library items |
 | GET | `/Moonfin/Themes` | Yes | List uploaded custom themes |
 | GET | `/Moonfin/Themes/{themeId}` | Yes | Get one custom theme by id |
 | GET | `/Moonfin/Admin/Themes` | Admin | Theme metadata index for the admin panel |
@@ -89,7 +89,7 @@ See [Themes](Themes) for the editor and upload flow.
 
 ## Recommendations
 
-**Jellyfin only.**
+**Jellyfin, Emby and Moonbase for Plex.** Emby and Plex can't use Moonfin's scoring for their own similar items, so only Moonfin apps get it there, through this route. On Plex the items come back as Plex's own metadata.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -101,11 +101,13 @@ This endpoint works on every supported Jellyfin version. On Jellyfin 12 Moonbase
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Seasonal/Row` | Yes | The seasonal Home row for the calling user: holiday movies they own, plus Seerr suggestions. Optional `country` is the viewer's ISO alpha-2 code, `ZZ` for someone who picked Other, or empty to fall back to the server's. Answers `{ "holiday", "country", "items", "suggestions" }`, with `holiday` null when no holiday window is open. `items` are the same cards the browse endpoints return, and `suggestions` use the custom row item shape with a rating attached. On a failure it answers an empty row rather than an error |
+| GET | `/Moonfin/Seasonal/Row` | Yes | The seasonal Home row for the calling user: holiday movies they own, plus Seerr suggestions. Optional `country` is the viewer's ISO alpha-2 code, `ZZ` for someone who picked Other, or empty to fall back to the server's. Optional `allYear=true` also answers outside the holiday windows, with one of the user's shown holidays picked for the day, whatever its country. Answers `{ "holiday", "country", "items", "suggestions" }`, with `holiday` null when no holiday window is open and `allYear` isn't set. `items` are the same cards the browse endpoints return, and `suggestions` use the custom row item shape with a rating attached. On a failure it answers an empty row rather than an error |
 
 ## Anime markers
 
 Filler, canon and recap markers come from the cache the **Moonfin Anime Markers Sync** task fills. Subbed and Dubbed are read from the audio tracks in the files.
+
+Moonbase for Plex serves these routes too, with Plex ratingKeys as ids, and runs the sync every night at 4:00. It also has `GET /Moonfin/AnimeMarkers/Search` (admin), which finds a series by name for the Preview tool, since its admin page can't search Plex.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -156,6 +158,14 @@ Incomplete recording detection and re-recording. The settings are server-wide an
 | GET | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Live TV access | The server-wide settings |
 | POST | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Admin | Change the server-wide settings |
 
+## Smart search
+
+Answers `404` while **Enable smart search** is off. See [Smart Search](Smart-Search).
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/SmartSearch` | Yes | Library items and Seerr titles matching a plain sentence (`query`), up to `limit` of each (20 by default). Answers `Ready`, `Items` in the same trimmed card shape as the other Moonfin browse endpoints, and `Seerr` in the shape of Seerr's own search results. `Items` follows the user's library access and parental limit, and `Seerr` is empty unless Seerr is turned on. Before the first index is built it answers `Ready: false` with empty lists and starts the build. `debug=true` adds each result's score and how the query was read |
+
 ## TMDB
 
 These use the calling user's TMDB key, or the server-wide one, and answer `404` without either.
@@ -175,7 +185,7 @@ These use the calling user's TMDB key, or the server-wide one, and answer `404` 
 | GET | `/Moonfin/MdbList/KeyInfo` | Admin | Validate an MDBList API key and return the account's plan and remaining quota (backs the Test Key button, optional `key` query tests an unsaved key, otherwise the server-wide key is used) |
 | POST | `/Moonfin/MdbList/ClearCache` | Admin | Drop every cached MDBList rating so lookups refetch from the API |
 | GET | `/Moonfin/MdbList/Lists` | Yes | The cached catalog of MDBList official lists |
-| GET | `/Moonfin/MdbList/Lists/{slug}/Items` | Yes | Cached items for one official list (optional `mediatype`) |
+| GET | `/Moonfin/MdbList/Lists/{slug}/Items` | Yes | Cached items for one official list (optional `mediatype`). Moonbase for Plex serves both list routes too, fetching each list the first time it's asked for instead of on a schedule |
 | GET | `/Moonfin/Tmdb/EpisodeRating` | Yes | TMDB rating for one episode (`tmdbId`, `season`, `episode`) |
 | GET | `/Moonfin/Tmdb/SeasonRatings` | Yes | TMDB ratings for every episode in a season (`tmdbId`, `season`) |
 | GET | `/Moonfin/Tmdb/NextEpisode` | Yes | The next episode to air for a series (`tmdbId`), so clients can show an air date without Sonarr. Answers `{ "success", "airDate", "seasonNumber", "episodeNumber", "name" }`, or `success: false` with an `error` when there's no TMDB key or nothing is scheduled. Uses the user's TMDB key or the server-wide one, and caches each series for 6 hours for all users |
@@ -192,6 +202,8 @@ These use the calling user's TMDB key, or the server-wide one, and answer `404` 
 | GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. An optional `language` (a BCP 47 tag like `fr` or `pt-BR`) fetches MDBList, TMDB and Letterboxd rows in that language and caches each language apart. IMDb rows stay in English. Items without an overview get the overview, genres and runtime from TMDB in the server's metadata language. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
 | GET | `/Moonfin/Collections/{collectionId}/Order` | Yes | The current user's saved item order for a collection |
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
+
+Moonbase for Plex serves `CustomRows/Items` too. It doesn't filter outside titles by a managed Plex user's rating limits.
 
 ## Audiobook bookmarks and notes
 
@@ -212,6 +224,8 @@ All game endpoints require the game library feature to be enabled. See [Retro Ga
 
 A library backed by RomM answers the same endpoints. Its game ids look like `romm-12` and its BIOS ids like `romm-fw-3`, and the ROM and BIOS streams come from RomM through the server. For a user who linked their RomM account, those calls use that user's own RomM key, and the saves of RomM's games go to their RomM account. Save states are keyed `ejs-<core>-romm-<id>` or `lr-<core>-romm-<id>`, and battery saves (`kind=sram`) use the bare game id.
 
+Moonbase for Plex serves these routes too, for Plex libraries whose folders it reads itself. There, the artwork protocol, arcade compatibility, `Core`, `Cores/Install` and `Romm/Account` answer `404`, and the apps fall back to the plain `Thumb` artwork.
+
 The EmulatorJS player page takes an optional `sram` URL next to `save`. It loads that battery save when the game starts and skips it when `save` is given, since a save state already holds it. `window.moonfinGetSram()` returns the battery save as base64 for the app to upload on exit.
 
 | Method | Path | Auth | Description |
@@ -222,7 +236,7 @@ The EmulatorJS player page takes an optional `sram` URL next to `save`. It loads
 | GET | `/Moonfin/Games/{libraryId}/Games/{gameId}` | Yes | One game's full detail (ROM, core, BIOS) |
 | GET | `/Moonfin/Games/{libraryId}/Thumb/{gameId}` | Yes | Stream a game's box art or screenshot (`type` query), downloaded and cached on first request |
 | GET, HEAD | `/Moonfin/Games/{libraryId}/Rom/{token}` | Yes | Stream a ROM file, auto-extracting archives, with range support |
-| GET, HEAD | `/Moonfin/Games/{libraryId}/Rom/{token}/{fileName}` | Yes | Jellyfin only. The same stream with an explicit file name, which some cores need to identify the ROM |
+| GET, HEAD | `/Moonfin/Games/{libraryId}/Rom/{token}/{fileName}` | Yes | The same stream with an explicit file name, which some cores need to identify the ROM |
 | GET, HEAD | `/Moonfin/Games/{libraryId}/Bios/{token}` | Yes | Stream a BIOS file a core needs |
 | GET | `/Moonfin/Games/Cores/Status` | Yes | Whether the self-hosted emulator cores are installed or downloading |
 | POST | `/Moonfin/Games/Cores/Install` | Admin | Download and install the cores bundle in the background |
@@ -236,8 +250,8 @@ The EmulatorJS player page takes an optional `sram` URL next to `save`. It loads
 | GET | `/Moonfin/EmulatorJS/data/{**path}` | No | Self-hosted EmulatorJS runtime files, with a CDN fallback when not installed |
 | GET | `/Moonfin/Games/Debug` | Admin | Diagnostics for game library detection |
 | POST | `/Moonfin/Games/Romm/Test` | Admin | Check a RomM address and token from the admin page before saving them. Body `{"url", "token"}` |
-| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Jellyfin only. Pin one game to a specific core |
-| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Jellyfin only. Pin one game to the native or EmulatorJS backend |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Core` | Yes | Jellyfin and Emby. Pin one game to a specific core |
+| PUT | `/Moonfin/Games/{libraryId}/Games/{gameId}/Backend` | Yes | Pin one game to the native or EmulatorJS backend |
 
 ### Artwork
 
@@ -273,7 +287,7 @@ Manifest entries carry each image's `width` and `height`, and ArtworkCapabilitie
 
 ## Client logs
 
-**Emby only.** Jellyfin has `POST /ClientLog/Document` of its own and Moonfin uses that there. Emby has no equivalent anywhere in its API, so the plugin provides one, which is what makes the app's **Send report to server** button work on Emby.
+**Emby, and Moonbase for Silo and Plex.** Jellyfin has `POST /ClientLog/Document` of its own and Moonfin uses that there. Emby has no equivalent anywhere in its API, so the plugin provides one, which is what makes the app's **Send report to server** button work on Emby. Silo and Plex have none either, so Moonbase for them takes reports the same way and writes each one to its own log, since neither server gives it a log folder.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
@@ -290,9 +304,9 @@ Not admin-only on purpose: crash reports come from whichever user hit the bug. T
 | GET | `/Moonfin/Seerr/Status` | Yes | Whether Seerr is enabled and the current user's session status |
 | GET | `/Moonfin/Seerr/Validate` | Yes | Confirm the stored session is still valid |
 | DELETE | `/Moonfin/Seerr/Logout` | Yes | Log out and clear the stored session |
-| GET | `/Moonfin/Seerr/Radarr/Calendar` | Yes | The upcoming Radarr calendar (optional `start` and `end`). The server reads the Radarr connection from Seerr with a stored Seerr admin session and calls Radarr itself, so the API key stays on the server and remote clients still see it. Returns `503` when Seerr is off or no Seerr admin has signed in through Moonfin, and `404` when Seerr has no Radarr server. It uses Seerr's regular (non-4K) default Radarr, and when Seerr's internal address for it can't be reached it tries the External URL set in Seerr, but only over https or when that address is on the local network |
-| GET | `/Moonfin/Seerr/Sonarr/Calendar` | Yes | The same for Sonarr. Clients try it first for a series' next air date and fall back to TMDB |
 | GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session. For a user with a parental limit, titles above it and unrated ones are left out of discover, search, recommendations, credits and collection results, and opening, requesting or watchlisting one answers `403`. The rating comes from TMDB, so without a TMDB key such a user gets nothing |
+
+Moonbase for Plex serves these routes too. Its `Login` takes `{"authType": "plex", "authToken": "<plex.tv token>"}` or local credentials, and refuses a Plex sign-in whose Seerr account belongs to someone else. It has no parental filter and no webhook.
 
 See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.
 
@@ -316,6 +330,70 @@ See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign
 | `variant` | string | Always `seerr` on current versions |
 | `userEnabled` | bool | Whether the user has Seerr enabled in their own settings |
 
+## Calendar
+
+How the feature works for admins is on [Calendar](Calendar). Moonbase for Plex answers the two calendar routes from the Sonarr and Radarr set on its admin page, and serves the reminder routes too. It checks Plex for arrivals every 2 minutes while anyone has a reminder.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Seerr/Radarr/Calendar` | Yes | The Radarr calendar from `start` to `end` (`yyyy-MM-dd`), trimmed to the **Days back** and **Days ahead** window, with optional `unmonitored=true`. The server reads the Radarr connection from Seerr through a stored Seerr admin session and calls Radarr itself, so the API key stays on the server and remote clients still see it. Each movie in one of the caller's libraries gains `moonfinItemId` and `moonfinLibraryIds`. One answer from Radarr is reused for **Cache minutes**. Returns `403` when **Who can see the calendar** is Admins only and the caller isn't an admin, `503` when Seerr is off or no Seerr admin has signed in through Moonfin, and `404` when Seerr has no Radarr server. It uses Seerr's regular (non-4K) default Radarr, and when Seerr's internal address for it can't be reached it tries the External URL set in Seerr, but only over https or when that address is on the local network |
+| GET | `/Moonfin/Seerr/Sonarr/Calendar` | Yes | The same for Sonarr, with each episode's series and images included. An episode whose series is in the caller's libraries gains `moonfinItemId` (the series) and `moonfinLibraryIds`, plus `moonfinEpisodeId` when the episode itself is on the server. Clients also use it for a series' next air date and fall back to TMDB |
+| GET | `/Moonfin/Calendar/Reminders` | Yes | The caller's reminders as `{"reminders": [...]}`. Each has a `key`, `kind` (`episode` or `movie`), `tvdbId`, `tmdbId`, `imdbId`, `seasonNumber`, `episodeNumber`, `title`, `subtitle` and `createdAt` |
+| POST | `/Moonfin/Calendar/Reminders` | Yes | Saves a reminder from those fields and returns it with its `key` (`episode:<tvdb>:<season>:<episode>`, `movie:<tmdb>` or `movie:imdb:<id>`). Saving the same title again keeps the first `createdAt`. Returns `400` when the fields can't make a key or the caller already has 500 |
+| DELETE | `/Moonfin/Calendar/Reminders/{key}` | Yes | Removes one reminder. A reminder is also removed when it fires, which happens as a `seerrNotification` on the live stream plus a push when its title lands in the library |
+
+The Ping answer carries `calendarAvailable` (false when Seerr is off, or the caller is turned away by Admins only), `calendarDaysBack`, `calendarDaysAhead` and `calendarReminders`.
+
+## Watch Parties
+
+How the feature works for admins is on [Watch Parties](Watch-Parties). Moonbase for Plex serves the same routes from the companion, with the Plex server token as `X-Plex-Token`. The Silo build doesn't serve them.
+
+- Room calls also send `X-Moonfin-Room-Token`, the `token` from the create or join answer. It belongs to one user on one device, and a token that isn't the caller's answers `403`.
+- JSON keys are snake_case, positions are seconds as doubles, and times are ISO 8601 UTC with milliseconds. The room and message shapes follow Silo's watch-together protocol, with a few additions such as member `status`, `anchor_at`, `has_pin`, `invite_url` and the chat, reaction and notice messages.
+- Errors answer `{"code", "message"}`. The codes are `disabled`, `pin_required`, `wrong_pin`, `no_access`, `not_host` and `not_allowed` (`403`), `not_found` (`404`), `full` (`409`), `too_many_attempts` (`429`, with `retry_after_seconds` and a `Retry-After` header), `rate_limited` (`429`) and `bad_request` (`400`).
+- Every route but `/Config` answers `403` `disabled` while **Turn on Watch Parties** is off, so a `404` on `/Config` means a Moonbase without Watch Parties.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/WatchParty/Config` | Yes | `{"enabled", "chat", "reactions", "alerts", "everyone_control_allowed", "max_members", "version"}`, answered whether Watch Parties are on or off |
+| GET | `/Moonfin/WatchParty/Time` | Yes | `{"server_time"}`, the clock players line up against |
+| GET | `/Moonfin/WatchParty/Rooms` | Yes | `{"rooms": [...]}`, the open rooms the caller can watch. A summary has no code, so a listed room is joined by `room_id`. Rooms whose item the caller can't play are left out, and lobbies with nothing picked are listed |
+| POST | `/Moonfin/WatchParty/Rooms` | Yes | Create a room. Body `{"content_id"?, "pin"?, "guest_control_policy"?}`. Answers `{"room", "token"}`. It closes any other room the caller hosts |
+| POST | `/Moonfin/WatchParty/Join` | Yes | Join by `code` (case doesn't matter, spaces and dashes are ignored) or `room_id`, plus `pin` when the room has one. Answers `{"room", "token"}` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Stage` | Host | Pick the item (`content_id`) and end voting |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Start` | Host | Start from `position_seconds` (default 0). Everyone loads the item, and once every connected member is ready, or after 10 seconds, a 3 second countdown starts playback |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Stop` | Host | Back to the lobby with the same item picked. A run also returns to the lobby on its own when the item ends |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Policy` | Host | `guest_control_policy`: `host_only`, `guests_can_pause` or `everyone`. `everyone` answers `not_allowed` when the admin turned it off |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Pin` | Host | Set a room PIN of 4 to 8 digits, or `null` to remove it |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Voting` | Host | Turn the vote on what to watch on or off (`voting`) |
+| GET | `/Moonfin/WatchParty/Rooms/{id}/Suggestions` | Member | The titles up for a vote, each `{"id", "content_id", "title", "subtitle", "vote_count", "voted_by_me", "created_at"}` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Suggestions` | Host | Add a title to the vote (`content_id`). Answers `204` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Suggestions/{sid}/Vote` | Member | Vote, or take the vote back, with `voted`. Answers `204` |
+| DELETE | `/Moonfin/WatchParty/Rooms/{id}/Suggestions/{sid}` | Host | Take a title out of the vote. Answers `204` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Promote` | Host | Hand the room to another member (`member_id`) |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Remove` | Host | Take a member out (`member_id`). Answers `204` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Close` | Host | End the room for everyone. Answers `204` |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Leave` | Member | Leave. A leaving host hands the room to the earliest member who joined. Answers `204` |
+| GET | `/Moonfin/WatchParty/Rooms/{id}/Events` | Member | The long poll. `cursor` is the last cursor seen and `wait` the seconds to hold, capped at 25. Answers `{"cursor", "messages", "reset"?}` as soon as there's something newer. The first call (no cursor, or 0) answers at once with a `snapshot` and the last 50 chat messages. A cursor older than the last 200 messages gets `reset: true` and a fresh snapshot |
+| POST | `/Moonfin/WatchParty/Rooms/{id}/Messages` | Member | Send `{"messages": [...]}`: `ping`, `transport_request`, `state_report`, `buffering`, `attach_session`, `chat` or `reaction`. Answers `{"messages": [...]}` with any replies, such as the `pong` |
+
+In the Auth column, **Member** needs the caller's room token, and **Host** also needs the caller to be the room's host, otherwise it answers `not_host`. Under `everyone`, guests may also play, pause and seek through `transport_request`. Events sends `snapshot` (rendered for each member), `transport_command` (with `execute_at` on the server clock and the name of whoever asked), `suggestions_update`, `chat`, `chat_history`, `reaction` (`love`, `haha`, `wow`, `sad`, `fire` or `popcorn`), `notice` (`joined`, `left`, `host_changed`, `policy_changed`, `switched` or `no_access`), `error`, `removed` and `room_closed`. A member is shown as away after 35 seconds without an Events call, and removed after 120. Chat is capped at 500 characters and one message a second with bursts of 5, reactions at 4 a second, and transport requests at 10 a second.
+
+The admin routes, used by the **Live rooms** list:
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Admin/WatchParty/Rooms` | Admin | `{"rooms": [...]}`, every open room with `room_id`, `code`, `host_name`, `phase`, `playback_state`, `position_seconds`, `content_title`, `content_label`, `has_pin`, `created_at` and its members with their user ids, `connected` and `status` |
+| POST | `/Moonfin/Admin/WatchParty/Rooms/{id}/Close` | Admin | Close a room for everyone |
+| POST | `/Moonfin/Admin/WatchParty/Rooms/{id}/Remove` | Admin | Take a member out. Body `{"member_id"}` |
+
+The invite page:
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Party/{code}` | No | The invite page, as HTML with Open Graph tags for link previews. It never looks the code up, so it shows no title, host or members, only the server's name and address, the code, and an **Open in Moonfin** button that opens `moonfin://party?server=<server id>&code=<code>&address=<public address>`. Anything that can't be a room code answers `404` |
+| GET | `/Moonfin/Party/preview.png` | No | The 1200x630 link preview image |
+
 ## Notifications (Seerr and new media)
 
 | Method | Path | Auth | Description |
@@ -325,6 +403,8 @@ See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign
 | GET | `/Moonfin/Notifications/WebhookInfo` | Admin | The Seerr webhook URL, secret, supported types, and provisioning status |
 | POST | `/Moonfin/Notifications/Reprovision` | Admin | Re-register Moonfin's webhook in Seerr immediately |
 | POST | `/Moonfin/Seerr/Webhook` | No (shared secret) | Inbound Seerr webhook, authenticated by the `secret` query or `X-Moonfin-Webhook-Secret` header |
+
+Moonbase for Plex only serves `Notifications/Register`, for calendar reminder pushes.
 
 ## Web hosting and discovery
 

@@ -8,7 +8,7 @@ The short version: you tell Moonbase where Seerr lives, once, on the server. Aft
 
 You need three things:
 
-1. **Moonbase installed** on your Jellyfin or Emby server. The [README](https://github.com/Moonfin-Client/Plugin#installation) covers that.
+1. **Moonbase installed** on your Jellyfin or Emby server, or Moonbase for Plex running next to your Plex server. The [README](https://github.com/Moonfin-Client/Plugin#installation) covers that.
 2. **A running Seerr instance.** If you don't have one yet, see [seerr.dev](https://seerr.dev).
 3. **Admin access** to your server dashboard, for step 1 only.
 
@@ -16,7 +16,7 @@ You need three things:
 
 This is done once, by the server admin:
 
-1. Open your server dashboard and go to Plugins > **Moonbase**.
+1. Open your server dashboard and go to Plugins > **Moonbase**. On Plex, open Moonbase for Plex's own admin page at `http://<host>:32500/admin`.
 2. Find the **Integrations** section and turn **Seerr** on.
 3. Enter your Seerr address in **Seerr URL**. Use the same address you open Seerr with in your own browser.
 4. Make sure **Moonbase Sync** is on. The Seerr integration needs it.
@@ -33,6 +33,8 @@ Each person does this once, on any of their devices:
 3. Sign in. Pick **Jellyfin** (or **Emby**) to use the same account you already sign in to Moonfin with, or **Local** if you have a separate Seerr account.
 
 Done. The sign-in is stored on the server and follows you to your other devices, so your TV, phone, and desktop are all connected now.
+
+**On Plex** the Moonfin app signs each person in to Seerr with their own Plex account when they sign in to the server, so most people never need this screen. Seerr has to use Plex sign-in and know them as a user of your Plex server. **Sign in with Plex** under Settings > Integrations > Seerr does the same by hand, and **Local** works too. The Roku and Smart TV apps don't support Seerr on Plex yet.
 
 On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs, first tick **Enable Plugin** under Settings > Integrations > Moonbase Plugin, then sign in under Settings > Integrations > Seerr. Their wiki pages have the details: [Roku](https://github.com/Moonfin-Client/Roku/wiki/Seerr-Setup), [Smart TV](https://github.com/Moonfin-Client/Smart-TV/wiki/Seerr-Setup).
 

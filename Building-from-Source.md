@@ -72,7 +72,7 @@ cd Plugin
 
 ## Step 3: Decide what to do about the web app
 
-Both plugins serve the Moonfin web app at `/Moonfin/Web/`, Jellyfin from `Jellyfin/frontend/` and Emby from `Emby/web/`. **The web app is not in this repository.** Only the theme editor under `frontend/theme/` is. You have three options:
+Both plugins serve the Moonfin web app at `/Moonfin/Web/`, Jellyfin from `Jellyfin/frontend/` and Emby from `Emby/web/`. Moonbase for Silo and Plex embeds the one in `Jellyfin/frontend/` when it's built with `make` in `Go/`, or the folder `WEB_BUNDLE` names. **The web app is not in this repository.** Only the theme editor under `frontend/theme/` is. You have three options:
 
 1. **Skip it.** If you only care about the server side, build without it. The plugin works, and `/Moonfin/Web/` answers 404 until a web bundle is added. The build script prints a warning and carries on.
 2. **Download it.** Every Moonfin-Core release attaches a ready-built web bundle named `moonfin-web-v<version>.tar.gz`. Get it from the [Moonfin-Core Releases page](https://github.com/Moonfin-Client/Moonfin-Core/releases/latest) and extract it so that `index.html` ends up directly inside `Jellyfin/frontend/` (and `Emby/web/` for Emby). Keep the existing `theme/` folder.
@@ -105,9 +105,9 @@ cd Emby
 pwsh ./build.ps1            # Windows
 ```
 
-The script compiles the plugin, copies the DLL and `SharpCompress.dll` (Emby doesn't ship it, and `.7z` ROM extraction needs it), bundles the `web` folder if present, and zips them.
+The script compiles the plugin, copies the DLL, bundles the `web` folder if present, and zips them. It leaves out `SharpCompress.dll`, since Emby has its own copy and won't load a different version.
 
-**Output:** `Emby/Moonfin.Emby-<version>.zip`, containing `Emby.Plugins.Moonfin.dll`, `SharpCompress.dll` and `web/`. The Emby build doesn't touch `manifest.json`, since Emby installs from a zip rather than a catalogue.
+**Output:** `Emby/Moonfin.Emby-<version>.zip`, containing `Emby.Plugins.Moonfin.dll` and `web/`. The Emby build doesn't touch `manifest.json`, since Emby installs from a zip rather than a catalogue.
 
 ## Step 6: Install your build
 
