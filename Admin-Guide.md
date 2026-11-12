@@ -44,7 +44,7 @@ Only matters for the web app at `/Moonfin/Web/`, apart from Public Server URL.
 
 **Calendar**
 
-- **Who can see the calendar** (Everyone or Admins only), **Days back** (14), **Days ahead** (90) and **Cache minutes** (5) for the apps' Sonarr and Radarr calendar. It reads them through Seerr, so it needs Seerr on and a Seerr admin signed in through a Moonfin app. [Calendar](Calendar) has the details.
+- **Who can see the calendar** (Everyone or Admins only), **Days back** (14), **Days ahead** (90) and **Cache minutes** (5) for the apps' Sonarr and Radarr calendar. Moonbase finds Sonarr and Radarr through Seerr and then reads their calendars directly, so it needs Seerr on, a Seerr admin signed in through a Moonfin app, and a media server that can reach Sonarr and Radarr at the addresses Seerr uses. [Calendar](Calendar) has the details.
 
 **Stuck downloads**
 

@@ -14,6 +14,16 @@ The apps show the Calendar button only when Moonbase says the calendar is availa
 
 Nobody else needs to sign in to Seerr to see the calendar. A user without their own Seerr session still gets the whole calendar, and only needs one to open the Seerr page of a title you don't have or to request it.
 
+### How Moonbase reaches Sonarr and Radarr
+
+Seerr only tells Moonbase where Sonarr and Radarr are. The calendar itself doesn't pass through Seerr.
+
+1. Moonbase uses the Seerr admin's session to read Seerr's Sonarr and Radarr settings: the address, port, URL base and API key.
+2. Moonbase asks Sonarr and Radarr for their calendars directly, from the Jellyfin or Emby server, with that API key.
+3. The answer is reused for **Cache minutes** by every user, and each user's **In library** marks are worked out on top of it.
+
+Because the request comes from the Jellyfin or Emby server and not from Seerr, that server has to reach Sonarr and Radarr at the address Seerr uses. This mostly trips up Docker setups. If Seerr talks to Sonarr as `sonarr:8989` on a Docker network that Jellyfin or Emby isn't on, that name won't resolve from Jellyfin or Emby. Put the media server on the same network, change the address in Seerr to one both can reach (like the host's LAN IP), or set an External URL for it in Seerr. Moonbase tries the External URL when the main address doesn't answer, but only when it's https or on the local network, so the API key never crosses the internet unencrypted.
+
 **On Plex**
 
 Moonbase for Plex reads the calendar straight from Sonarr and Radarr, so set them in the **Calendar** section of its admin page's Integrations tab: each one's URL and API key (Settings > General in Sonarr or Radarr). The URL has to be reachable from the Moonbase for Plex service, not from the apps. Until at least one of them is set, the Calendar stays hidden on Plex. The same Sonarr and Radarr also show why a requested download is stuck, see [Seerr Notifications](Seerr-Notifications#why-a-download-is-stuck).
@@ -53,6 +63,6 @@ Reminders work on Jellyfin, Emby and Plex. Moonbase for Plex checks the librarie
 
 **"No Sonarr or Radarr server is linked yet."** Seerr has no Sonarr or Radarr under Settings > Services, or on Plex neither one is set on the admin page.
 
-**"Couldn't load the calendar."** Moonbase couldn't get an answer from Sonarr or Radarr. Check that the address in Seerr (or on the Plex admin page) is reachable from the server. When Seerr's own address for Sonarr or Radarr doesn't answer, Moonbase tries the External URL set in Seerr, but only over https or when that address is on the local network. The server log names the address it tried.
+**"Couldn't load the calendar."** Moonbase couldn't get an answer from Sonarr or Radarr. Check that the address in Seerr (or on the Plex admin page) is reachable from the server, see [How Moonbase reaches Sonarr and Radarr](#how-moonbase-reaches-sonarr-and-radarr). When Seerr's own address for Sonarr or Radarr doesn't answer, Moonbase tries the External URL set in Seerr, but only over https or when that address is on the local network. The server log names the address it tried.
 
 The routes are listed in the [API Reference](API-Reference#calendar).
