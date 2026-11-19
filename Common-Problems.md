@@ -91,6 +91,9 @@ If no push ever reaches an Android phone, Seerr notifications and [party alerts]
 - Users turn them on under Settings > Appearance > Home Screen > Rows. The admin page has no default for these rows anymore, since the apps offer each one whenever the server can fill it.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.
 - **Empty or short rows for a user with a parental limit.** Custom rows are filtered by the user's parental rating limit, using the age rating TMDB has for each title, and under a limit a title with no known rating is left out. Without any TMDB key, that's every MDBList, IMDb and Letterboxd title. Paste a **Server-wide TMDB API Key** on the Integrations tab.
+- **The Streaming Services, JustWatch and newer TMDB rows are missing.** The apps only offer them with Moonbase 3.1.1 or newer. The JustWatch rows need an MDBList key and the others a TMDB key, the user's own or the server-wide one.
+- **A TMDB list row stops at 20 titles.** Update Moonbase. Older versions only read the list's first page, and now a row reads every page, up to 500 titles.
+- **MDBList rows show English descriptions in another language.** Update Moonbase. On Jellyfin and Emby the overview, genres and runtime now come from TMDB in the row's language.
 - **A big MDBList list never loads.** Update Moonbase and the app. A list of 450 or so items took longer to resolve than the app waited, and the server threw the work away when the app gave up. The app now waits longer, and on Jellyfin the server finishes the work in the background so the next load gets it.
 
 ## Ratings, rows or logos only update when I run the task by hand
@@ -140,6 +143,7 @@ Open the **Accounts** tab and use **Change PIN** or **Remove PIN** on that user.
 - **Enable retro games** on the Games tab, and tick the right **Game libraries**.
 - Folders inside the library must be named per system, one folder per console, using the names on [Retro Games](Retro-Games#naming-your-system-folders).
 - Admins can open `https://<server>/Moonfin/Games/Debug` in a browser while signed in. It lists what the plugin sees: whether games are enabled, which libraries are configured and whether their folders exist.
+- Game rows on Home need Moonbase 3.1.1 or newer.
 - On Smart TVs, games need webOS 5 or Tizen 5 and newer. Apple TV and iPhone play a fixed set of systems.
 
 ## PSP games won't start in the web app

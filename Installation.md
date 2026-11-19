@@ -79,7 +79,7 @@ The `web` folder must sit next to the dll. Without it the web app at `/Moonfin/W
 3. Install **Moonbase** from the catalog. Silo keeps it updated from then on.
 4. Set it up on the **Moonbase** page, from the menu at the top right of Silo's plugin page or from Plugin Apps in the admin menu. Use your admin account's primary profile, since Silo only treats that one as an admin there.
 
-To install it by hand instead, download `Moonbase.Silo-<version>-linux-amd64` (or `-linux-arm64`) from the [Silo and Plex release](https://github.com/Moonfin-Client/Plugin/releases/tag/go-3.0.0), check it against `SHA256SUMS`, and upload it on the same Catalog tab.
+To install it by hand instead, download `Moonbase.Silo-<version>-linux-amd64` (or `-linux-arm64`) from the [Silo and Plex release](https://github.com/Moonfin-Client/Plugin/releases/tag/go-3.1.0), check it against `SHA256SUMS`, and upload it on the same Catalog tab.
 
 Connect your Moonfin apps to Silo's own address, usually port 8090, not its Jellyfin-compatible one. The apps find Moonbase by themselves.
 

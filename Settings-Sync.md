@@ -245,6 +245,9 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `mediaBarExcludedGenres` | list | Genres to exclude |
 | `mediaBarNewReleaseBanner` | bool | Flag series that have a new season or new episodes that aired recently |
 | `mediaBarNewReleaseDays` | int | How many days after an episode airs it still counts as new, for the banner and the newReleases source (7, 14, 30, 60, 90) |
+| `mediaBarNewReleaseKinds` | string | Which titles the banner labels, comma separated (newSeries, newSeason, newEpisodes, newMovie) |
+| `mediaBarNewMovieDays` | int | How many days after its release a movie still counts as new (30, 60, 90, 120, 180, 365) |
+| `mediaBarNewMovieDetail` | bool | Show the movie's tagline under the New Movie label |
 | `mediaBarItemCount` | int | Number of items |
 | `mediaBarOpacity` | int | Overlay opacity |
 | `mediaBarOverlayColor` | string | Overlay color |
@@ -266,7 +269,7 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 |---------|------|-------------|
 | `homeSections` | list | The full home layout, including dynamic plugin sections. Newer clients prefer this |
 | `homeRowOrder` | list | The legacy ordered list of built-in rows |
-| `homeRowsStyle` | string | Home rows rendering style |
+| `homeRowsStyle` | string | Home rows rendering style (v1 for Classic, v2 for Modern, carousel) |
 | `homeRowsImageType` | string | Home rows image type (poster, thumb, banner) |
 | `homeRowsImageTypeOverride` | bool | Override the home rows image type |
 | `homeImageTypeContinueWatching` | string | Image type for the Continue Watching row |
@@ -358,6 +361,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `playlistsRowShowEpisodes` | bool | Show individual episodes in the playlists row |
 | `mediaBarTrailerCaptions` | bool | Show captions on media bar trailer previews |
 | `enableMultiServerLibraries` | bool | Aggregate libraries across servers |
+| `mergeLibrariesByType` | bool | With multi-server libraries on, show one Movies library and one TV Shows library for every server, listing a title several servers hold once |
 | `enableFolderView` | bool | Enable folder view. Only older apps read it. Current apps turn folder view on per library, and that stays on the device |
 | `showBookDiscoverTab` | bool | The discovery tab in book and audiobook libraries, which browses titles from Open Library and LibriVox |
 | `bookFoldersAsSeries` | bool | Use the folders books sit in as their series, instead of the books' metadata |
@@ -405,6 +409,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `favoritesViewStyle` | string | Favorites View (home, library) |
 | `groupItemsIntoCollections` | bool | Hide Collection associated library items when browsing libraries |
 | `hideBackdropsInLibraries` | bool | Hide backdrops when browsing libraries. Clients show it as a Library Backdrops switch that is on when this is false |
+| `hideLibraryWatchProgress` | bool | Hide watch progress on library posters |
+| `hideLibraryUnwatchedCount` | bool | Hide unwatched counts on library posters |
 | `libraryCardTitles` | bool | Titles Under Posters, the title and details under each card in library grids |
 | `libraryPosterSize` | string | Library Card Size (small, medium, large, extraLarge) |
 | `libraryStyle` | string | Video Library Style, the layout of the controls at the top of library pages (classic, modern, docked) |

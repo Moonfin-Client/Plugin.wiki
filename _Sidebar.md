@@ -7,6 +7,7 @@
 - [Admin Guide](Admin-Guide)
 - [Seerr Setup](Seerr-Setup)
 - [Calendar](Calendar)
+- [Home Rows](Home-Rows)
 - [Smart Search](Smart-Search)
 - [Watch Parties](Watch-Parties)
 - [Common Problems](Common-Problems)

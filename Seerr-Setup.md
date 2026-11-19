@@ -46,7 +46,7 @@ On Roku the menu is **Settings > Moonfin Plugin > Seerr**. On Samsung and LG TVs
 - Missing items on Collection pages, so you can request the parts of a collection you don't have yet.
 - Seerr availability badges on a show's seasons, and a Seerr Availability item in the detail screen's metadata row.
 - Radarr and Sonarr calendar rows on the home screen, and upcoming air dates on show pages, read from the Radarr and Sonarr servers Seerr is connected to.
-- Why a requested download is stuck, straight from Radarr or Sonarr, with **Get a different release** for admins and optional notifications when one gets stuck. See [Seerr Notifications](Seerr-Notifications#stuck-downloads).
+- Why a requested download is stuck, straight from Radarr or Sonarr, or what it's still waiting on, like an indexer search or the release date, with **Get a different release** for admins and optional notifications when one gets stuck. See [Seerr Notifications](Seerr-Notifications#stuck-downloads).
 - Optional NSFW filtering, and optional [notifications](Seerr-Notifications) when requests are approved or arrive.
 
 ## When something doesn't work

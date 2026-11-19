@@ -317,6 +317,16 @@ A game can be pinned to a specific core, or to the native or EmulatorJS backend,
 
 </details>
 
+## Game rows on Home
+
+The Moonfin apps can show a game library's newest games as Recently Added and Recently Released rows on Home. They need Moonbase 3.1.1 or newer.
+
+- **Recently Added** goes by when a ROM landed on the server, the later of the file's created and modified times, so a copy that kept its old dates can sort as older than it is. For a RomM library it's when RomM first listed the game.
+- **Recently Released** goes by release year and leaves out games without one. The year and description come from RomM or the LaunchBox database, so a game LaunchBox doesn't know only shows up in Recently Added.
+- On Plex, folder games have no year yet, so Recently Released only has RomM games there, and Recently Added goes by each file's modified time.
+
+The route is in the [API Reference](API-Reference#retro-games).
+
 ## Emulator cores for the web player
 
 "Cores" are the EmulatorJS runtime and the per-system emulator files, used wherever games play through the web player. The native cores the Android and desktop clients use are separate and are managed in the app under Settings > Playback > Emulator Cores.

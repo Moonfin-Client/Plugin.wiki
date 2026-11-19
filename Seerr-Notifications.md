@@ -119,9 +119,12 @@ Push is what gets a notification onto a phone whose Moonfin app is closed. Every
 
 By default Moonbase sends through the hosted Moonfin relay, so there is nothing to configure. The admin panel fields are all optional:
 
+- **Send push notifications through the hosted Moonfin relay**: on by default. With it off, nothing goes through the relay, so push only works with a service account below. The Ping answer's `pushSupported` follows it, and the apps don't set up push on a server that can't send one.
 - **Push Relay URL**: leave the default unless you run your own relay.
 - **Push Relay Key**: leave blank unless you were given a key of your own.
 - **Push Service Account** and **Push Service Account File Path**: paste or point at a Firebase service account JSON to send directly through your own Firebase project instead of the relay. Generate it in the Firebase console under Project Settings > Service accounts. A configured service account takes priority over the relay, and the file path takes priority over pasted JSON.
+
+On Emby these fields sit in their own Push Notifications section on the Integrations tab. Moonfin's [privacy policy](https://moonfin.io/privacy) covers the apps and Moonbase.
 
 Devices register their push token with the server when they sign in, and the token is dropped again on sign-out. Tokens Firebase reports as dead are pruned automatically, so a reinstalled or wiped device stops being a delivery target on its own.
 
@@ -138,6 +141,8 @@ In the Moonfin apps, open **Settings > Integrations > Seerr** (or whatever your 
 - **Issue updates**: new issues, replies, and resolutions. On by default.
 
 Turning any of them on for the first time on a phone or tablet also asks for the operating system notification permission.
+
+**Send Test Notification**, in the same Seerr settings, sends you a test notification as a banner in open apps and as a push to your phones and tablets, and says how many devices it was sent to. It needs Moonbase 3.1.1 or newer.
 
 The same preferences are available over the API: `GET` and `POST` `/Moonfin/Notifications/Prefs`.
 
@@ -158,7 +163,7 @@ Turn on **Notify when a request gets stuck** under Integrations > Stuck download
 
 ### Why a download is stuck
 
-On a request in the apps, Moonbase reads that title's queue from Radarr or Sonarr and passes on their own status for it, such as import blocked, failed or stalled, with their messages. Anyone signed in can see it, and server paths are cut out for everyone but admins. On Jellyfin and Emby it reads the same Radarr and Sonarr as the calendar, through Seerr. On Plex it reads the Sonarr and Radarr set in the Calendar section of the admin page.
+On a request in the apps, Moonbase reads that title's queue from Radarr or Sonarr and passes on their own status for it, such as import blocked, failed or stalled, with their messages. Anyone signed in can see it, and server paths are cut out for everyone but admins. When nothing is downloading yet, the apps say what Radarr or Sonarr is waiting on: **Searching indexers** while a search for the title is running, **Not found yet** with when Radarr last searched, **Not available yet**, or the release date. These need Moonbase 3.1.1 or newer. On Jellyfin and Emby it reads the same Radarr and Sonarr as the calendar, through Seerr. On Plex it reads the Sonarr and Radarr set in the Calendar section of the admin page.
 
 Admins also get **Get a different release**. Moonbase removes the download from the download client, blocklists that release and lets Radarr or Sonarr search for another. For a season pack, every episode that shares the download goes with it.
 
@@ -195,7 +200,7 @@ The routes are in the [API Reference](API-Reference#download-queue).
 
 **Availability notifications don't reach the requester.** Confirm your webhook payload includes `requestedBy_jellyfinUserId`. Re-provisioning rewrites the template for you.
 
-**In-app banners work but nothing shows when the app is closed.** That's push. Confirm the device granted notification permission, that it signed in after push was set up so its token is registered, and that you're on a phone or tablet rather than a TV or desktop.
+**In-app banners work but nothing shows when the app is closed.** That's push. Confirm the device granted notification permission, that it signed in after push was set up so its token is registered, and that you're on a phone or tablet rather than a TV or desktop. Without a service account, **Send push notifications through the hosted Moonfin relay** has to be on. **Send Test Notification** in the app's Seerr settings sends one right away and says how many devices it was sent to.
 
 **Duplicate notifications.** Repeats of the same event for the same title are collapsed for a minute. Anything past that window is treated as a genuinely new event.
 
