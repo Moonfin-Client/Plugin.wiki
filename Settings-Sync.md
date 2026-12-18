@@ -38,7 +38,8 @@ Settings are stored per user as one JSON file on the server, in a profiled envel
   "global":  { "...": "base settings that every device inherits" },
   "desktop": { "...": "overrides for desktop only" },
   "mobile":  { "...": "overrides for mobile only" },
-  "tv":      { "...": "overrides for TV only" }
+  "tv":      { "...": "overrides for TV only" },
+  "tailoredSettings": { "global": ["..."] }
 }
 ```
 
@@ -50,6 +51,7 @@ Settings are stored per user as one JSON file on the server, in a profiled envel
 | `syncEnabled` | bool | Whether server sync is on for this user |
 | `global` | profile | Base values that all devices inherit |
 | `desktop`, `mobile`, `tv` | profile | Sparse overrides that apply only on that device type |
+| `tailoredSettings` | object | Per profile, the settings an admin set for this one user. **Apply Defaults** leaves them alone. Only the admin routes write it |
 
 Valid profile names are `global`, `desktop`, `mobile`, and `tv`.
 
@@ -74,8 +76,9 @@ The `settingsUpdated` broadcast only fires when a save actually changed somethin
 ## Admin side
 
 - The dashboard's **User defaults** tab sets the admin default for every client setting, split into the same sections the apps use (Account, General, Appearance, Home Screen, Libraries, Details Page, Playback and Integrations). **Global** holds the defaults for every device, and **TV**, **Desktop** and **Mobile** hold ones that win over Global on that kind of device. A setting left on Not set (user decides), or Same as Global on a device, passes the next layer through.
-- **Apply Defaults To Users** writes the defaults you set into users' stored settings, then emits a live update, so connected clients re-resolve immediately. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. You can push to everyone or to picked users, and push every default or only the settings you pick. Lists left empty count as not set.
-- **Copy A User's Settings** copies one user's saved profiles onto other users, either merged into theirs or replacing whole profiles. API keys and hidden Continue Watching and Next Up items always stay with their owner.
+- **Apply Defaults To Users** writes the defaults you set into users' stored settings, then emits a live update, so connected clients re-resolve immediately. Each profile's defaults go into the same profile, and Global's also go into every device profile a user already has, except where that device has its own default. You can push to everyone or to picked users, and push every default or only the settings you pick. Lists left empty count as not set, and settings you tailored for one user stay as they are.
+- The **Editing** bar on that tab switches from everyone's defaults to one user's own settings. A value that differs from the defaults becomes **Tailored**: Apply Defaults leaves it alone, the user can still change it, and **Full reset** erases it.
+- **Copy A User's Settings** copies one user's saved profiles onto other users, either merged into theirs or replacing whole profiles, or onto the defaults for everyone. API keys and hidden Continue Watching and Next Up items always stay with their owner.
 - The sync toggle in the dashboard is labelled **Moonbase Sync**, at the top of the User defaults tab. Enabling it is required for the Seerr and ratings integrations.
 - Admin broadcasts and server messages are delivered over the same live stream, and also go out as push to devices with a registered token. See [API Reference](API-Reference) for the endpoints.
 
@@ -95,7 +98,7 @@ The quarantine folder is safe to clear once affected users confirm their setting
 
 ## Synced settings
 
-Everything below can be set on `global` and optionally overridden per device profile. Names are the JSON property names. Not every client uses every setting yet: the server stores the full set, and each client reads and writes the ones it supports while preserving the rest untouched.
+Everything below can be set on `global` and optionally overridden per device profile. Names are the JSON property names. Notification choices, like New Media and Quiet Hours, aren't in this list. They're kept per user on the server, see [Seerr Notifications](Seerr-Notifications#user-preferences). Not every client uses every setting yet: the server stores the full set, and each client reads and writes the ones it supports while preserving the rest untouched.
 
 ### Integrations
 
@@ -103,7 +106,8 @@ Everything below can be set on `global` and optionally overridden per device pro
 |---------|------|-------------|
 | `seerrEnabled` | bool | Enable Seerr integration |
 | `seerrApiKey` | string | Seerr API key |
-| `seerrBlockNsfw` | bool | Hide adult results from Seerr |
+| `seerrHideNsfw` | bool | Hide adult results from Seerr |
+| `seerrBlockNsfw` | bool | The older name of `seerrHideNsfw`, from before 3.2 |
 | `seerrRows` | object | Which Seerr discovery rows show and their order |
 | `mdblistEnabled` | bool | Enable MDBList ratings |
 | `mdblistApiKey` | string | MDBList API key |
@@ -138,6 +142,8 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `navbarColor` | string | Navbar color |
 | `navbarOpacity` | int | Navbar opacity |
 | `navbarAlwaysExpanded` | bool | Keep the navbar expanded |
+| `topNavbarStyle` | string | Style of the top bar (classic, tabline, atlas) |
+| `sidebarStyle` | string | Style of the sidebar (classic, reel, mosaic) |
 | `bottomNavbarStyle` | string | Style of the phone and tablet bottom navbar (dock, split, strip) |
 | `bottomNavbarTabs` | list | Up to three tabs between Home and You on the bottom navbar (search, libraries, favorites, genres, liveTv, discover). Empty lets each device pick them from the nav buttons |
 | `focusColor` | string | Accent color for focused items |
@@ -151,7 +157,7 @@ Everything below can be set on `global` and optionally overridden per device pro
 | `seasonalDensity` | string | How many seasonal particles are on screen at once (light, normal, heavy) |
 | `showPosterLabels` | bool | Draw the admin's poster labels, like 4K or HDR, on posters |
 | `seerrBadgeStyle` | string | How Seerr's status shows on posters (badge, banner) |
-| `dateFormat` | string | How calendar and release dates are written (system, monthDay, dayMonth). No admin default |
+| `dateFormat` | string | How calendar and release dates are written (system, monthDay, dayMonth) |
 | `seasonalRowEnabled` | bool | Show the seasonal Home row of holiday movies. Off by default |
 | `seasonalRowCountry` | string | Country the seasonal row follows: `auto`, an ISO alpha-2 code (`US`, `CA`) or `other` |
 | `seasonalRowHiddenHolidays` | string[] | Holidays the user switched off (newYear, valentines, easter, pride, halloween, thanksgiving, christmas, lunarNewYear, diwali) |
@@ -183,29 +189,35 @@ Everything below can be set on `global` and optionally overridden per device pro
 
 | Setting | Type | Description |
 |---------|------|-------------|
-| `detailScreenStyle` | string | Detail screen layout variant |
+| `detailScreenStyle` | string | Detail screen style, like classic, modern, spotlight or marquee. The full list is in the [Admin Guide](Admin-Guide#user-defaults) |
 | `detailExpandedTabs` | bool | Show the detail screen tabs expanded |
 | `useDetailedSubHeadings` | bool | Use detailed sub-headings |
 | `detailsScreenBlur` | string | Detail screen backdrop blur |
 | `detailsBackdropBlur` | int | Detail backdrop blur amount |
 | `detailsBackdropOpacity` | int | Detail backdrop opacity |
-| `hideDetailsMediaDescription` | bool | Hide episode descriptions on the detail screen, for spoiler-free browsing |
+| `detailsBackdropShuffle` | bool | Shuffle Backdrops, so the detail screen cycles through a title's backdrops |
+| `detailsBackdropIntervalMs` | int | How long each of those backdrops stays, in milliseconds |
+| `hideDetailsMediaDescriptionMovie`, `hideDetailsMediaDescriptionShow`, `hideDetailsMediaDescriptionSeason`, `hideDetailsMediaDescriptionEpisode`, `hideDetailsMediaDescriptionBoxSet` | bool | Hide the description on the detail screen of movies, shows, seasons, episodes or collections, for spoiler-free browsing |
+| `hideDetailsMediaDescription` | bool | The older single switch for hiding episode descriptions, kept for older apps |
+| `detailOriginalTitleMode` | string | Show Original Title on the detail screen (off, replace, subtitle, parentheses) |
+| `detailShowFullDate` | bool | Show the full release or air date instead of only the year |
+| `minimalistEpisodeDetails` | bool | Show each episode's description, runtime and progress on the Minimalist style's episode cards |
 | `detailUseSeriesThumbnails` | bool | Use the series thumbnail instead of the episode still |
 | `detailTrailersExternal` | bool | Open remote trailers in the external app instead of the built-in player |
-| `recommendationSystemSource` | string | Source used for recommended and similar media on detail pages (local, online) |
+| `recommendationSystemSource` | string | Source used for recommended and similar media on detail pages (local for Moonfin, server, online for TMDB, hybrid) |
 | `detailShowTechnicalDetails` | bool | Show codec, resolution, and stream information in banner summary |
 | `seerrShowMissingCollectionItems` | bool | Include missing items on Collection pages |
 | `personPageGroupItems` | bool | Group a person's credits by type on their page |
 | `personPageSortOption` | string | Person Page Sort (alphabetical, releaseDateDesc, releaseDateAsc) |
 | `recommendationsApplyParentalRatingCap` | bool | Filter recommendations to not exceed the current item's age rating |
 | `showSeerrAvailabilityBadges` | bool | Show Seerr availability badges on a show's seasons on the detail screen |
-| `detailButtonsMaxVisible` | int | How many action buttons a detail screen shows before the rest move under its ellipsis button. 0 leaves it to the style. No admin default |
+| `detailButtonsMaxVisible` | int | How many action buttons a detail screen shows before the rest move under its ellipsis button. 0 leaves it to the style |
 
 ### Toolbar buttons
 
 | Setting | Type | Description |
 |---------|------|-------------|
-| `showShuffleButton` | bool | Show the shuffle button |
+| `showShuffleButton` | bool | Show the Surprise Me button, called Shuffle before |
 | `showGenresButton` | bool | Show the genres button |
 | `showFavoritesButton` | bool | Show the favorites button |
 | `showLiveTvButton` | bool | Show the Live TV button in the navigation. Clients with no Live TV hide it regardless |
@@ -239,6 +251,8 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `desktopMediaBarProvider` | string | Which provider backs the desktop media bar |
 | `mediaBarMode` | string | Media bar mode |
 | `mediaBarSourceType` | string | What the media bar draws (random, recentlyAdded, recentlyReleased, newReleases). The older library and collection values read as random |
+| `mediaBarSortOrder` | string | The order of the media bar's titles (default, random, dateAddedDesc, dateAddedAsc, releaseDateDesc, releaseDateAsc) |
+| `mediaBarFollowedFirst` | bool | Followed Series First, so series the user has started or favorited go first in the bar |
 | `mediaBarContentType` | string | Which item types the media bar shows (both, movies, tvshows) |
 | `mediaBarLibraryIds` | list | Library ids feeding the media bar |
 | `mediaBarCollectionIds` | list | Collection ids feeding the media bar |
@@ -272,6 +286,7 @@ Each of these comes in a `Tv`, `Mobile`, and `Desktop` variant, so the layout yo
 | `homeRowsStyle` | string | Home rows rendering style (v1 for Classic, v2 for Modern, carousel) |
 | `homeRowsImageType` | string | Home rows image type (poster, thumb, banner) |
 | `homeRowsImageTypeOverride` | bool | Override the home rows image type |
+| `homeRowTypes` | string | Each Home row's own type, details and image type, as a JSON string keyed by `all` and the row names. Apps still send the older fields above for older apps. No admin default |
 | `homeImageTypeContinueWatching` | string | Image type for the Continue Watching row |
 | `homeRowImageTypes` | string | Per-row image types for the Classic row type, as `row:type` pairs joined by commas (poster, thumb, banner) |
 | `continueWatchingDefaultAction` | string | What selecting a Continue Watching or Next Up card does (details, play) |
@@ -365,7 +380,10 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `enableFolderView` | bool | Enable folder view. Only older apps read it. Current apps turn folder view on per library, and that stays on the device |
 | `showBookDiscoverTab` | bool | The discovery tab in book and audiobook libraries, which browses titles from Open Library and LibriVox |
 | `bookFoldersAsSeries` | bool | Use the folders books sit in as their series, instead of the books' metadata |
-| `playlistsGroupByType` | bool | Group by Type in playlists. No admin default |
+| `playlistsGroupByType` | bool | Group by Type in playlists |
+| `libraryOriginalTitleMode` | string | Show Original Title in libraries (off, replace, parentheses) |
+| `kidsModeShowIds`, `kidsModeMovieIds`, `kidsModeGameIds` | list | What a child sees on My Shows, My Movies and My Games in Kids Mode. Empty shows everything their account can open. Set by an admin, see the [Admin Guide](Admin-Guide#kids-mode) |
+| `kidsModeGrownUps` | list | Who a child can ask to leave Kids Mode, each with a `userId` and the `title` the child sees. Set by an admin |
 | `confirmExit` | bool | Ask before exiting |
 | `blockedRatings` | list | Content ratings to hide |
 | `themeMusicEnabled` | bool | Enable theme music |
@@ -375,6 +393,7 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `hiddenContinueWatchingItems` | string | Items hidden from Continue Watching |
 | `hiddenNextUpSeries` | string | Series hidden from Next Up |
 | `personalRatingStyle` | string | Whether your own rating reads as a like, five stars, or a score out of ten |
+| `personalRatingIntervals` | int | How many steps your own rating has: 6 for whole stars, 11 for half stars or whole numbers out of ten, 21 for quarter stars or half points, 41 for quarter points |
 | `cinemaModeEpisodesEnabled` | bool | Run Cinema Mode pre-rolls before TV episodes as well as movies |
 | `mediaSegmentActions` | string | The skip action chosen for each media segment type |
 | `mediaSegmentAutoHide` | string | Whether and when the skip button hides itself |
@@ -453,6 +472,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `preferTextSubtitles` | bool | Rank text subtitles above PGS and VobSub when auto-selecting |
 | `preferExternalSubtitles` | bool | Rank external subtitle files above embedded tracks when auto-selecting |
 | `subtitleMode` | string | When subtitles should load automatically (flagged, always, foreign, forced, none) |
+| `quickSubtitleToggle` | bool | Quick Subtitle Toggle in the player |
+| `quickSubtitleToggleToast` | bool | Show a short message when that toggle turns subtitles on or off |
 | `subtitleTextStrokeColor` | string | Subtitle outline color |
 | `subtitlesBackgroundColor` | string | Subtitle background color |
 | `subtitlesOffsetPosition` | double | Subtitle vertical offset |
@@ -461,10 +482,10 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `subtitlesTextWeight` | int | Subtitle font weight |
 | `subtitlesUseEmbeddedFontSizes` | bool | Apply font-size hints embedded in the subtitle track. Disable to use the subtitle size from your style preferences |
 | `subtitlesUseEmbeddedStyles` | bool | Apply colours, fonts, and positioning embedded in the subtitle track. Disable to use your caption style preferences instead |
-| `subtitlesStrokeWidth` | int | Subtitle outline width. No admin default |
-| `subtitlesShadow` | bool | Draw a shadow behind subtitle text. No admin default |
-| `subtitlesShadowIntensity`, `subtitlesShadowOffset`, `subtitlesShadowBlur` | int | The subtitle shadow's intensity, offset and blur. No admin default |
-| `subtitlesFont` | string | Subtitle font, downloaded from Google Fonts the first time it's picked. Empty uses the built-in one. No admin default |
+| `subtitlesStrokeWidth` | int | Subtitle outline width |
+| `subtitlesShadow` | bool | Draw a shadow behind subtitle text |
+| `subtitlesShadowIntensity`, `subtitlesShadowOffset`, `subtitlesShadowBlur` | int | The subtitle shadow's intensity, offset and blur |
+| `subtitlesFont` | string | Subtitle font, downloaded from Google Fonts the first time it's picked. Empty uses the built-in one |
 
 ### Downloads
 
@@ -499,8 +520,8 @@ Custom home rows propagate across device profiles. A row created on one profile 
 | `screensaverRequireRating` | bool | Only show rated content |
 | `screensaverSize` | string | Screensaver Component Size (thumbnail, small, medium, large) |
 | `screensaverTimeout` | string | Idle time before the screensaver starts |
-| `screensaverDuringAudio` | bool | Show During Music and Audiobooks, so the screensaver can start while audio plays. No admin default |
-| `sleepAfterIdle` | int | Let TV Sleep After, the minutes without a button press before Moonfin hands the TV back to its own screensaver and sleep timer (0 is off, 15, 30, 60, 120). No admin default |
+| `screensaverDuringAudio` | bool | Show During Music and Audiobooks, so the screensaver can start while audio plays |
+| `sleepAfterIdle` | int | Let TV Sleep After, the minutes without a button press before Moonfin hands the TV back to its own screensaver and sleep timer (0 is off, 15, 30, 60, 120) |
 
 ### Watch Parties and SyncPlay
 
@@ -563,7 +584,6 @@ The admin page has no defaults for these, or for `seasonalRowEnabled`, `enableRa
 | `imdbMostPopularTvShowsEnabled` | bool | IMDb Most Popular TV Shows |
 | `imdbTop250MoviesEnabled` | bool | IMDb Top 250 Movies |
 | `imdbTop250TvShowsEnabled` | bool | IMDb Top 250 TV Shows |
-| `imdbTopEnglishMoviesEnabled` | bool | IMDb Top English Movies |
 | `tmdbAiringTodayTvEnabled` | bool | TMDB Airing Today |
 | `tmdbNowPlayingMoviesEnabled` | bool | TMDB Now Playing Movies |
 | `tmdbOnTheAirTvEnabled` | bool | TMDB On The Air |

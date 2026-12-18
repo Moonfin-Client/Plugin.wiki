@@ -9,7 +9,7 @@ The apps show the Calendar button only when Moonbase says the calendar is availa
 **On Jellyfin and Emby**
 
 - Seerr turned on in Moonbase with its URL set. See [Seerr Setup](Seerr-Setup).
-- Sonarr and Radarr added in Seerr under Settings > Services. Moonbase uses Seerr's default Sonarr and Radarr, and skips 4K servers when a regular one is set.
+- Sonarr and Radarr added in Seerr under Settings > Services. Moonbase reads all of them, and a title on more than one server shows up once. The **4K servers** setting below can leave the 4K ones out.
 - One Seerr admin signed in to Seerr through a Moonfin app or Moonfin Web. Moonbase reads the Sonarr and Radarr connection through that admin's stored session. Any Jellyfin or Emby user works, as long as their Seerr account is the Seerr owner or has the Admin permission.
 
 Nobody else needs to sign in to Seerr to see the calendar. A user without their own Seerr session still gets the whole calendar, and only needs one to open the Seerr page of a title you don't have or to request it.
@@ -38,6 +38,7 @@ In the Moonbase admin page, under Integrations > **Calendar**:
 | Days back | 14 | How many days before today the calendar reaches. This is as far back as **Recently aired** goes. |
 | Days ahead | 90 | How many days after today the calendar reaches. |
 | Cache minutes | 5 | How long one answer from Sonarr or Radarr is reused for every user before they're asked again. 0 asks every time. |
+| 4K servers | Include | **Leave out** skips the Sonarr and Radarr servers marked as 4K in Seerr. If Seerr only has 4K servers for one of them, those are read either way. Not on Plex. |
 
 On Plex, the server owner is the admin. Home members and friends count as everyone else.
 

@@ -7,14 +7,15 @@ Smart Search lets people find things in Moonfin by describing them instead of ty
 - "matt damon movies from the 2000s"
 - "electronic music duo from the 90s"
 - "the guy who played iron man"
+- "the episode where Homer becomes a bodyguard", when episodes are turned on
 
 The apps show two extra rows above the normal search results. **Smart Search** has what matched in your library, and **Smart Search on Seerr** has titles you don't have yet, ready to request. It's off by default and works on Jellyfin, Emby and Moonbase for Plex.
 
 ## How it works
 
 - **It all runs on your server.** Moonbase runs a small AI model on the server's CPU. There's no GPU to set up, no extra software to install, and what people type never leaves your server.
-- **What it searches:** movies, shows, the actors and directors credited on them, music artists and albums, and books. It matches on plot, genres, keywords and cast. Simple rules pick out years ("90s", "after 2010"), how recent ("new", "latest", "upcoming"), what kind of thing someone wants ("movies", "band", "actor") and the names of people, typos included.
-- **Seerr suggestions:** with the server-wide TMDB key on the Integrations tab, Moonbase also indexes the 10,000 most popular movies and 5,000 most popular shows on TMDB, plus the most popular from the past year and the year ahead, so new releases and upcoming titles show up before they've had time to collect votes. Titles you already have are left out of that row, and it only shows when Seerr is set up.
+- **What it searches:** movies, shows, the actors and directors credited on them, music artists and albums, and books. It matches on plot, genres, keywords, cast and directors. Single TV episodes can be found by their plot too, with **Include TV episodes** on. Simple rules pick out years ("90s", "after 2010"), how recent ("new", "latest", "upcoming"), what kind of thing someone wants ("movies", "band", "actor") and the names of people, typos included.
+- **Seerr suggestions:** with the server-wide TMDB key on the Integrations tab, Moonbase also indexes the 10,000 most popular movies and 5,000 most popular shows on TMDB, plus the most popular from the past year and the year ahead, so new releases and upcoming titles show up before they've had time to collect votes. Those match on directors and creators, and on their original and translated names too. Titles you already have are left out of that row, and it only shows when Seerr is set up.
 - **Permissions:** each person only sees library items their account can access, and parental limits apply to both rows.
 - **Searches of one word** use the normal search only, so typing a title works the same as before.
 
@@ -37,9 +38,10 @@ English is the default. Multilingual matched English searches just as well in te
 ## Turning it on
 
 1. Open the Moonbase page, go to the **Smart Search** tab, tick **Enable smart search**, pick a **Search model** and click **Save**.
-2. For Seerr suggestions, paste a **Server-wide TMDB API Key** on the Integrations tab and set up Seerr. See [Seerr Setup](Seerr-Setup).
-3. The first build starts on its own with the first smart search, or you can start **Moonfin Smart Search Index** under Dashboard > Scheduled Tasks yourself. It downloads the model from huggingface.co once, checks it against a fixed hash, then indexes your library and the TMDB catalog.
-4. Restart the apps so they see the feature is on.
+2. To find single episodes, tick **Include TV episodes**. It's off by default, since big TV libraries make the build much longer and the index larger. It takes effect the next time the index task runs. Moonbase for Plex doesn't have it.
+3. For Seerr suggestions, paste a **Server-wide TMDB API Key** on the Integrations tab and set up Seerr. See [Seerr Setup](Seerr-Setup).
+4. The first build starts on its own with the first smart search, or you can start **Moonfin Smart Search Index** under Dashboard > Scheduled Tasks yourself. It downloads the model from huggingface.co once, checks it against a fixed hash, then indexes your library and the TMDB catalog.
+5. Restart the apps so they see the feature is on.
 
 Until the library part of the first build is done, searches only show the normal results. The Seerr row fills in once the TMDB catalog is done, which takes longer.
 

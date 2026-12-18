@@ -20,7 +20,7 @@ In Moonfin and the Smart TV app, the **External Sources** part of the Home Scree
 
 | Rows | What they need |
 |------|----------------|
-| IMDb charts | Moonbase. No key |
+| IMDb charts | An MDBList key |
 | TMDB charts | A TMDB key |
 | TMDB picks and streaming services | A TMDB key and Moonbase 3.1.1 |
 | MDBList charts and Watching on MDBList | An MDBList key |
@@ -34,9 +34,23 @@ In Moonfin and the Smart TV app, the **External Sources** part of the Home Scree
 
 ### IMDb
 
-IMDb Top 250 Movies, IMDb Top 250 TV Shows, IMDb Most Popular Movies, IMDb Most Popular TV Shows, IMDb Lowest Rated Movies and IMDb Top Rated English Movies.
+IMDb Top 250 Movies, IMDb Top 250 TV Shows, IMDb Most Popular Movies, IMDb Most Popular TV Shows and IMDb Lowest Rated Movies.
 
-Moonbase fetches a chart the first time someone asks for it and keeps it for a day. **Sync IMDb charts** on the Integrations tab, on by default, also refreshes them on a schedule so they're ready before anyone opens Home.
+These are IMDb's own charts, but Moonbase reads them from MDBList, because IMDb blocks other sites from reading its charts. MDBList has a list that mirrors each one:
+
+| Row | MDBList list |
+|-----|--------------|
+| IMDb Top 250 Movies | [snoak/imdb-top-250-movies](https://mdblist.com/lists/snoak/imdb-top-250-movies) |
+| IMDb Top 250 TV Shows | [snoak/imdb-top-250-shows](https://mdblist.com/lists/snoak/imdb-top-250-shows) |
+| IMDb Most Popular Movies | MDBList's official [moviemeter](https://mdblist.com/lists/official/movies/moviemeter) list, movies only |
+| IMDb Most Popular TV Shows | MDBList's official [moviemeter](https://mdblist.com/lists/official/shows/moviemeter) list, shows only |
+| IMDb Lowest Rated Movies | [carpenter_/imdb-charts-bottom-100-films](https://mdblist.com/lists/carpenter_/imdb-charts-bottom-100-films) |
+
+The two Most Popular rows come from MDBList's own list. The others are lists kept by MDBList users, so one of those rows can fall behind IMDb if its owner stops updating it.
+
+IMDb Top Rated English Movies is gone, since no list on MDBList mirrors it.
+
+Like the other outside rows, Moonbase fetches a chart the first time someone asks for it and keeps it for a day.
 
 ### TMDB
 

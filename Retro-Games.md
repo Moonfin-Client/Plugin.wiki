@@ -19,6 +19,8 @@ Moonbase can turn a folder of ROMs into a browsable game library that plays righ
 
 That's it. Game info and box art are filled in automatically from public databases, and games appear in the Moonfin clients.
 
+People only see the game libraries their account can open, the same as any other library.
+
 If you have not picked any libraries, the plugin falls back to auto-detecting libraries whose name contains "game", "rom", or "emulator".
 
 <details>
@@ -54,7 +56,7 @@ If your ROMs already live in [RomM](https://romm.app), Moonbase can show them in
 3. **Connect it**: on the **Games** tab, fill in **RomM server** (for example `http://192.168.1.20:8080`) and **RomM client token**, then pick the library under **Library for RomM games**. **Test RomM connection** checks the address and token before you save.
 4. **Save**.
 
-Games appear within a few seconds. While people browse, Moonbase checks RomM for new games every few minutes.
+Games usually appear within a few seconds. A very large RomM library can take several minutes the first time, and Moonbase gives it up to 15. While people browse, Moonbase checks RomM for new games every few minutes.
 
 From RomM you get the game list, titles, descriptions, genres, publisher, franchise, regions, release year, rating, box art, screenshots, and each platform's firmware as its BIOS files. LaunchBox fills in anything RomM doesn't have.
 
@@ -272,7 +274,7 @@ To back up saves, copy the `saves` folder. To move a user's progress to another 
 
 ## Game details and artwork
 
-Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from the libretro thumbnail library, downloaded and cached on the server. Game Boy and Game Boy Color share a core, so a folder named `GBC` or `Game Boy Color` looks in the Game Boy Color set first and the Game Boy set second.
+Game info (overview, genre, developer, publisher, year, players, region) is filled in automatically from keyless public databases (the LaunchBox Games Database and libretro's databases). Box art and screenshots come from libretro's thumbnail collection on GitHub, downloaded and cached on the server, so the server needs to reach GitHub. Game Boy and Game Boy Color share a core, so a folder named `GBC` or `Game Boy Color` looks in the Game Boy Color set first and the Game Boy set second.
 
 This all happens entirely on the server, and the client never handles the ROM file itself. The file name is what the databases match on, so naming a ROM something they recognize is the best way to get the right result. Artwork that comes out wrong can be refreshed per game from the admin panel.
 

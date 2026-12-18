@@ -55,7 +55,7 @@ The plugin handles redirects, reverse-proxy sub-paths, and domain differences on
 
 Moonbase can notify users about Seerr request and issue activity. To do that, it registers a webhook in Seerr that points back at your server's `/Moonfin/Seerr/Webhook` endpoint. That inbound webhook is authenticated with a shared secret rather than a login, so it must be reachable through your proxy too.
 
-From the admin panel you can view the webhook URL, its secret, and the current provisioning status, and re-register the webhook if you ever need to. Users choose what they want to be notified about in their own notification preferences.
+From the admin panel you can view the webhook URL, its secret, and the current provisioning status, and re-register the webhook if you ever need to. Users choose what they want to be notified about in their app, under Settings > Integrations > Notifications.
 
 [Seerr Notifications](Seerr-Notifications) covers the whole thing in detail, including which events fire, who receives them, push setup, and how notifications appear on each client.
 

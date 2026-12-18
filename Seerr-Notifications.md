@@ -2,9 +2,11 @@
 
 Moonbase can tell people what is happening with their Seerr requests and issues, right inside the Moonfin apps instead of over email or Discord. Someone submits a request, an admin approves it, the movie lands in the library, and the people who care about that event hear about it.
 
+The same notifications also cover new media, finished recordings, calendar reminders, watch parties and a child asking to leave Kids Mode. Those don't need Seerr, and [User preferences](#user-preferences) and [Admin choices](#admin-choices) below cover them too.
+
 ## What you need
 
-- Moonbase installed on Jellyfin or Emby, with Seerr enabled and its URL set in the admin panel.
+- Moonbase on Jellyfin, Emby or Plex, with Seerr enabled and its URL set in the admin panel. Plex needs Moonbase 3.2 or newer.
 - Each user signed in to Seerr at least once through a Moonfin client, so the server holds a session for them. A user with no session can't be targeted.
 - A server address Seerr can actually reach, since Seerr is the one calling your server. A plain LAN address like `http://192.168.1.10:8096` works fine, no proxy needed.
 - If you run behind a reverse proxy, it has to forward every `/Moonfin/` path, including `/Moonfin/Seerr/Webhook`. See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr).
@@ -18,13 +20,15 @@ Seerr fires a webhook at your server whenever something notable happens. Moonbas
 1. **The live stream.** Any client that's open and connected gets the notification immediately and draws it on screen.
 2. **Push.** For phones and tablets, the same notification also goes out over Firebase Cloud Messaging, so a backgrounded or fully closed app still shows it through the operating system.
 
-Both paths are gated by the same per-user preferences, so turning something off turns it off everywhere. Duplicates are suppressed for a minute, so a burst of webhook traffic for one title doesn't become a stack of identical notifications.
+Both paths are gated by the same per-user preferences, so turning something off turns it off everywhere. Duplicates are suppressed for a minute, so a burst of webhook traffic for one title doesn't become a stack of identical notifications. When Seerr, New Media and a calendar reminder all announce the same title within 15 minutes, only the first one goes out.
 
 ## Which events turn into notifications
 
 | Seerr event | Shows as | Goes to |
 | --- | --- | --- |
 | `MEDIA_PENDING` | New request | Everyone signed in to Seerr through Moonfin who can manage requests (Manage Requests, Admin, or the Seerr owner), apart from the requester and anyone who turned it off |
+| `MEDIA_AUTO_APPROVED` | Request auto-approved | The same people as a new request |
+| `MEDIA_FAILED` | Request failed | The same people as a new request, when Seerr couldn't send it to Radarr or Sonarr |
 | `MEDIA_APPROVED` | Request approved | The requester |
 | `MEDIA_DECLINED` | Request declined | The requester |
 | `MEDIA_AVAILABLE` | Now available | The requester, with the season number when it's a partial series request |
@@ -74,7 +78,7 @@ POST /Moonfin/Notifications/Reprovision
 If auto registration can't run, open Seerr's Settings > Notifications > Webhook and fill it in yourself:
 
 - **Webhook URL**: the URL from `WebhookInfo`, which is your public base URL plus `/Moonfin/Seerr/Webhook?secret=...`. The secret can travel as the `X-Moonfin-Webhook-Secret` header instead if you prefer to keep it out of the query string. Requests without a valid secret are rejected.
-- **Notification types**: Request Pending, Request Approved, Request Declined, Request Available, Issue Reported, Issue Comment, Issue Resolved, and Issue Reopened.
+- **Notification types**: Request Pending, Request Automatically Approved, Request Approved, Request Declined, Request Available, Request Processing Failed, Issue Reported, Issue Comment, Issue Resolved, and Issue Reopened.
 - **JSON payload**: Moonbase reads specific keys, so use the same template it writes automatically:
 
 ```json
@@ -117,14 +121,14 @@ If auto registration can't run, open Seerr's Settings > Notifications > Webhook 
 
 Push is what gets a notification onto a phone whose Moonfin app is closed. Everything else already works over the live stream.
 
-By default Moonbase sends through the hosted Moonfin relay, so there is nothing to configure. The admin panel fields are all optional:
+By default Moonbase sends through the hosted Moonfin relay, so there is nothing to configure. The fields under **Push Delivery** on the Notifications tab are all optional:
 
 - **Send push notifications through the hosted Moonfin relay**: on by default. With it off, nothing goes through the relay, so push only works with a service account below. The Ping answer's `pushSupported` follows it, and the apps don't set up push on a server that can't send one.
 - **Push Relay URL**: leave the default unless you run your own relay.
 - **Push Relay Key**: leave blank unless you were given a key of your own.
 - **Push Service Account** and **Push Service Account File Path**: paste or point at a Firebase service account JSON to send directly through your own Firebase project instead of the relay. Generate it in the Firebase console under Project Settings > Service accounts. A configured service account takes priority over the relay, and the file path takes priority over pasted JSON.
 
-On Emby these fields sit in their own Push Notifications section on the Integrations tab. Moonfin's [privacy policy](https://moonfin.io/privacy) covers the apps and Moonbase.
+**Send a test push** sends one to the phones you use Moonfin on yourself, with the saved settings. Moonfin's [privacy policy](https://moonfin.io/privacy) covers the apps and Moonbase.
 
 Devices register their push token with the server when they sign in, and the token is dropped again on sign-out. Tokens Firebase reports as dead are pruned automatically, so a reinstalled or wiped device stops being a delivery target on its own.
 
@@ -134,17 +138,33 @@ Devices register their push token with the server when they sign in, and the tok
 
 Each user controls what they hear about. The preferences live on the server rather than on the device, so a toggle flipped on a phone also governs what shows up on the TV.
 
-In the Moonfin apps, open **Settings > Integrations > Seerr** (or whatever your Seerr instance is named) and look for the **Notifications** section:
+In the Moonfin apps, open **Settings > Integrations > Notifications**:
 
-- **New request notifications**: alerts when somebody submits a request. Only appears for users who can manage requests in Seerr. On by default, so a request manager hears about new requests without saving anything first.
-- **Request updates**: approved, declined, and added to your library. On by default.
-- **Issue updates**: new issues, replies, and resolutions. On by default.
+- **New Media Added**: anything new in the libraries they can see. Off by default. With it on, **New Episodes** picks all shows or only the ones they've started or favorited, and **Libraries** limits it to some libraries.
+- **Recordings**: a recording they scheduled finished or came out short. On by default, on Jellyfin and Emby, and it needs **Detect incomplete recordings** on the Live TV tab.
+- **New Request Notifications**: alerts when somebody submits a request. Only appears for users who can manage requests in Seerr. On by default, so a request manager hears about new requests without saving anything first.
+- **Request Updates**: approved, declined, and added to your library. On by default.
+- **Issue Updates**: new issues, replies, and resolutions. On by default.
+- **Quiet Hours**: phones stay silent between two times, and get one summary when they end. Open apps still show everything.
+- **Watch Party Alerts**: see [Watch Parties](Watch-Parties#party-alerts).
+- **Notification History**: the last 50 notifications, with what's unread.
+
+New Episodes, Libraries, Recordings, Quiet Hours and the history need Moonbase 3.2 or newer. In Moonfin apps older than 3.2 the Seerr switches are under **Settings > Integrations > Seerr**.
 
 Turning any of them on for the first time on a phone or tablet also asks for the operating system notification permission.
 
-**Send Test Notification**, in the same Seerr settings, sends you a test notification as a banner in open apps and as a push to your phones and tablets, and says how many devices it was sent to. It needs Moonbase 3.1.1 or newer.
+**Send Test Notification**, on the same page, sends you a test notification as a banner in open apps and as a push to your phones and tablets, and says how many devices it reached. Quiet Hours don't hold it back. It needs Moonbase 3.1.1 or newer.
 
 The same preferences are available over the API: `GET` and `POST` `/Moonfin/Notifications/Prefs`.
+
+## Admin choices
+
+The **Notifications** tab of the Moonbase admin page has the server's side:
+
+- **Defaults for Users** sets what each switch starts at for people who haven't changed it themselves.
+- **Notification Wording** changes the title and body of any notification, for example to put them in your language. Leave a field blank to keep the built-in text. Each one lists the placeholders it can use, like `{subject}`, and text inside `[[` and `]]` is left out when a value in it is empty.
+
+The [Admin Guide](Admin-Guide#notifications) goes through every field.
 
 ## Stuck downloads
 
@@ -154,7 +174,7 @@ Moonbase can also tell people when the Radarr or Sonarr download behind a Seerr 
 
 Turn on **Notify when a request gets stuck** under Integrations > Stuck downloads in the Moonbase admin panel. It's off by default.
 
-- Every 15 minutes the **Moonfin Stuck Download Check** scheduled task reads the queues of Seerr's default Radarr and Sonarr. 4K servers aren't read.
+- Every 15 minutes the **Moonfin Stuck Download Check** scheduled task reads the queues of every Radarr and Sonarr set up in Seerr, 4K servers included.
 - It needs Seerr turned on and a Seerr admin signed in to Seerr through a Moonfin app, since Moonbase reads the Radarr and Sonarr connection through that admin's session, the same as the [Calendar](Calendar). Without one the check is skipped.
 - A download counts as stuck when it's import blocked or has failed, or when it has made no progress for **Stalled hours**, 6 by default and anywhere from 1 to 168. Time the download client holds it back on purpose, like queued or paused, doesn't count. Radarr and Sonarr retry an import on their own, so a blocked or failed download only counts once it's still that way on the next check.
 - Each stuck download notifies once. Every server admin hears about it, and so does the person who requested it, as long as **Request updates** is on in their app.
@@ -177,7 +197,7 @@ The routes are in the [API Reference](API-Reference#download-queue).
 
 **Desktop, Apple TV, and Android TV** show the in-app banner only, and only while the app is open. There's no push on these platforms, so anything that happens while the app is closed is caught up on next time you open it. **Moonfin Web** works the same way while its tab is open. Before Moonfin 2.7.0 the web app never received these banners at all.
 
-**The Smart TV app (Tizen and webOS)** shows a small passive toast in the corner. Those platforms have no OS notification surface for third-party apps, so notifications arrive only while the app is open. The TV has no toggles of its own, it follows the preferences stored on the server.
+**The Smart TV app (Tizen and webOS)** shows a small passive toast in the corner. Those platforms have no OS notification surface for third-party apps, so notifications arrive only while the app is open. From 3.2 the TV and Roku apps have the same switches and history under Settings > Integrations > Notifications, and a choice made on any device applies everywhere.
 
 <details>
 <summary><b>Advanced:</b> mobile permission details</summary>
@@ -200,7 +220,9 @@ The routes are in the [API Reference](API-Reference#download-queue).
 
 **Availability notifications don't reach the requester.** Confirm your webhook payload includes `requestedBy_jellyfinUserId`. Re-provisioning rewrites the template for you.
 
-**In-app banners work but nothing shows when the app is closed.** That's push. Confirm the device granted notification permission, that it signed in after push was set up so its token is registered, and that you're on a phone or tablet rather than a TV or desktop. Without a service account, **Send push notifications through the hosted Moonfin relay** has to be on. **Send Test Notification** in the app's Seerr settings sends one right away and says how many devices it was sent to.
+**In-app banners work but nothing shows when the app is closed.** That's push. Confirm the device granted notification permission, that it signed in after push was set up so its token is registered, and that you're on a phone or tablet rather than a TV or desktop. Without a service account, **Send push notifications through the hosted Moonfin relay** has to be on. **Send Test Notification** under Settings > Integrations > Notifications in the app sends one right away and says how many devices it reached. Also check that Quiet Hours aren't on.
+
+**Nothing for new movies and episodes.** **New Media Added** is off until the user turns it on, or until you set its default on the Notifications tab.
 
 **Duplicate notifications.** Repeats of the same event for the same title are collapsed for a minute. Anything past that window is treated as a genuinely new event.
 

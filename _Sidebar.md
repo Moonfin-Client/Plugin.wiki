@@ -16,6 +16,7 @@
 
 **Reference**
 - [Settings Sync](Settings-Sync)
+- [Theme Authoring](Theme-Authoring)
 - [Data Locations](Data-Locations)
 - [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr)
 - [Seerr Notifications](Seerr-Notifications)

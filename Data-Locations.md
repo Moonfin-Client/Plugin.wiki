@@ -28,7 +28,7 @@ One file per user, named with that user's id.
 | Path | What it holds |
 |------|---------------|
 | `{userId}.json` | The user's settings envelope, which is what [Settings Sync](Settings-Sync) reads and writes |
-| `notifications/{userId}.json` | Notification preferences and the user's notification history |
+| `notifications/{userId}.json` | Notification preferences, the user's last 50 notifications and their phones' push tokens |
 | `seerr-sessions/{userId}.json` | The user's Seerr session, so they stay signed in across clients |
 | `Bookmarks/{userId}.json` | Audiobook bookmarks and notes |
 | `calendar-reminders/{userId}.json` | The user's calendar reminders, up to 500. See [Calendar](Calendar#reminders) |
@@ -43,11 +43,12 @@ One file per user, named with that user's id.
 
 | Path | What it holds |
 |------|---------------|
-| `themes/` | Uploaded custom themes and their index, shared by every user. See [Themes](Themes) |
+| `themes/` | Uploaded custom themes, shared by every user. Each one is `{id}.json`, kept exactly as it was uploaded, version 1 or 2. Saving a theme keeps the previous copy as `{id}.json.bak`, and a `{id}.json.tmp` can be left behind if the server stopped partway through a save. Deleting the theme removes all three. The list of uploads, with who uploaded each one and when, is in the admin configuration file instead. See [Themes](Themes) |
 | `emulatorjs/data/` | The installed EmulatorJS runtime, when an admin chose to self-host the cores. See [Retro Games](Retro-Games) |
 | `gamemeta/{platform}.rdb` | Game metadata databases |
 | `minigames/scores.json` | The top 3 for each After Hours game, one row per user, shared by every app on the server |
 | `seerr-stuck-downloads.json` | The Radarr and Sonarr downloads the stuck download check is keeping an eye on, and which ones it already told people about. See [Seerr Notifications](Seerr-Notifications#stuck-downloads) |
+| `livetv-recording-owners.json` | Who each Live TV recording, timer and series timer belongs to, while **Track who records each Live TV recording** is on |
 | `livetv-incomplete-recordings.json` | Which recordings came out incomplete, which were kept as complete, and the later showings Moonbase is trying to record |
 | `config-backup/Moonfin.Server.xml` | A spare copy of the admin configuration, used by the restore banner. On Emby it's `config-backup/Emby.Plugins.Moonfin.xml`. See below |
 | `quarantine/` | Files the repair task could not recover, kept under `settings/`, `notifications/`, and `seerr-sessions/` |
@@ -60,7 +61,7 @@ These are rebuilt on demand and are safe to delete if you want to force a refres
 |------|---------------|
 | `mdblist_cache.json` | Cached MDBList ratings |
 | `mdblist_lists_cache.json` | Cached MDBList official lists |
-| `imdb_lists_cache.json` | Cached IMDb chart lists |
+| `imdb_lists_cache.json` | IMDb charts cached by older versions, which read IMDb directly. Nothing uses it now, so it's safe to delete |
 | `custom_rows_cache.json` | Cached custom row results. Rows fetched with a user's own TMDB or MDBList key are cached for that user only |
 | `tmdb_ratings_cache.json` | Age ratings looked up on TMDB for custom row and seasonal row titles, kept for 30 days |
 | `seasonal_keywords_cache.json` | Each movie's TMDB keywords for the seasonal row, refreshed every 180 days |

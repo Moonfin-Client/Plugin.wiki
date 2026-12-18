@@ -73,6 +73,10 @@ The step-by-step page is [Seerr Setup](Seerr-Setup).
 - Only users who have signed in to Seerr through a Moonfin app at least once can be notified.
 - The full checklist is on [Seerr Notifications](Seerr-Notifications#troubleshooting).
 
+## Nobody hears about new movies and episodes
+
+**New Media Added** is off until each user turns it on in their app, under Settings > Integrations > Notifications. To turn it on for everyone who hasn't chosen yet, set **New Media** to On under Defaults for Users on the Notifications tab.
+
 ## Android phones never get push notifications
 
 If no push ever reaches an Android phone, Seerr notifications and [party alerts](Watch-Parties#party-alerts) alike, while the in-app banners still show, check the DNS blocklist on that network, such as Pi-hole, AdGuard Home or Technitium. A blocklist that blocks `firebaseinstallations.googleapis.com` stops the phone from ever getting a push token, so the server has nowhere to send to. Allowlist that name, then close Moonfin fully and open it again so it registers.
@@ -86,7 +90,8 @@ If no push ever reaches an Android phone, Seerr notifications and [party alerts]
 
 ## IMDb, MDBList or custom rows don't show on the home screen
 
-- Tick **Sync IMDb charts** or **Sync MDBList official lists** on the Integrations tab, then run the matching sync task.
+- **IMDb rows are empty.** They come from MDBList now, so they need an MDBList key, the user's own or the server-wide one. Older Moonbase versions read IMDb directly, which IMDb started blocking in November 2026, so update Moonbase too. See [IMDb](Home-Rows#imdb) in Home Rows.
+- For the MDBList official lists, tick **Sync MDBList official lists** on the Integrations tab, then run its sync task.
 - On Plex there's no sync task. Moonbase for Plex fetches a list the first time an app asks for it and keeps it for a day.
 - Users turn them on under Settings > Appearance > Home Screen > Rows. The admin page has no default for these rows anymore, since the apps offer each one whenever the server can fill it.
 - Rows are cached on the server and refresh on the task schedule. Running the task by hand forces it.

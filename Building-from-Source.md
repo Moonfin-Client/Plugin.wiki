@@ -130,6 +130,23 @@ dotnet run --project Jellyfin/tools/salvage-tests -c Release
 CI runs all three plus the verify tool on every pull request, and fails when the version in `build.sh` drifts from the csproj or the target ABI drifts from the referenced Jellyfin.Controller package.
 
 <details>
+<summary><b>Advanced:</b> theme validators and fixtures</summary>
+
+Moonbase checks every theme upload against [SCHEMA.md](https://github.com/Moonfin-Client/Themes/blob/main/SCHEMA.md) in the Themes repo. There are three validators, kept in step with each other and with `scripts/validate-themes.mjs` in that repo:
+
+- `Jellyfin/backend/Services/MoonfinThemeValidator.cs` for Jellyfin
+- `Emby/Emby.Plugins.Moonfin/Services/MoonfinThemeValidator.cs` for Emby
+- `Go/internal/themes/validate.go` for Moonbase for Silo and Plex, tested with `make test` in `Go/`
+
+Their tests run the shared test themes pinned in `theme-fixtures/`. Every theme in `good/` has to pass, every one in `bad/` has to fail on the field its `.expect.json` names, and every one in `warn/` has to pass with a warning. The Go tests skip them when `theme-fixtures/` is missing.
+
+To refresh the pinned copy, run `scripts/sync-fixtures.sh` from the Themes repo. It refreshes the copies in Moonfin-Core, Smart-TV and Roku as well, or only the one folder you pass it.
+
+When the theme format changes, SCHEMA.md changes first, then `validate-themes.mjs` and the fixtures in the Themes repo, then these three validators and each app's own parser. In the Themes repo, `node scripts/validate-themes.mjs` checks `themes/` and `builtin/`, and `node scripts/test-fixtures.mjs` runs the validator over `fixtures/` and checks that the built-in fixtures still match `builtin/`.
+
+</details>
+
+<details>
 <summary><b>Advanced:</b> version bumps</summary>
 
 A release bumps the version in four places that CI checks against each other: `MoonfinVersion` in `Jellyfin/backend/Moonfin.Server.csproj`, the default in `Jellyfin/build.sh`, `AssemblyVersion` in the Emby csproj, and a new entry at the top of `manifest.json` (the build script adds it for you with the checksum). The `targetAbi` must equal the Jellyfin.Controller package version.

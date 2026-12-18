@@ -16,13 +16,13 @@ Some areas are gated by config: the Settings and public Themes endpoints return 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. An optional `profile` query (`tv`, `desktop` or `mobile`) returns `defaultSettings` with that device's admin defaults layered over the Global ones. `messagesSupported` is on both servers. `recommendationsSupported` follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is on Emby, Silo and Plex and follows **Enable client log upload**. `socketRelay` is Jellyfin only and follows **SyncPlay relay for Roku**. `arrQueueAvailable` says whether the [download queue](#download-queue) can be read: Seerr turned on with its URL set, or on Plex, a Sonarr or Radarr set on the admin page. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, `incompleteRecordingsSupported` follows **Detect incomplete recordings**, and `smartSearchEnabled` follows **Enable smart search**. `discoverChartsSupported` says `CustomRows/Items` serves the `justwatch` and `tmdb_discover` sources, on Jellyfin, Emby and Plex. Older plugins leave it out, so the apps don't offer those rows. `pushSupported` says whether the server can send a push right now, through a Push Service Account or through the hosted relay while **Send push notifications through the hosted Moonfin relay** is on. The apps only start Firebase when it's true, and read a missing value as true, since older plugins leave it out |
+| GET | `/Moonfin/Ping` | Yes | Plugin status: version, whether sync is enabled, Seerr/MDBList/TMDB availability, admin defaults, and feature flags so older clients can hide the features they lack. An optional `profile` query (`tv`, `desktop` or `mobile`) returns `defaultSettings` with that device's admin defaults layered over the Global ones. `messagesSupported` is on both servers. `recommendationsSupported` follows the **Use Moonfin Recommends for similar items** switch. `clientLogSupported` is on Emby, Silo and Plex and follows **Enable client log upload**. `socketRelay` is Jellyfin only and follows **SyncPlay relay for Roku**. `arrQueueAvailable` says whether the [download queue](#download-queue) can be read: Seerr turned on with its URL set, or on Plex, a Sonarr or Radarr set on the admin page. `pinSupported`, `tmdbThumbsSupported`, `tmdbDetailsSupported`, `tmdbPersonLinksSupported`, `tmdbReviewsSupported` and `extendedCompleteShowingsSupported` are on both servers, `incompleteRecordingsSupported` follows **Detect incomplete recordings**, and `smartSearchEnabled` follows **Enable smart search**. `recordingOwnersSupported` follows **Track who records each Live TV recording**, `notificationCenter` says the [notification routes](#notifications-seerr-and-new-media) have history, quiet hours and the rest, and `avatarsSupported` says the [avatar pack](#profile-pictures) is there. `discoverChartsSupported` says `CustomRows/Items` serves the `justwatch` and `tmdb_discover` sources, on Jellyfin, Emby and Plex. Older plugins leave it out, so the apps don't offer those rows. `pushSupported` says whether the server can send a push right now, through a Push Service Account or through the hosted relay while **Send push notifications through the hosted Moonfin relay** is on. The apps only start Firebase when it's true, and read a missing value as true, since older plugins leave it out |
 | GET | `/Moonfin/Defaults` | Yes | The admin-configured default settings profile |
 | GET | `/Moonfin/Settings` | Yes | The current user's full settings envelope |
 | POST | `/Moonfin/Settings` | Yes | Save the current user's settings (merge or replace via body) |
 | DELETE | `/Moonfin/Settings` | Yes | Delete all of the current user's settings |
 | HEAD | `/Moonfin/Settings` | Yes | Check whether the current user has stored settings (200 or 404) |
-| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages. On Emby it answers `{ "supported": false, "transport": "websocket" }` and the same events ride the session websocket instead. Moonbase for Plex holds the stream open too, and only sends calendar reminders on it |
+| GET | `/Moonfin/Settings/Stream` | Yes | Server-sent events stream of settings changes, theme changes, and admin messages. On Emby it answers `{ "supported": false, "transport": "websocket" }` and the same events ride the session websocket instead. Moonbase for Plex holds the stream open too. Silo can't stream, so there it answers `501` |
 | GET, POST | `/Moonfin/Settings/{userId}` | Admin | Get or save another user's settings |
 | GET | `/Moonfin/Settings/Resolved/{profile}` | Yes | The resolved flat values for a profile (`global`, `desktop`, `mobile`, `tv`) |
 | POST, DELETE | `/Moonfin/Settings/Profile/{profile}` | Yes | Save or delete one device profile's overrides (`global` can't be deleted) |
@@ -50,9 +50,12 @@ The first five wrong guesses are free. After that each one makes the user wait 3
 |--------|------|------|-------------|
 | POST | `/Moonfin/Admin/ApplyDefaults` | Admin | Push admin defaults onto users' stored settings. Body `{ "overwrite", "userIds", "profiles", "keys" }`. `userIds` null means everyone, `profiles` empty means all four, `keys` null means every set default, otherwise only those settings by JSON name. `overwrite` resets each user to the defaults alone and can't take `keys`. Returns `usersAffected` and `orphansDeleted` |
 | POST | `/Moonfin/Admin/CopySettings` | Admin | Copy one user's saved profiles onto others. Body `{ "fromUserId", "toUserIds", "profiles", "keys", "replace" }`. `replace` makes each profile an exact copy and can't take `keys`. API keys and hidden items are never copied. Answers `404` when the source has no settings |
+| POST | `/Moonfin/Admin/UserSettings` | Admin | Change one user's saved settings. Body `{ "userId", "profile", "set", "unset" }`, where `set` holds settings by JSON name and `unset` lists the ones to clear. A value that differs from the defaults is tailored, so Apply Defaults leaves it alone. Answers `404` when the user has no settings yet |
 | POST | `/Moonfin/Admin/PushDefaults` | Admin | Older route. Applies every profile's defaults to all users (`overwrite=true` resets everyone, otherwise merges) |
 | POST | `/Moonfin/Admin/PushDefaults/{userId}` | Admin | Older route. Applies every profile's defaults to a single user |
 | POST | `/Moonfin/Broadcast` | Admin | Send an announcement to all users, over the SSE stream for connected clients and as a push to registered devices |
+| POST | `/Moonfin/Seerr/Test` | Admin | Check a Seerr address before saving it. Body `{ "url" }`. Answers `ok`, `version` and `error` |
+| POST | `/Moonfin/Tmdb/Test` | Admin | Check a TMDB key before saving it. Body `{ "key" }`. Answers `ok` and `error` |
 | GET | `/Moonfin/Libraries/CheckWriteAccess` | Admin | Test whether the server can write metadata to each library, and report failing paths |
 | GET | `/Moonfin/Admin/Pins` | Admin | Every user with whether they have a PIN, administrators first, for the Accounts tab |
 | PUT, DELETE | `/Moonfin/Users/{userId}/Pin` | Admin | Set or remove one user's PIN. Setting a PIN replaces the old one without asking for it and clears the wrong-guess count, which is how a forgotten PIN is reset |
@@ -82,6 +85,7 @@ A message carries a title, a Markdown body, a colour, a delivery mode (an unread
 | GET | `/Moonfin/Themes` | Yes | List uploaded custom themes |
 | GET | `/Moonfin/Themes/{themeId}` | Yes | Get one custom theme by id |
 | GET | `/Moonfin/Admin/Themes` | Admin | Theme metadata index for the admin panel |
+| GET | `/Moonfin/Admin/Themes/{themeId}` | Admin | One uploaded theme's file exactly as it was uploaded, or `404` when there's no such theme |
 | POST | `/Moonfin/Admin/Themes` | Admin | Upload or replace a theme payload |
 | DELETE | `/Moonfin/Admin/Themes/{themeId}` | Admin | Delete a theme |
 
@@ -158,6 +162,18 @@ Incomplete recording detection and re-recording. The settings are server-wide an
 | GET | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Live TV access | The server-wide settings |
 | POST | `/Moonfin/LiveTv/Settings/IncompleteRecordings` | Admin | Change the server-wide settings |
 
+### Who recorded what
+
+Who each recording belongs to, on Jellyfin and Emby. A recording can have several owners. Every route answers `404` while **Track who records each Live TV recording** is off.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/Moonfin/LiveTv/Owners/Record` | Live TV management | Record a program (`{programId}`) as the caller. If it's already scheduled, the caller joins its owners |
+| POST | `/Moonfin/LiveTv/Owners/RecordSeries` | Live TV management | The same for a series recording, with optional `settings` |
+| POST | `/Moonfin/LiveTv/Owners/Claim` | Live TV management | Add the caller as an owner. Body `{kind, id}`, where `kind` is `timer`, `series` or `item` |
+| POST | `/Moonfin/LiveTv/Owners/Lookup` | Live TV access | The owners of the `timerIds`, `seriesTimerIds` and `itemIds` in the body |
+| GET | `/Moonfin/LiveTv/Owners/Mine` | Live TV access | The ids of the caller's own timers, series timers and recordings |
+
 ## Smart search
 
 Answers `404` while **Enable smart search** is off. See [Smart Search](Smart-Search).
@@ -201,7 +217,7 @@ These use the calling user's TMDB key, or the server-wide one, and answer `404` 
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. `source` is `imdb`, `tmdb`, `tmdb_chart`, `tmdb_discover`, `justwatch`, `mdblist` or `letterboxd`. A TMDB list reads every page, up to 500 titles. `tmdb_discover` takes a chart name as `type`: `provider_netflix`, `provider_prime_video`, `provider_disney_plus`, `provider_hbo_max`, `provider_apple_tv` or `provider_paramount_plus` for what's popular on that service, with its movies and shows merged by popularity, or `korean_dramas`, `anime`, `new_digital_movies` or `hidden_gems`. `justwatch` is JustWatch's daily streaming chart read through MDBList, with `type` `movie` or `show`, and needs an MDBList key. Both take a two-letter `region` in `params`, US by default. JustWatch covers US, GB, CA, AU and DE, and any other region gets the US chart. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. An optional `language` (a BCP 47 tag like `fr` or `pt-BR`) fetches MDBList, TMDB and Letterboxd rows in that language and caches each language apart. IMDb rows stay in English. Items without an overview get the overview, genres and runtime from TMDB in the server's metadata language. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
+| GET | `/Moonfin/CustomRows/Items` | Yes | Resolve an external home row (`source`, `type`, `params`) into items, cached server-side for 24 hours. `source` is `imdb`, `tmdb`, `tmdb_chart`, `tmdb_discover`, `justwatch`, `mdblist` or `letterboxd`. `imdb` takes a chart name as `type`, which is `imdb_top_250_movies`, `imdb_top_250_tv_shows`, `imdb_most_popular_movies`, `imdb_most_popular_tv_shows` or `imdb_lowest_rated_movies`, and reads the MDBList list that mirrors that chart, so it needs an MDBList key. A TMDB list reads every page, up to 500 titles. `tmdb_discover` takes a chart name as `type`: `provider_netflix`, `provider_prime_video`, `provider_disney_plus`, `provider_hbo_max`, `provider_apple_tv` or `provider_paramount_plus` for what's popular on that service, with its movies and shows merged by popularity, or `korean_dramas`, `anime`, `new_digital_movies` or `hidden_gems`. `justwatch` is JustWatch's daily streaming chart read through MDBList, with `type` `movie` or `show`, and needs an MDBList key. Both take a two-letter `region` in `params`, US by default. JustWatch covers US, GB, CA, AU and DE, and any other region gets the US chart. Items carry `officialRating` (the TMDB certification), overview, genres and `runTimeTicks`, and the response is filtered by the calling user's parental limit, where a title with no known rating is left out under a limit. A row fetched with the user's own TMDB or MDBList key is cached for that user only. An optional `language` (a BCP 47 tag like `fr` or `pt-BR`) fetches IMDb, MDBList, TMDB and Letterboxd rows in that language and caches each language apart. Items without an overview get the overview, genres and runtime from TMDB in the server's metadata language. On Jellyfin a resolve keeps running if the client disconnects, and a repeat request joins the one in progress |
 | GET | `/Moonfin/Collections/{collectionId}/Order` | Yes | The current user's saved item order for a collection |
 | POST | `/Moonfin/Collections/{collectionId}/Order` | Yes | Save the user's item order for a collection (empty array clears it) |
 
@@ -288,6 +304,25 @@ Manifest entries carry each image's `width` and `height`, and ArtworkCapabilitie
 | DELETE | `/Moonfin/Transcodes/Active/{jobId}` | Admin | Cancel an active job |
 | GET | `/Moonfin/Transcodes/Mine` | Yes | Jellyfin and Emby. The caller's own transcode jobs, scoped by the device id on its token, so a client can show progress and an ETA for a download it started |
 
+## Access hours
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/AccessWindow` | Yes | Jellyfin only. Whether the caller's access schedule lets them in right now, and how many seconds until it closes or next opens, on the server's clock. It works outside the user's hours too, and administrators are always let in. Answers `501` when the schedule can't be read |
+
+## Profile pictures
+
+Moonbase comes with a pack of 185 profile pictures, people and animals, that the apps offer when someone changes their picture. On Jellyfin, Emby and Silo.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/Moonfin/Avatars` | Yes | The list of pictures |
+| GET | `/Moonfin/Avatars/{id}` | No | One picture, a 512 px WebP |
+| GET | `/Moonfin/Avatars/{id}/Thumb` | No | The same picture as a 192 px PNG |
+| GET | `/Moonfin/Avatars/{id}/Base64` | No | The same picture as base64 text |
+
+The pictures themselves need no sign-in, because some TVs can't send headers when they load an image.
+
 ## Client logs
 
 **Emby, and Moonbase for Silo and Plex.** Jellyfin has `POST /ClientLog/Document` of its own and Moonfin uses that there. Emby has no equivalent anywhere in its API, so the plugin provides one, which is what makes the app's **Send report to server** button work on Emby. Silo and Plex have none either, so Moonbase for them takes reports the same way and writes each one to its own log, since neither server gives it a log folder.
@@ -309,7 +344,7 @@ Not admin-only on purpose: crash reports come from whichever user hit the bug. T
 | DELETE | `/Moonfin/Seerr/Logout` | Yes | Log out and clear the stored session |
 | GET, POST, PUT, DELETE | `/Moonfin/Seerr/Api/{**path}` | Session | Authenticated proxy to the Seerr API using the stored session. For a user with a parental limit, titles above it and unrated ones are left out of discover, search, recommendations, credits and collection results, and opening, requesting or watchlisting one answers `403`. The rating comes from TMDB, so without a TMDB key such a user gets nothing |
 
-Moonbase for Plex serves these routes too. Its `Login` takes `{"authType": "plex", "authToken": "<plex.tv token>"}` or local credentials, and refuses a Plex sign-in whose Seerr account belongs to someone else. It has no parental filter and no webhook.
+Moonbase for Plex serves these routes too. Its `Login` takes `{"authType": "plex", "authToken": "<plex.tv token>"}` or local credentials, and refuses a Plex sign-in whose Seerr account belongs to someone else. It has no parental filter.
 
 See [Reverse Proxy and Seerr](Reverse-Proxy-and-Seerr) for proxy and single sign-on notes.
 
@@ -349,13 +384,13 @@ The Ping answer carries `calendarAvailable` (false when Seerr is off, or the cal
 
 ## Download queue
 
-Why a Radarr or Sonarr download for a request is stuck, and the admin action behind **Get a different release**. On Jellyfin and Emby these read the same Radarr and Sonarr as the calendar, through a stored Seerr admin session, and answer `503` while Seerr is off. Moonbase for Plex reads the Sonarr and Radarr set on its admin page, and answers `404` for one that isn't set. See [Seerr Notifications](Seerr-Notifications#stuck-downloads).
+Why a Radarr or Sonarr download for a request is stuck, and the admin action behind **Get a different release**. On Jellyfin and Emby these read the same Radarr and Sonarr as the calendar, through a stored Seerr admin session, and answer `503` while Seerr is off. Moonbase for Plex reads the Sonarr and Radarr set on its admin page, and answers `404` for one that isn't set. With several Radarr or Sonarr servers in Seerr, every one is read: each item says which it came from in `server` and `serverName` and has its own `canRemove`, and `partial` is true when one of them didn't answer. See [Seerr Notifications](Seerr-Notifications#stuck-downloads).
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/Moonfin/Seerr/Radarr/Queue` | Yes | A movie's Radarr queue, looked up by `tmdbId`. Answers `service`, `inArr`, `canRemove` (whether the caller is an admin), `monitored`, `hasFile`, `isAvailable` and `items`, each with Radarr's own `status`, `trackedDownloadState`, `trackedDownloadStatus`, size, time left, `errorMessage` and `statusMessages`. An empty `items` with `inArr` true means Radarr has the movie and nothing is downloading. When nothing is queued and there's no file yet, `searching` says whether Radarr is searching its indexers for the movie right now, and it's left out when Radarr's command list can't be read. `releaseDate` is the day the movie reaches its minimum availability, and `lastSearchTime` is Radarr's last indexer search. A field Radarr leaves out stays out. Server paths in the messages are cut down for anyone but an admin, and only admins get `outputPath`. Returns `400` without a positive id |
 | GET | `/Moonfin/Seerr/Sonarr/Queue` | Yes | The same for a series in Sonarr, looked up by `tvdbId`, with each entry's `episodeId`, `seasonNumber` and `episodeNumber`. In place of the release date and last search it has `seasons`, each with `seasonNumber`, `monitored`, `episodeCount` (monitored aired episodes plus any with a file), `episodeFileCount` and `nextAiring`. `searching` counts a series, season or missing episode search for the series |
-| DELETE | `/Moonfin/Seerr/Radarr/Queue/{id}` | Admin | Remove a queue entry from the download client, blocklist its release and let Radarr search again. Answers `{"removed": [...]}`, or `404` when it's no longer in the queue |
+| DELETE | `/Moonfin/Seerr/Radarr/Queue/{id}` | Admin | Remove a queue entry from the download client, blocklist its release and let Radarr search again. Answers `{"removed": [...]}`, or `404` when it's no longer in the queue. Pass `server` from the item when there's more than one Radarr |
 | DELETE | `/Moonfin/Seerr/Sonarr/Queue/{id}` | Admin | The same in Sonarr. Every entry that shares the download, such as the episodes of a season pack, goes with it |
 
 ## Watch Parties
@@ -451,14 +486,19 @@ The labels the admin sets up on the Labels tab, which the apps draw over posters
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET, POST | `/Moonfin/Notifications/Prefs` | Yes | Get or save the caller's notification preferences, including the new media opt-in (`notifyOnNewMedia`) |
+| GET, POST | `/Moonfin/Notifications/Prefs` | Yes | Get or save the caller's notification preferences: `notifyOnNewRequests`, `notifyOnLibraryAdded`, `notifyOnIssues`, `notifyOnNewMedia` with `newMediaScope` and `newMediaLibraryIds`, `notifyOnRecordings`, and `quietHoursEnabled`, `quietHoursStart` and `quietHoursEnd` with the caller's `utcOffsetMinutes`. A save only changes the fields it sends |
+| GET, DELETE | `/Moonfin/Notifications/History` | Yes | The caller's last 50 notifications (`limit` for fewer), with `items`, `unreadCount` and `lastReadUtc`, or clear them |
+| POST | `/Moonfin/Notifications/History/Read` | Yes | Mark the history as read |
+| POST | `/Moonfin/Notifications/KidsAsk` | Yes | A child in Kids Mode asks their grown-ups to leave it. Body `{profile}`. Answers `404` when the child has no grown-ups set. Asking again within a minute returns the same ask |
+| GET, POST | `/Moonfin/Notifications/KidsAsk/{id}` | Yes | Read one ask, or answer it as a grown-up with `{approve}`. The first answer stands, and an ask ends after 15 minutes |
+| GET | `/Moonfin/Notifications/Templates` | Admin | Every notification's built-in title, body and placeholders, for Notification Wording |
 | POST, DELETE | `/Moonfin/Notifications/Register` | Yes | Register or remove a push token for the caller's device |
-| POST | `/Moonfin/Notifications/Test` | Yes | Send the caller a test notification, on the live stream to open apps and as a push to their registered devices. Answers `{success, pushEnabled, devicesCount}`, where `pushEnabled` says whether the server can send a push at all and `devicesCount` is how many devices the caller has registered. The apps' **Send Test Notification** button uses it |
+| POST | `/Moonfin/Notifications/Test` | Yes | Send the caller a test notification, on the live stream to open apps and as a push to their registered devices. Answers `{success, pushEnabled, devicesCount}`, where `pushEnabled` says whether the server can send a push at all and `devicesCount` is how many devices the caller has registered. `devices` says how each one went, with `platform`, `deviceId`, `ok`, `dead` and `error`. Quiet Hours don't apply. The apps' **Send Test Notification** button uses it |
 | GET | `/Moonfin/Notifications/WebhookInfo` | Admin | The Seerr webhook URL, secret, supported types, and provisioning status |
 | POST | `/Moonfin/Notifications/Reprovision` | Admin | Re-register Moonfin's webhook in Seerr immediately |
 | POST | `/Moonfin/Seerr/Webhook` | No (shared secret) | Inbound Seerr webhook, authenticated by the `secret` query or `X-Moonfin-Webhook-Secret` header |
 
-Moonbase for Plex only serves `Notifications/Register`, for calendar reminder pushes, and `Notifications/Test`.
+Moonbase for Plex serves all of these too.
 
 ## Web hosting and discovery
 
